@@ -1,0 +1,73 @@
+{
+    "lastUpdate": "2019-11-18 20:55:02",
+    "data": [
+        {
+            "status": "Occupied",
+            "lastSeen": "",
+            "lat": null,
+            "REF": 1,
+            "ID": 91556,
+            "uptime": "3.4 days",
+            "idx": 1,
+            "occ": 1,
+            "lon": null,
+            "disconnectedStatus": 1,
+            "amrx": "",
+            "amry": "",
+            "amrz": "",
+            "cal": "Semi-automatic",
+            "veryLastSeen": "2019-11-20 20:53:45"
+        },
+        {
+            "status": "Occupied",
+            "lastSeen": "",
+            "lat": null,
+            "REF": 1,
+            "ID": 91555,
+            "uptime": "3.4 days",
+            "idx": 1,
+            "occ": 1,
+            "lon": null,
+            "disconnectedStatus": 0,
+            "amrx": "",
+            "amry": "",
+            "amrz": "",
+            "cal": "Semi-automatic",
+            "veryLastSeen": "2019-11-20 20:53:45"
+        },
+        {
+            "status": "Occupied",
+            "lastSeen": "",
+            "lat": null,
+            "REF": 1,
+            "ID": 91554,
+            "uptime": "3.4 days",
+            "idx": 1,
+            "occ": 1,
+            "lon": null,
+            "disconnectedStatus": 0,
+            "amrx": "",
+            "amry": "",
+            "amrz": "",
+            "cal": "Semi-automatic",
+            "veryLastSeen": "2019-11-18 20:53:45"
+        },
+        {
+            "status": "Occupied",
+            "lastSeen": "",
+            "lat": null,
+            "REF": 1,
+            "ID": 91553,
+            "uptime": "3.4 days",
+            "idx": 1,
+            "occ": 1,
+            "lon": null,
+            "disconnectedStatus": 0,
+            "amrx": "",
+            "amry": "",
+            "amrz": "",
+            "cal": "Semi-automatic",
+            "veryLastSeen": "2019-11-18 20:53:45"
+        }
+    ]
+}
