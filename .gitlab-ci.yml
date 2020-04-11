@@ -13,7 +13,7 @@ before_script:
 stages:
   # - test
   - build
-  # - deploy
+  - deploy
 
 # test:
 #   only:
@@ -33,28 +33,23 @@ build:
       - docker build -t $REGISTRY .
       - docker push $REGISTRY
 
-# deploy:
-#   stage: deploy
-#   image: alpine:latest
-#   environment:
-#     name: Development
-#   before_script:
-#     - apk update && apk add openssh-client bash
-#     - eval $(ssh-agent -s)
+deploy:
+  stage: deploy
+  image: alpine:latest
+  environment:
+    name: Development
+  before_script:
+    - apk update && apk add openssh-client bash
+    - eval $(ssh-agent -s)
 
-#     - echo "$SSH_PRIVATE_KEY" | tr -d '\r' | ssh-add -
-#     - mkdir -p ~/.ssh
-#     - chmod 700 ~/.ssh
-#   script:
-#     - $DEV_SSH "cd ~/workspace && git clone git@gitlab.com:parking-system1/parking-system-service.git | exit"
-#     - $DEV_SSH "cd ~/workspace/parking-system-service/ && git checkout build && git pull && exit"
-#     - $DEV_SSH "docker pull $REGISTRY:latest && exit"
-#     - $DEV_SSH "cd ~/workspace/parking-system-service/ && docker-compose -f "docker-compose.yml" up -d --build && exit"
-#     # docker swarm
-#     # - $DEV_SSH "cd ~/workspace/parking-system-service/ && docker stack deploy --compose-file docker-compose.yml parking-system-service && exit"
-#     # - $DEV_SSH "cd ~/workspace/parking-system-service/ && docker service scale parking-system-service_node-0=2 && exit"
-#     # - $DEV_SSH "cd ~/workspace/parking-system-service/ && docker service update --replicas=2 parking-system-service_node-0 && exit"
-#   only:
-#     - build
-#   tags:
-#     - docker
+    - echo "$SSH_PRIVATE_KEY" | tr -d '\r' | ssh-add -
+    - mkdir -p ~/.ssh
+    - chmod 700 ~/.ssh
+  script:
+    - $DEV_SSH "docker pull $REGISTRY:latest && exit"
+    - $DEV_SSH "docker stop 3d-service | exit"
+    - $DEV_SSH "docker run --rm -d -p 9091:9090 --name 3d-service $REGISTRY:latest && exit"
+  only:
+    - build
+  tags:
+    - docker
