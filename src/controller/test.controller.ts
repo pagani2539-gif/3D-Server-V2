@@ -10,11 +10,11 @@ import { SensorService } from "../service/sensor.service";
 import { SensorData } from "../model/sensor.model";
 import { PdfkitFeature } from "../feature/pdfkit.feature";
 
-const sensorData:Buffer = fs.readFileSync('src/asset/json/sensorData.json')
+const sensorData: Buffer = fs.readFileSync('src/asset/json/sensorData.json')
 
 const sendHtml = async (req: Request, res: Response) => {
     try {
-        const data = { title: 'hello',message:'ResetPasswordTemplate' }
+        const data = { title: 'hello', message: 'ResetPasswordTemplate' }
         // const html = fs.readFileSync('src/asset/mail-template/reset-password.html');
         // return res.status(200).render('',obj,(err, html)=>{res.send(html)})
         return res.status(200).send(ResetPasswordTemplate(data));
@@ -37,13 +37,13 @@ const genPDF = async (req: Request, res: Response) => {
 
 const startJob = async (req: Request, res: Response) => {
     try {
-        let data:SensorData = JSON.parse( sensorData.toString() )
+        let data: SensorData = JSON.parse(sensorData.toString())
         data = {
             ...data,
-            lastUpdate:moment().format('YYYY-MM-DD HH:mm:ss')
+            lastUpdate: moment().format('YYYY-MM-DD HH:mm:ss')
         }
         // console.log('sensorData',data.data[0]);
-        
+
         // await SensorService.add(data.data[0]);
         await SensorService.setSensorData(data);
 
@@ -57,17 +57,17 @@ const startJob = async (req: Request, res: Response) => {
 }
 
 const getSensorData = async (req: Request, res: Response) => {
-    console.log('params',req.query);
+    console.log('params', req.query);
     let url = req.query.url;
     let username = req.query.username;
     let password = req.query.password;
-    
+
     try {
-        
-        let auth =Buffer.from(username+":"+password).toString('base64')
-        let header = {"Authorization":"Basic "+auth}
-        let data = await HttpService.get(url,{},header);
-        console.log('sensorData',data);
+
+        let auth = Buffer.from(username + ":" + password).toString('base64')
+        let header = { "Authorization": "Basic " + auth }
+        let data = await HttpService.get(url, {}, header);
+        console.log('sensorData', data);
         let result = await SensorService.setSensorData(data);
         return res.status(200).json(result);
     } catch (error) {
@@ -77,13 +77,13 @@ const getSensorData = async (req: Request, res: Response) => {
 
 const setSensorData = async (req: Request, res: Response) => {
     try {
-        let data:SensorData = req.body;
+        let data: SensorData = req.body;
         data = {
             ...data,
-            lastUpdate:moment().format('YYYY-MM-DD HH:mm:ss')
+            lastUpdate: moment().format('YYYY-MM-DD HH:mm:ss')
         }
         // console.log('sensorData',data.data[0]);
-        
+
         // await SensorService.add(data.data[0]);
         await SensorService.setSensorData(data);
 
@@ -97,32 +97,47 @@ const setSensorData = async (req: Request, res: Response) => {
 }
 
 const processLineByLine = async (req: Request, res: Response) => {
-    const fileStream = fs.createReadStream('src/asset/pcd/69848.pcd');
-  
+    console.log('params', req.query);
+    let name = req.query.name;
+
+   const fileStream = fs.createReadStream(`src/asset/pcd/${name}.pcd`);
+
     const rl = readline.createInterface({
-      input: fileStream,
-      crlfDelay: Infinity
+        input: fileStream,
+        crlfDelay: Infinity
     });
     // Note: we use the crlfDelay option to recognize all instances of CR LF
     // ('\r\n') in input.txt as a single line break.
     let array = [];
     let i = 0;
     for await (const line of rl) {
-      // Each line in input.txt will be successively available here as `line`.
-      console.log(`Line from file: ${line}`);
-      array[i] = line;
-      i++;
+        // Each line in input.txt will be successively available here as `line`.
+        console.log(`Line from file: ${line}`);
+        array[i] = line;
+        i++;
     }
 
-    let header = array.splice(0,16);
-    let value = array.splice(17,array.length);
+    let header = array.splice(0, 16);
+    let value = array.splice(17, array.length);
 
-    let data = value.map(val=>{
-        return val.split(' ').map(v=>{return parseFloat(v)});
+    let data = value.map(val => {
+        let line = val.split(' ').map(v => { return parseFloat(v) });
+        // return {
+        //     x:line[0],
+        //     y:line[1],
+        //     z:line[2],
+        //     color:line[3],
+        // }
+        return [
+            line[0],
+            line[1],
+            line[2],
+        ]
+
     })
 
-    return res.status(200).json({header:header,data:data});
-  }
+    return res.status(200).json({ header: header, data: data });
+}
 
 export const TestController = {
     sendHtml: sendHtml,
