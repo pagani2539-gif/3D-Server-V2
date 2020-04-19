@@ -96,11 +96,15 @@ const setSensorData = async (req: Request, res: Response) => {
     }
 }
 
+const toRadians = (angle:number) => {
+    return angle * (Math.PI / 180);
+}
+
 const processLineByLine = async (req: Request, res: Response) => {
     console.log('params', req.query);
     let name = req.query.name;
 
-   const fileStream = fs.createReadStream(`src/asset/pcd/${name}.pcd`);
+    const fileStream = fs.createReadStream(`src/asset/pcd/${name}.pcd`);
 
     const rl = readline.createInterface({
         input: fileStream,
@@ -128,9 +132,14 @@ const processLineByLine = async (req: Request, res: Response) => {
         //     z:line[2],
         //     color:line[3],
         // }
+        let x = -(Math.cos(toRadians(150.0)) * Math.abs(line[0]) * 15.0 -
+            Math.cos(toRadians(150.0)) * Math.abs(line[1]) * 30.0);
+        let y = -(-Math.abs(line[0]) * 15.0 -
+            Math.sin(toRadians(20.0)) * Math.abs(line[1]) * 30.0 -
+            Math.abs(line[2]) * 30.0);
         return [
-            line[0],
-            line[1],
+            x,
+            y,
             line[2],
         ]
 
