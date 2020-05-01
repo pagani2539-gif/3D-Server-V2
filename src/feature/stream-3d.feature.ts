@@ -1,0 +1,37 @@
+import io from "socket.io-client";
+import moment from "moment";
+import { parseStringPromise } from "xml2js";
+import { sensor3dConfigDev } from "../config/sensor-3d";
+import { Sensor3DConfig } from "../model/sensor3d-config.model";
+
+const connect3D = () => {
+    sensor3dConfigDev.forEach(sensor=>{
+        sensor3D(sensor);
+    })
+}
+
+const sensor3D = (sensor:Sensor3DConfig) => {
+    const socket = io(sensor.sensorServer);
+
+    socket.on('connect', () => {
+        console.log('sensor3D', socket.connected);
+        console.log('connect');
+    });
+    socket.on('data', async (data: any) => {
+        try {            
+            console.log('data', data);
+            let result = await parseStringPromise(data);
+            let sensor = result.sensor;
+        } catch (error) {
+            console.log('data-err', error);
+        }
+    });
+    socket.on('disconnect', () => {
+        console.log('disconnect');
+    });
+
+}
+
+export const Stream3DFeature = {
+    connect3D: connect3D
+}

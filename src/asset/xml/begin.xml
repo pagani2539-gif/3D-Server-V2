@@ -1,0 +1,4 @@
+
+<sensor id="1" type="RaserTransversal">
+	<transit_begin id="2333" lane="1" lane_id="2333" time_iso="2020-04-28T18:41:19" time_iso_ms="2020-04-28T18:41:19.299" />
+</sensor>

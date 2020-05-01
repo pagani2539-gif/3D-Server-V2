@@ -2,6 +2,7 @@ import { Response, Request } from "express";
 import moment from "moment";
 import fs from "fs";
 import readline from "readline";
+import mongoose from "mongoose";
 
 import { ResponseTemplate, HandleErrorTemplate } from '../common/server-respons'
 import { ResetPasswordTemplate } from "../asset/mail-template/reset-password";
@@ -9,6 +10,7 @@ import { HttpService } from "../common/http-service";
 import { SensorService } from "../service/sensor.service";
 import { SensorData } from "../model/sensor.model";
 import { PdfkitFeature } from "../feature/pdfkit.feature";
+import { TransitModel } from "../model/sensor3d-config.model";
 
 const sensorData: Buffer = fs.readFileSync('src/asset/json/sensorData.json')
 
@@ -148,6 +150,51 @@ const processLineByLine = async (req: Request, res: Response) => {
     return res.status(200).json({ header: header, data: data });
 }
 
+const capture = async (req: Request, res: Response) => {
+    try {
+        const file: Buffer = fs.readFileSync('src/asset/image/22/2d778090-3d17-11ea-a1e0-47bcceb58b67.jpg')
+        res.writeHead(200, {
+            'Content-Type': 'image/jpeg',
+            'Content-Length': file.length
+        });
+        res.end(file);
+    } catch (error) {
+        return HandleErrorTemplate(res, 500, error);
+    }
+}
+
+const file_pcd_download = async (req: Request, res: Response) => {
+    console.log('params', req.query);
+    let name = await req.query.id;
+
+    try {
+        const file = fs.readFileSync(`src/asset/pcd/${name}.pcd`);
+        res.writeHead(200, {
+            'Content-Type': 'text/html',
+            'Content-Length': file.length
+        });
+        res.end(file);
+    } catch (error) {
+        return HandleErrorTemplate(res, 500, error);
+    }
+}
+
+const transit = async (req: Request, res: Response) => {
+    console.log('params', req.query);
+    let status = await req.query.status;
+
+    try {
+        const model = new TransitModel({
+            _id: new mongoose.Types.ObjectId(),
+            transit:status
+        });
+        const result = await model.save();
+        return res.status(200).json(result);
+    } catch (error) {
+        return HandleErrorTemplate(res, 500, error);
+    }
+}
+
 export const TestController = {
     sendHtml: sendHtml,
     startJob: startJob,
@@ -155,5 +202,8 @@ export const TestController = {
     setSensorData: setSensorData,
     genPDF: genPDF,
     processLineByLine: processLineByLine,
+    capture: capture,
+    file_pcd_download: file_pcd_download,
+    transit: transit,
 }
 

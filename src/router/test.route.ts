@@ -9,5 +9,8 @@ routes.get('/sensor-data',MiddleWhere.checkAuth,TestController.getSensorData);
 routes.post('/set-sensordata',MiddleWhere.checkAuth,TestController.setSensorData);
 routes.get('/pdf',MiddleWhere.checkAuth,TestController.genPDF);
 routes.get('/pcd',MiddleWhere.checkAuth,TestController.processLineByLine);
+routes.get('/capture',MiddleWhere.checkAuth,TestController.capture);
+routes.get('/file_pcd_download',MiddleWhere.checkAuth,TestController.file_pcd_download);
+routes.get('/transit',MiddleWhere.checkAuth,TestController.transit);
 
 export const TestRouter = routes;
