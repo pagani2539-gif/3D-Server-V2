@@ -1,0 +1,31 @@
+{
+    "sensor": {
+        "$": {
+            "id": "1",
+            "type": "RaserTransversal"
+        },
+        "transit_end": [{
+            "$": {
+                "id": "21",
+                "lane": "1",
+                "lane_id": "21",
+                "time_iso": "2020-01-15T12:06:05",
+                "time_iso_ms": "2020-01-15T12:06:05.711",
+                "speed": "17",
+                "height": "1230",
+                "width": "310",
+                "length": "1000",
+                "refl_idx": "0",
+                "refl_pos": "100",
+                "gap": "31380",
+                "headway": "31630",
+                "occupancy": "306315",
+                "classification": "1",
+                "class_id": "9",
+                "class_name": "Pedestrian",
+                "position": "R",
+                "direction": "I"
+            }
+        }]
+    }
+}
