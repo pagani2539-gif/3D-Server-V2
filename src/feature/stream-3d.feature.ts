@@ -22,6 +22,8 @@ const sensor3D = (sensor:Sensor3DConfig) => {
             console.log('data', data);
             let result = await parseStringPromise(data);
             let sensor = result.sensor;
+            console.log('result', JSON.stringify(result));
+
         } catch (error) {
             console.log('data-err', error);
         }

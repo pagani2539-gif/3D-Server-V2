@@ -23,7 +23,7 @@ export const sensor3dConfigDev: Sensor3DConfig[] = [
         sensorServer: 'http://119.59.113.155:9091',
         cameraServer: 'http://119.59.113.155:9091/test/capture',
         pcdServer: 'http://119.59.113.155:9091/test/file_pcd_download',
-        ocrServer: 'http://70e65da5.ngrok.io/plateDetect'
+        ocrServer: 'http://0c441765.ngrok.io/plateDetect'
     }
 ];
 
@@ -33,6 +33,6 @@ export const sensor3dConfigLocal: Sensor3DConfig[] = [
         sensorServer: 'http://localhost:9090',
         cameraServer: 'http://localhost:9090/test/capture',
         pcdServer: 'http://localhost:9090/test/file_pcd_download',
-        ocrServer: 'http://70e65da5.ngrok.io/plateDetect'
+        ocrServer: 'http://0c441765.ngrok.io/plateDetect'
     }
 ];
