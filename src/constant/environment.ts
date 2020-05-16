@@ -1,7 +1,7 @@
 export const environment  = {
     MONGO_USER:'root',
     MONGO_PASSWORD:'example',
-    MONGO_HOST:'119.59.113.155', // mongo , localhost
+    MONGO_HOST:'mongo', // mongo , localhost
     MONGO_DB:'parking',
     MONGO_PORT:'27017',
 
