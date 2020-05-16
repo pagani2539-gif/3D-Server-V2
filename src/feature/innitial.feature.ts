@@ -9,6 +9,7 @@ import { ParkingSetting } from "../constant/parking-setting";
 import { ParkingStatsService } from "../service/parking-stats.service";
 import { SensorService } from "../service/sensor.service";
 import { ProviceService } from "../service/provice.service";
+import { AuthenticationService } from "../service/authentication.service";
 
 const setUpParkingStats = async () => {
     let parkStats: ParkStats = {
@@ -28,22 +29,38 @@ const setUpParkingStats = async () => {
             _id: new mongoose.Types.ObjectId(),
             ...parkStats
         })
-        model.save().then((stats)=>{
+        model.save().then((stats) => {
             setUpParkingLED(stats._id)
             setUpParkingSetting(stats._id)
             setProvice()
+            setUser()
         })
     }
 }
 
-const setProvice = async ()=>{
+const setProvice = async () => {
     const result = await ProviceService.importByFile();
     return result
 }
 
-const setUpParkingSetting = async (_id:any) => {
+const setUser = async () => {
+    let user = {
+        username: 'admin',
+        email: 'anusondd@gmail.com',
+        password: 'P@ssw0rd',
+        permission: 'user'
+    }
+    const checkUsername = await AuthenticationService.checkUsername(user.username);
+    const checkEmail = await AuthenticationService.checkEmail(user.email);
+    if (!checkUsername&&!checkEmail) {
+        const result = await AuthenticationService.signUp(user);
+        return result;
+    }
+}
+
+const setUpParkingSetting = async (_id: any) => {
     let setting: Setting = {
-        parkingID:_id,
+        parkingID: _id,
         urlSensor: 'http://192.168.1.19/sensorData',
         username: 'user',
         password: '1234',
@@ -62,14 +79,14 @@ const setUpParkingSetting = async (_id:any) => {
     }
 }
 
-const setUpParkingLED = async (_id:any) => {
+const setUpParkingLED = async (_id: any) => {
 
     let parkingLED: ParkingLED = {
-        parkingID:_id,
-        baudRate:9600,
-        idBroad:'02',
-        port:'COM1',
-        chanelLED:[0,0,0,0]
+        parkingID: _id,
+        baudRate: 9600,
+        idBroad: '02',
+        port: 'COM1',
+        chanelLED: [0, 0, 0, 0]
     }
 
     // BroadLedFeature.sendData(parkingLED)
@@ -87,48 +104,30 @@ const setUpParkingLED = async (_id:any) => {
 
 const getSensorData = async () => {
     const timeRound = 40
-    
+
     const task = cron.schedule(`*/${timeRound} * * * * *`, () => {
-        console.log(`running a task every ${timeRound} s`,moment().toISOString())
+        console.log(`running a task every ${timeRound} s`, moment().toISOString())
         // service saveSensor
         SensorService.loadSensorData()
 
-    },{scheduled: false,timezone: "Europe/London"})
-    
+    }, { scheduled: false, timezone: "Europe/London" })
+
     task.start();
-
-    const checkIn = cron.schedule('0 8 * * *', () => {
-        console.log(`Runing a job at 08:00`,moment().toISOString())
-        // service saveSensor
-        SensorService.checkIn();
-
-    },{scheduled: false,timezone: "Asia/Bangkok"})
-
-    checkIn.start();
-
-    const checkOut = cron.schedule('0 18 * * *', () => {
-        console.log(`Runing a job at 18:00`,moment().toISOString())
-        // service saveSensor
-        SensorService.checkOut();
-
-    },{scheduled: false,timezone: "Asia/Bangkok"})
-
-    checkOut.start();
 }
 
 
 const startServer = async () => {
-    setUpParkingStats().then(()=>{ 
-        getSensorData()
+    setUpParkingStats().then(() => {
+        // getSensorData()
         console.log('InitialFeature success');
-        
-    }).catch((err)=>{
-        console.log('InitialFeature Error',err);
+
+    }).catch((err) => {
+        console.log('InitialFeature Error', err);
 
     })
 }
 
 
 export const InitialFeature = {
-    startServer:startServer,
+    startServer: startServer,
 }
