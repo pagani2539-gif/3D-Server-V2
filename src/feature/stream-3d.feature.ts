@@ -3,6 +3,8 @@ import moment from "moment";
 import { parseStringPromise } from "xml2js";
 import { sensor3dConfigDev } from "../config/sensor-3d";
 import { Sensor3DConfig } from "../model/sensor3d-config.model";
+// Service
+import { Sensor3DService } from "../service/sensor3d.service";
 
 const connect3D = () => {
     sensor3dConfigDev.forEach(sensor=>{
@@ -22,6 +24,13 @@ const sensor3D = (sensor:Sensor3DConfig) => {
             console.log('data', data);
             let result = await parseStringPromise(data);
             let sensor = result.sensor;
+            if(sensor.transit_begin){
+                Sensor3DService.addLPR(sensor)
+                console.log('sensor_begin:',sensor.transit_begin)
+            }else{
+                Sensor3DService.addPCD(sensor)
+                console.log('sensor_end:',sensor.transit_end)
+            }
         } catch (error) {
             console.log('data-err', error);
         }
