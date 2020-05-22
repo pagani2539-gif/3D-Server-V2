@@ -1,13 +1,29 @@
 import mongoose from "mongoose";
 
 export interface Transaction3D  {
+    _id?: string,
+    pathPCD: string,
+    pathImage?: string,
+    license_plate?: string,
+    province?: string,
+    typeCar?: string,
+    station?: string,
+    lane: string,
+    width: number,
+    long: number,
+    hight: number,
+    stamp: Date,
+    timestamp?: Date,
+}
+
+export interface Sensor3D  {
     _id?:string,
     $:{
         id: string,
         type: string,
     },
-    transit_begin: TransitBegin,
-    transit_end:TransitEnd
+    transit_begin: TransitBegin[],
+    transit_end:TransitEnd[]
 }
 
 export interface TransitBegin {
@@ -61,5 +77,5 @@ export const Transaction3DSchema = new mongoose.Schema({
     timestamp: { type: Date, required: true, default: new Date },
 })
 
-export const Transaction3DModel = mongoose.model('transaction_3d',Transaction3DSchema);
+export const Transaction3DModel = mongoose.model('transaction_3ds',Transaction3DSchema);
 

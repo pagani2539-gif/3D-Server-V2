@@ -3,9 +3,9 @@ import mongoose from "mongoose";
 export interface Sensor3DConfig {
     lane: number,
     sensorServer: string, // เซ็นเซอร์ตรวจจับเมื่อวัตถุผ่าน
+    sensorPort: number, // เซ็นเซอร์ตรวจจับเมื่อวัตถุผ่าน
     cameraServer: string, // ดาวน์โหลดรูปภาพวัตถุที่ผ่านกล้อง
     pcdServer: string, // ดาวน์โหลดรูปภาพวัตถุที่ผ่านกล้อง
-    ocrServer: string // แปลงภาพเ็น ตัวอักษร
 }
 
 export const TransitSchema = new mongoose.Schema({
