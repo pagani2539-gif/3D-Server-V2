@@ -20,10 +20,10 @@ export const sensor3dConfig: Sensor3DConfig[] = [
 export const sensor3dConfigDev: Sensor3DConfig[] = [
     {
         lane: 1,
-        sensorServer: 'http://119.59.113.155:9091',
+        sensorServer: 'http://localhost:9090',
         sensorPort:12876,
         cameraServer: 'https://aiforthai.in.th/files/lpr-ex.jpg',
-        pcdServer: 'http://119.59.113.155:9091/test/file_pcd_download',
+        pcdServer: 'http://localhost:9090/test/file_pcd_download',
     }
 ];
 
