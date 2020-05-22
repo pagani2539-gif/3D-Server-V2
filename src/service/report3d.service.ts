@@ -3,7 +3,7 @@ import * as pdf from "html-pdf";
 import fs from "fs";
 
 import { Report3D} from "../model/report3d.model"
-import { Transaction3DModel, Transaction3D } from "../model/transaction-3d.model";
+import { Transaction3DModel } from "../model/transaction-3d.model";
 import { UploadFlieService } from "./upload-file.server";
 import { ParkingTransactionModel } from "../model/parking-transaction.model";
 import { ParkingBoxModel } from "../model/parking-box.model";
