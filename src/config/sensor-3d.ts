@@ -37,4 +37,4 @@ export const sensor3dConfigLocal: Sensor3DConfig[] = [
     }
 ];
 
-export const ocrServer = 'http://0ff8ec90.ngrok.io/plateDetect'; // แปลงภาพเ็น ตัวอักษร
+export const ocrServer = 'http://localhost:5000/plateDetect'; // แปลงภาพเป็น ตัวอักษร

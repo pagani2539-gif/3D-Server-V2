@@ -17,19 +17,19 @@ const SensorStream = (server: any) => {
     })
 
     // STEP 2
-    const TransitStream = TransitModel.watch();
-    TransitStream.on('change', (data) => {
-        // console.log('TransitStream',data);
-        if(data.fullDocument.transit){   
-            console.log('TransitStream',data.fullDocument.transit);   
-            const file: Buffer = fs.readFileSync('src/asset/xml/begin.xml')      
-            socketIo.emit('data', file);
-        }else{
-            console.log('TransitStream',data.fullDocument.transit);         
-            const file: Buffer = fs.readFileSync('src/asset/xml/end.xml')      
-            socketIo.emit('data', file);
-        }        
-    })
+    // const TransitStream = TransitModel.watch();
+    // TransitStream.on('change', (data) => {
+    //     // console.log('TransitStream',data);
+    //     if(data.fullDocument.transit){   
+    //         console.log('TransitStream',data.fullDocument.transit);   
+    //         const file: Buffer = fs.readFileSync('src/asset/xml/begin.xml')      
+    //         socketIo.emit('data', file);
+    //     }else{
+    //         console.log('TransitStream',data.fullDocument.transit);         
+    //         const file: Buffer = fs.readFileSync('src/asset/xml/end.xml')      
+    //         socketIo.emit('data', file);
+    //     }        
+    // })
 
     // STEP 3
     const Transaction3DStream = Transaction3DModel.watch();
