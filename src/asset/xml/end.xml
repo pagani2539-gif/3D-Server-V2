@@ -1,3 +1,3 @@
 <sensor id="1" type="RaserTransversal">
-	<transit_end id="2331" lane="1" lane_id="2331" time_iso="2020-04-28T18:41:05" time_iso_ms="2020-04-28T18:41:05.629" speed="18" height="3510" width="2450" length="20290" refl_idx="0" refl_pos="100" gap="5088" headway="8520" occupancy="6700" classification="501" class_id="7" class_name="Articulated truck" position="C" direction="I" />
+	<transit_end id="69848" lane="1" lane_id="69848" time_iso="2020-04-28T18:41:05" time_iso_ms="2020-04-28T18:41:05.629" speed="18" height="3510" width="2450" length="20290" refl_idx="0" refl_pos="100" gap="5088" headway="8520" occupancy="6700" classification="501" class_id="7" class_name="Articulated truck" position="C" direction="I" />
 </sensor>

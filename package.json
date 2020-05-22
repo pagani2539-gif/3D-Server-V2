@@ -41,7 +41,7 @@
         "googleapis": "^45.0.0",
         "handlebars": "^4.5.3",
         "html-pdf": "^2.2.0",
-        "jimp": "^0.8.4",
+        "jimp": "^0.12.1",
         "joi": "^14.3.1",
         "jsonwebtoken": "^8.5.1",
         "moment-timezone": "^0.5.27",
