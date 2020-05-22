@@ -46,10 +46,19 @@ export interface TransitEnd {
 }
 
 export const Transaction3DSchema = new mongoose.Schema({
-    _id:mongoose.Schema.Types.ObjectId,
-    $:{type:Object},
-    transit_begin: {type:Array},
-    transit_end: {type:Array},
+    id: mongoose.Schema.Types.ObjectId,
+    pathPCD: { type: String },
+    pathImage: { type: String },
+    license_plate: { type: String },
+    province: { type: String },
+    typeCar: { type: String },
+    station: { type: String },
+    lane: { type: Number },
+    width: { type: Number },
+    long: { type: Number },
+    hight: { type: Number },
+    stamp: { type: Date, required: true, default: new Date },
+    timestamp: { type: Date, required: true, default: new Date },
 })
 
 export const Transaction3DModel = mongoose.model('transaction_3d',Transaction3DSchema);
