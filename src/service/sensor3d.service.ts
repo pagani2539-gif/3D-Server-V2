@@ -8,7 +8,6 @@ import fs from "fs";
 import Jimp from "jimp";
 import { Sensor3DConfig } from "../model/sensor3d-config.model";
 import { ocrServer } from "../config/sensor-3d";
-import { UploadFlieService } from "./upload-file.server";
 
 // Function S3D-02
 const addLPR = async (config: Sensor3DConfig, doc: Sensor3D) => {
@@ -129,16 +128,14 @@ const compareImage = async (model3D: any) => {
         let _data = await HttpService.post(ocrServer, param, header);
         console.log('process-ocr', _data);
         // set Value
-        let province = _data.plate.province;
-        let license_plate = _data.plate.license_plate;
-        model3D = {
+        let transaction3D:Transaction3D = {
             ...model3D,
             pathImage: datas.fullpath,
-            license_plate: license_plate,
-            province: province
+            license_plate: _data.plate.license_plate,
+            province: _data.plate.province
         }
         // Save transaction3D
-        let result = await savePassingStation(model3D)
+        let result = await savePassingStation(transaction3D)
         return result
     } catch (error) {
         console.log('process-ocr-error');
