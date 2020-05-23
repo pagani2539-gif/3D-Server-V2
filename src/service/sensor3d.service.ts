@@ -26,6 +26,7 @@ const addLPR = async (config: Sensor3DConfig, doc: Sensor3D) => {
     let lane = doc.transit_begin[0].$.lane
 
     // load file and write file
+    await fs.mkdirSync(path, { recursive: true });
     let img = await HttpService.downloadImage(config.cameraServer,fullpath);
     console.log(`downloadImage`,img);
 
@@ -104,8 +105,9 @@ const compareImage = async (model3D: any) => {
     let condition = { lane: model3D.lane };
     let datas: any = await LPRModel.findOne(condition).sort({ _id: -1 });
     // Read file LPR
-    const image = await Jimp.read((datas.fullpath) ? datas.fullpath.trim() : '')
-    let buf = await image.getBufferAsync(Jimp.MIME_JPEG);
+    // const image = await Jimp.read((datas.fullpath) ? datas.fullpath.trim() : '')
+    // let buf = await image.getBufferAsync(Jimp.MIME_JPEG);
+    let buf = await fs.readFileSync((datas.fullpath) ? datas.fullpath.trim() : '');
     let base64 = buf.toString('base64')
 
     try {
