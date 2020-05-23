@@ -13,6 +13,19 @@ var moment = require('moment-timezone');
 const getTransaction = async (doc: Report3D) => {
     const objectDate = buildStringToDate(doc);
     const condition = { timestamp: { $gte: objectDate.startDate.toDate(), $lte: objectDate.stopDate.toDate() }, lane: doc.lane };
+    // const condition = { lane: doc.lane };
+    console.log('condition',condition);
+    
+    const query = await Transaction3DModel.find(condition).sort({ 'timestamp': -1 });
+    return query;
+}
+
+const getTransactionAll = async (doc: any) => {
+    const objectDate = buildStringToDate(doc);
+    const condition = { timestamp: { $gte: objectDate.startDate.toDate(), $lte: objectDate.stopDate.toDate() }};
+    // const condition = { lane: doc.lane };
+    console.log('condition',condition);
+    
     const query = await Transaction3DModel.find(condition).sort({ 'timestamp': -1 });
     return query;
 }
@@ -22,37 +35,31 @@ const postTransactionTemp = async (doc: Report3D) => {
     const condition = { timestamp: { $gte: objectDate.startDate.toDate(), $lte: objectDate.stopDate.toDate() }, lane: doc.lane };
     
     const allTransaction = await Transaction3DModel.find(condition).countDocuments();
-    const parkingBoxModelAll: any = await ParkingBoxModel.find({}).sort({ 'timestamp': -1 });
-    let parkingBoxDataAll: any = [];
+    const transactionAll: any = await Transaction3DModel.find(condition).sort({ 'timestamp': -1 });
+
     let i = 0;
-    for (const parkingBox of parkingBoxModelAll) {
-        Object.assign(condition, { parkingBoxName: parkingBox.name });
-
-        const lastDataDocument = await ParkingTransactionModel.findOne({ parkingBoxName: parkingBox.name }).sort({ 'timestamp': -1 });
-        let lastData = (lastDataDocument) ? lastDataDocument.toObject() : null;
-
-        if (!lastData) {
-            lastData = {
-                timestamp: new Date(),
-                status: ''
-            };
-        }
-
-        parkingBoxDataAll[i] = {
+    let tableRow: any = transactionAll.map( async (transaction:any,i:number)=>{
+        const lpr = await fs.readFileSync(transaction.pathImage);
+        const img = lpr.toString('base64');
+        return {
             no: i + 1,
-            sensorID: parkingBox.sensorID,
-            parkingBoxName: parkingBox.name,
-            timestamp: moment(lastData.timestamp).add(543, 'year').format('DD-MM-YYYY HH:mm').toString(),
-            timeIn: (lastData.status == 'parking') ? moment(lastData.timestamp).add(543, 'year').format('DD-MM-YYYY HH:mm').toString() : '-',
-            timeOut: (lastData.status == 'empty') ? moment(lastData.timestamp).add(543, 'year').format('DD-MM-YYYY HH:mm').toString() : '-',
-            timeDis: (lastData.status == 'disconnect') ? moment(lastData.timestamp).add(543, 'year').format('DD-MM-YYYY HH:mm').toString() : '-',
-            count: await ParkingTransactionModel.find(condition).countDocuments()
+            pathPCD: transaction.pathPCD,
+            pathImage: img,
+            license_plate: transaction.license_plate,
+            province: transaction.province,
+            typeCar: transaction.typeCar,
+            date: moment(transaction.stamp).add(543, 'year').format('DD-MM-YYYY').toString(),
+            time: moment(transaction.stamp).format('HH:mm:ss').toString(),
+            station: transaction.station,
+            lane: transaction.lane,
+            width: transaction.width,
+            long: transaction.long,
+            hight: transaction.hight,
         }
-        i++;
-    }
+    });
 
     let tableHead = {
-        title: 'Report Parking',
+        title: 'Report 3D',
         startDate: objectDate.startDate.add(543, 'year').format('DD/MM/YYYY HH:mm').toString(),
         stopDate: objectDate.stopDate.add(543, 'year').format('DD/MM/YYYY HH:mm').toString(),
         allTransaction: allTransaction
@@ -61,10 +68,10 @@ const postTransactionTemp = async (doc: Report3D) => {
     const logo = fs.readFileSync('src/asset/image/logo.jpg');
     const img = logo.toString('base64');
 
-    parkingBoxDataAll = await groubTable(15, tableHead, parkingBoxDataAll, img);
+    const tableData = await groubTable(15, tableHead, tableRow, img);
 
     const dataPdf = {
-        data: parkingBoxDataAll
+        data: tableData
     }
 
     const templateHtml = fs.readFileSync('src/asset/pdf-template/transaction.html', 'utf8');
@@ -112,5 +119,6 @@ const buildStringToDate = (doc:Report3D) => {
 
 export const Report3DService = {
     getTransaction: getTransaction,
+    getTransactionAll: getTransactionAll,
     postTransactionTemp: postTransactionTemp,
 }
