@@ -8,12 +8,14 @@ import fs from "fs";
 import Jimp from "jimp";
 import { Sensor3DConfig } from "../model/sensor3d-config.model";
 import { ocrServer } from "../config/sensor-3d";
+import { UploadFlieService } from "./upload-file.server";
 
 // Function S3D-02
 const addLPR = async (config: Sensor3DConfig, doc: Sensor3D) => {
 
     // load file 
-    const image = await Jimp.read(config.cameraServer)
+    // const image = await Jimp.read(config.cameraServer)
+    // let img = await HttpService.get(config.cameraServer, {}, {});
 
     // set value
     let date = new Date()
@@ -23,8 +25,9 @@ const addLPR = async (config: Sensor3DConfig, doc: Sensor3D) => {
     let stamp = doc.transit_begin[0].$.time_iso_ms
     let lane = doc.transit_begin[0].$.lane
 
-    // write file
-    await image.writeAsync(fullpath);
+    // load file and write file
+    let img = await HttpService.downloadImage(config.cameraServer,fullpath);
+    console.log(`downloadImage`,img);
 
     // save data LPR
     const lprModel = new LPRModel({
