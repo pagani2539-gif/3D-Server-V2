@@ -37,4 +37,4 @@ export const sensor3dConfigLocal: Sensor3DConfig[] = [
     }
 ];
 
-export const ocrServer = 'http://192.168.1.231:5000/plateDetect'; // แปลงภาพเป็น ตัวอักษร
+export const ocrServer = 'http://192.168.204.83:5000/plateDetect'; // แปลงภาพเป็น ตัวอักษร
