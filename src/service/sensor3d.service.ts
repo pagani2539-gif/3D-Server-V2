@@ -8,23 +8,26 @@ import fs from "fs";
 import Jimp from "jimp";
 import { Sensor3DConfig } from "../model/sensor3d-config.model";
 import { ocrServer } from "../config/sensor-3d";
+import { UploadFlieService } from "./upload-file.server";
 
 // Function S3D-02
 const addLPR = async (config: Sensor3DConfig, doc: Sensor3D) => {
 
     // load file 
-    const image = await Jimp.read(config.cameraServer)
+    // const image = await Jimp.read(config.cameraServer)
+    // let img = await HttpService.get(config.cameraServer, {}, {});
 
     // set value
     let date = new Date()
     let fileName = `${date.getTime().toString()}.jpg`
     let path = `/tmp/lpr/images/${date.getFullYear()}/${date.getMonth()}/${date.getDate()}/`
     let fullpath = path + fileName
-    let stamp = doc.transit_begin[0].$.time_iso_ms
+    let stamp =  moment(doc.transit_begin[0].$.time_iso_ms, 'YYYY-MM-DDTHH:mm:ss.SSS').toDate()
     let lane = doc.transit_begin[0].$.lane
 
-    // write file
-    await image.writeAsync(fullpath);
+    // load file and write file
+    let img = await HttpService.downloadImage(config.cameraServer,fullpath);
+    console.log(`downloadImage`,img);
 
     // save data LPR
     const lprModel = new LPRModel({
@@ -97,7 +100,8 @@ const compareImage = async (model3D: any) => {
     // Find path LPR
     let startTime = moment(model3D.stamp).add('minute', -1).toDate()
     let endTime = moment(model3D.stamp).add('minute', +1).toDate()
-    let condition = { stamp: { $gt: startTime, $lt: endTime }, lane: model3D.lane };
+    // let condition = { stamp: { $gt: startTime, $lt: endTime }, lane: model3D.lane };
+    let condition = { lane: model3D.lane };
     let datas: any = await LPRModel.findOne(condition).sort({ _id: -1 });
     // Read file LPR
     const image = await Jimp.read((datas.fullpath) ? datas.fullpath.trim() : '')
