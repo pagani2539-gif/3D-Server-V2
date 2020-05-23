@@ -4,6 +4,11 @@ const TransactionSchema = {
     startDate: Joi.string().required().regex(/\d{2}\-\d{2}\-\d{4}\s\d{2}\:\d{2}/),
     stopDate: Joi.string().required().regex(/\d{2}\-\d{2}\-\d{4}\s\d{2}\:\d{2}/),
 }
+const TransactionSchema3D = {
+    startDate: Joi.string().required().regex(/\d{2}\-\d{2}\-\d{4}\s\d{2}\:\d{2}/),
+    stopDate: Joi.string().required().regex(/\d{2}\-\d{2}\-\d{4}\s\d{2}\:\d{2}/),
+    lane:Joi.number().required()
+}
 
 const TransactionCountSchema = {
     dateList: Joi.array().allow([]),
@@ -12,5 +17,6 @@ const TransactionCountSchema = {
 
 export const ReportSchema = {
     TransactionSchema: TransactionSchema,
+    TransactionSchema3D: TransactionSchema3D,
     TransactionCountSchema: TransactionCountSchema
 }
