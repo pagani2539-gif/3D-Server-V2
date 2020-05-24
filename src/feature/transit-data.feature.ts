@@ -15,27 +15,34 @@ const SensorStream = (server: any) => {
     // STAP 1
     socketIo.on('connection', (socket) => {
         console.log('connected socket');
-        
+
         socket.join('summary-type', async (chanel) => {
             console.log('Transaction3DStream', chanel);
-            const condition = { startDate: moment().format('DD-MM-YYYY HH:mm'), stopDate: moment().format('DD-MM-YYYY HH:mm') };
+            const condition = {
+                startDate: moment().set('hour', 0).set('minute', 0).format('DD-MM-YYYY HH:mm').toString(),
+                stopDate: moment().set('hour', 23).set('minute', 5).format('DD-MM-YYYY HH:mm').toString()
+            };
             // ให้ทำ Sevice ตาม Function S3D-06 แล้ว emit ไปยัง summary-type
-            socketIo.emit('summary-type', {});
+            const result = await Report3DService.getCountTransactionByType(condition);
+            socketIo.emit('summary-type', result);
         })
 
         socket.join('station', async (chanel) => {
             console.log('Transaction3DStream', chanel);
-            const condition = { startDate: moment().format('DD-MM-YYYY HH:mm'), stopDate: moment().format('DD-MM-YYYY HH:mm') };
+            const condition = {
+                startDate: moment().set('hour', 0).set('minute', 0).format('DD-MM-YYYY HH:mm').toString(),
+                stopDate: moment().set('hour', 23).set('minute', 5).format('DD-MM-YYYY HH:mm').toString()
+            };
             // ให้ทำ Sevice ตาม Function S3D-07 แล้ว emit ไปยัง station
-            const result = await Report3DService.getTransactionAll(condition,15);
+            const result = await Report3DService.getTransactionAll(condition, 15);
             socketIo.emit('station', result);
         })
 
         socket.join('graph', async (chanel) => {
             console.log('Transaction3DStream', chanel);
-            const condition = { startDate: moment().format('DD-MM-YYYY HH:mm'), stopDate: moment().format('DD-MM-YYYY HH:mm') };
-            // ให้ทำ Sevice ตาม Function S3D-08 แล้ว emit ไปยัง graph        
-            socketIo.emit('graph', {});
+            // ให้ทำ Sevice ตาม Function S3D-08 แล้ว emit ไปยัง graph   
+            const result_08 = await Report3DService.getCountTransaction24Hr();     
+            socketIo.emit('graph', result_08);
         })
     })
 
@@ -58,17 +65,22 @@ const SensorStream = (server: any) => {
     const Transaction3DStream = Transaction3DModel.watch();
     Transaction3DStream.on('change', async (data) => {
         console.log('Transaction3DStream', data);
-        const condition = { startDate: moment().format('DD-MM-YYYY HH:mm'), stopDate: moment().format('DD-MM-YYYY HH:mm') };
+        const condition = {
+            startDate: moment().set('hour', 0).set('minute', 0).format('DD-MM-YYYY HH:mm').toString(),
+            stopDate: moment().set('hour', 23).set('minute', 5).format('DD-MM-YYYY HH:mm').toString()
+        };
 
         // ให้ทำ Sevice ตาม Function S3D-06 แล้ว emit ไปยัง summary-type
-        socketIo.emit('summary-type', {});
+        const result_06 = await Report3DService.getCountTransactionByType(condition);
+        socketIo.emit('summary-type', result_06);
 
         // ให้ทำ Sevice ตาม Function S3D-07 แล้ว emit ไปยัง station
-        const result = await Report3DService.getTransactionAll(condition,15);
-        socketIo.emit('station', result);
+        const result_07 = await Report3DService.getTransactionAll(condition, 15);
+        socketIo.emit('station', result_07);
 
-        // ให้ทำ Sevice ตาม Function S3D-08 แล้ว emit ไปยัง graph        
-        socketIo.emit('graph', {});
+        // ให้ทำ Sevice ตาม Function S3D-08 แล้ว emit ไปยัง graph
+        const result_08 = await Report3DService.getCountTransaction24Hr();       
+        socketIo.emit('graph', result_08);
     })
 }
 
