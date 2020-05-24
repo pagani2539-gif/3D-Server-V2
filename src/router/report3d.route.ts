@@ -4,7 +4,7 @@ const routes = express.Router();
 import { Report3DController } from "../controller/report3d.controller";
 import { MiddleWhere }  from "../middlewhere/checkAuth.middlewhere";
 
-routes.get('/transaction', MiddleWhere.checkAuth, Report3DController.getTransaction);
-routes.get('/transaction-temp', MiddleWhere.checkAuth, Report3DController.getTransaction);
+routes.post('/transaction', MiddleWhere.checkAuth, Report3DController.getTransaction);
+routes.post('/transaction-temp', MiddleWhere.checkAuth, Report3DController.postTransactionTemp);
 
 export const Report3DRouter = routes;
