@@ -8,6 +8,7 @@ import fs from "fs";
 import Jimp from "jimp";
 import { Sensor3DConfig } from "../model/sensor3d-config.model";
 import { ocrServer } from "../config/sensor-3d";
+import { DateTimeService } from "../common/datetime-service";
 
 // Function S3D-02
 const addLPR = async (config: Sensor3DConfig, doc: Sensor3D) => {
@@ -21,7 +22,7 @@ const addLPR = async (config: Sensor3DConfig, doc: Sensor3D) => {
     let fileName = `${date.getTime().toString()}.jpg`
     let path = `/tmp/lpr/images/${date.getFullYear()}/${date.getMonth()}/${date.getDate()}/`
     let fullpath = path + fileName
-    let stamp =  moment(doc.transit_begin[0].$.time_iso_ms, 'YYYY-MM-DDTHH:mm:ss.SSS').toDate()
+    let stamp =  DateTimeService.stringISOtoDate(doc.transit_begin[0].$.time_iso_ms)
     let lane = doc.transit_begin[0].$.lane
 
     // load file and write file
@@ -57,7 +58,7 @@ const addPCD = async (config: Sensor3DConfig, doc: Sensor3D) => {
     let fileName = `${doc.transit_end[0].$.id}.pcd`
     let path = `/tmp/sensor/pcd/${date.getFullYear()}/${date.getMonth()}/${date.getDate()}/`
     let fullpath = path + fileName
-    let stamp = moment(doc.transit_end[0].$.time_iso_ms, 'YYYY-MM-DDTHH:mm:ss.SSS').toDate()
+    let stamp =  DateTimeService.stringISOtoDate(doc.transit_end[0].$.time_iso_ms)
     let lane = doc.transit_end[0].$.lane
 
     // write file
@@ -87,7 +88,7 @@ const addPCD = async (config: Sensor3DConfig, doc: Sensor3D) => {
         width: +doc.transit_end[0].$.width,
         long: +doc.transit_end[0].$.length,
         hight: +doc.transit_end[0].$.height,
-        stamp: moment(doc.transit_end[0].$.time_iso_ms, 'YYYY-MM-DDTHH:mm:ss.SSS').toDate(),
+        stamp:  DateTimeService.stringISOtoDate(doc.transit_end[0].$.time_iso_ms),
     };
     let ocr = await compareImage(model3D)
     console.log('ocr:', ocr)
@@ -160,7 +161,7 @@ const savePassingStation = async (data: Transaction3D) => {
         long: data.long,
         hight: data.hight,
         stamp: data.stamp,
-        timestamp: new Date,
+        timestamp: DateTimeService.getDateNow(),
     });
     const result = await transaction3DModel.save();
     return result
