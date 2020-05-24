@@ -20,7 +20,7 @@ const SensorStream = (server: any) => {
             console.log('Transaction3DStream', chanel);
             const condition = {
                 startDate: moment().set('hour', 0).set('minute', 0).format('DD-MM-YYYY HH:mm').toString(),
-                stopDate: moment().set('hour', 23).set('minute', 5).format('DD-MM-YYYY HH:mm').toString()
+                stopDate: moment().set('hour', 23).set('minute', 59).format('DD-MM-YYYY HH:mm').toString()
             };
             // ให้ทำ Sevice ตาม Function S3D-06 แล้ว emit ไปยัง summary-type
             const result = await Report3DService.getCountTransactionByType(condition);
@@ -31,7 +31,7 @@ const SensorStream = (server: any) => {
             console.log('Transaction3DStream', chanel);
             const condition = {
                 startDate: moment().set('hour', 0).set('minute', 0).format('DD-MM-YYYY HH:mm').toString(),
-                stopDate: moment().set('hour', 23).set('minute', 5).format('DD-MM-YYYY HH:mm').toString()
+                stopDate: moment().set('hour', 23).set('minute', 59).format('DD-MM-YYYY HH:mm').toString()
             };
             // ให้ทำ Sevice ตาม Function S3D-07 แล้ว emit ไปยัง station
             const result = await Report3DService.getTransactionAll(condition, 15);
@@ -67,7 +67,7 @@ const SensorStream = (server: any) => {
         console.log('Transaction3DStream', data);
         const condition = {
             startDate: moment().set('hour', 0).set('minute', 0).format('DD-MM-YYYY HH:mm').toString(),
-            stopDate: moment().set('hour', 23).set('minute', 5).format('DD-MM-YYYY HH:mm').toString()
+            stopDate: moment().set('hour', 23).set('minute', 59).format('DD-MM-YYYY HH:mm').toString()
         };
 
         // ให้ทำ Sevice ตาม Function S3D-06 แล้ว emit ไปยัง summary-type
