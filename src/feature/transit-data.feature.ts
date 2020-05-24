@@ -27,7 +27,7 @@ const SensorStream = (server: any) => {
             console.log('Transaction3DStream', chanel);
             const condition = { startDate: moment().format('DD-MM-YYYY HH:mm'), stopDate: moment().format('DD-MM-YYYY HH:mm') };
             // ให้ทำ Sevice ตาม Function S3D-07 แล้ว emit ไปยัง station
-            const result = await Report3DService.getTransactionAll(condition);
+            const result = await Report3DService.getTransactionAll(condition,15);
             socketIo.emit('station', result);
         })
 
@@ -64,7 +64,7 @@ const SensorStream = (server: any) => {
         socketIo.emit('summary-type', {});
 
         // ให้ทำ Sevice ตาม Function S3D-07 แล้ว emit ไปยัง station
-        const result = await Report3DService.getTransactionAll(condition);
+        const result = await Report3DService.getTransactionAll(condition,15);
         socketIo.emit('station', result);
 
         // ให้ทำ Sevice ตาม Function S3D-08 แล้ว emit ไปยัง graph        
