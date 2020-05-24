@@ -2,7 +2,7 @@ import * as handlebars from "handlebars";
 import * as pdf from "html-pdf";
 import fs from "fs";
 
-import { Report3D} from "../model/report3d.model"
+import { Report3D } from "../model/report3d.model"
 import { Transaction3DModel } from "../model/transaction-3d.model";
 import { UploadFlieService } from "./upload-file.server";
 import { ParkingTransactionModel } from "../model/parking-transaction.model";
@@ -12,33 +12,35 @@ var moment = require('moment-timezone');
 
 const getTransaction = async (doc: Report3D) => {
     const objectDate = buildStringToDate(doc);
-    const condition = { timestamp: { $gte: objectDate.startDate.toDate(), $lte: objectDate.stopDate.toDate() }, lane: doc.lane };
+    const condition = (doc.lane)
+        ? { timestamp: { $gte: objectDate.startDate.toDate(), $lte: objectDate.stopDate.toDate() }, lane: doc.lane }
+        : { timestamp: { $gte: objectDate.startDate.toDate(), $lte: objectDate.stopDate.toDate() } }
     // const condition = { lane: doc.lane };
-    console.log('condition',condition);
-    
+    console.log('condition', condition);
+
     const query = await Transaction3DModel.find(condition).sort({ 'timestamp': -1 });
     return query;
 }
 
-const getTransactionAll = async (doc: any) => {
+const getTransactionAll = async (doc: any,limit:number) => {
     const objectDate = buildStringToDate(doc);
-    const condition = { timestamp: { $gte: objectDate.startDate.toDate(), $lte: objectDate.stopDate.toDate() }};
+    const condition = { timestamp: { $gte: objectDate.startDate.toDate(), $lte: objectDate.stopDate.toDate() } };
     // const condition = { lane: doc.lane };
-    console.log('condition',condition);
-    
-    const query = await Transaction3DModel.find(condition).sort({ 'timestamp': -1 });
+    console.log('condition', condition);
+
+    const query = await Transaction3DModel.find(condition).sort({ 'timestamp': -1 }).limit(limit);
     return query;
 }
 
 const postTransactionTemp = async (doc: Report3D) => {
     const objectDate = buildStringToDate(doc);
     const condition = { timestamp: { $gte: objectDate.startDate.toDate(), $lte: objectDate.stopDate.toDate() }, lane: doc.lane };
-    
+
     const allTransaction = await Transaction3DModel.find(condition).countDocuments();
     const transactionAll: any = await Transaction3DModel.find(condition).sort({ 'timestamp': -1 });
 
     let i = 0;
-    let tableRow: any = transactionAll.map( async (transaction:any,i:number)=>{
+    let tableRow: any = transactionAll.map(async (transaction: any, i: number) => {
         const lpr = await fs.readFileSync(transaction.pathImage);
         const img = lpr.toString('base64');
         return {
@@ -111,7 +113,7 @@ const groubTable = (pageSize: number, tableHead: any, data: any[], img: string) 
     return result;
 }
 
-const buildStringToDate = (doc:Report3D) => {
+const buildStringToDate = (doc: Report3D) => {
     const startDate = moment.tz(doc.startDate, 'DD-MM-YYYY HH:mm', 'Asia/Bangkok');
     const stopDate = moment.tz(doc.stopDate, 'DD-MM-YYYY HH:mm', 'Asia/Bangkok');
     return { startDate: startDate, stopDate: stopDate };

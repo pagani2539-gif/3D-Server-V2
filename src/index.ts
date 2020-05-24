@@ -38,6 +38,7 @@ import { Report3DRouter } from "./router/report3d.route";
 import { ParkingRouter } from "./router/parking.route";
 import { ProviceRouter } from "./router/provice.router";
 import { CounterRouter } from "./router/counter.route";
+import { Sensor3DRouter } from "./router/sensor3d.route";
 
 app.use('/auth', AuthenticationRouter);
 app.use('/user', UserRouter);
@@ -52,6 +53,7 @@ app.use('/test', TestRouter);
 app.use('/notification', NotificationRouter);
 app.use('/setting', SettingRouter);
 app.use('/sensor', SensorRouter);
+app.use('/sensor-3d', Sensor3DRouter);
 app.use('/report', ReportRouter);
 app.use('/report-3d', Report3DRouter);
 app.use('/parking', ParkingRouter);

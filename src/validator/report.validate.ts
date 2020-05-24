@@ -7,7 +7,7 @@ const TransactionSchema = {
 const TransactionSchema3D = {
     startDate: Joi.string().required().regex(/\d{2}\-\d{2}\-\d{4}\s\d{2}\:\d{2}/),
     stopDate: Joi.string().required().regex(/\d{2}\-\d{2}\-\d{4}\s\d{2}\:\d{2}/),
-    lane:Joi.number().required()
+    lane:Joi.number()
 }
 
 const TransactionCountSchema = {
