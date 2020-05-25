@@ -64,7 +64,7 @@ const SensorStream = (server: any) => {
     // STEP 3
     const Transaction3DStream = Transaction3DModel.watch();
     Transaction3DStream.on('change', async (data) => {
-        console.log('Transaction3DStream', data);
+        // console.log('Transaction3DStream', data);
         const condition = {
             startDate: moment().set('hour', 0).set('minute', 0).format('DD-MM-YYYY HH:mm').toString(),
             stopDate: moment().set('hour', 23).set('minute', 59).format('DD-MM-YYYY HH:mm').toString()

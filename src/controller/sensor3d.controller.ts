@@ -7,7 +7,7 @@ import readline from "readline";
 
 const lpr = async (req: Request, res: Response) => {
     try {
-        console.log('params', req.query);
+        // console.log('params', req.query);
         let id = req.query.id;
         let result: any = await Transaction3DService.get(id);
         const file: Buffer = await fs.readFileSync(result.pathImage.trim())
@@ -22,10 +22,9 @@ const lpr = async (req: Request, res: Response) => {
 }
 
 const pcd = async (req: Request, res: Response) => {
-    1
 
     try {
-        console.log('params', req.query);
+        // console.log('params', req.query);
         let id = req.query.id;
         let result: any = await Transaction3DService.get(id);
         const fileStream = fs.createReadStream(result.pathPCD.trim())
@@ -40,7 +39,7 @@ const pcd = async (req: Request, res: Response) => {
         let i = 0;
         for await (const line of rl) {
             // Each line in input.txt will be successively available here as `line`.
-            console.log(`Line from file: ${line}`);
+            // console.log(`Line from file: ${line}`);
             array[i] = line;
             i++;
         }
