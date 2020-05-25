@@ -1,15 +1,15 @@
 import moment from "moment-timezone";
 
 const stringISOtoDate = (value: string) => {
-    console.log('input', value);
-    let reslut = moment(value,'YYYY-MM-DD HH:mm:ss.SSS',).tz('Asia/Bangkok').add('hour',7).toDate()
-    console.log('output', reslut);
+    // console.log('input', value);
+    let reslut = moment(value,'YYYY-MM-DD HH:mm:ss.SSS',).tz('Asia/Bangkok').toDate()
+    // console.log('output', reslut);
     return reslut;
 }
 
 const getDateNow = () => {
     let reslut = moment.tz('Asia/Bangkok').add('hour',7).toDate()
-    console.log('getDateNow', reslut);
+    // console.log('getDateNow', reslut);
     return reslut;
 }
 

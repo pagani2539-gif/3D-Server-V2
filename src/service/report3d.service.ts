@@ -111,10 +111,12 @@ const postTransactionTemp = async (doc: Report3D) => {
     const transactionAll: any = await Transaction3DModel.find(condition).sort({ 'timestamp': -1 });
 
     let i = 0;
-    let tableRow: any = transactionAll.map(async (transaction: any, i: number) => {
+    let tableRow: any[] = [];
+    for (const transaction of transactionAll) {
+
         const lpr = await fs.readFileSync(transaction.pathImage);
         const img = lpr.toString('base64');
-        return {
+        tableRow[i] = {
             no: i + 1,
             pathPCD: transaction.pathPCD,
             pathImage: img,
@@ -129,7 +131,9 @@ const postTransactionTemp = async (doc: Report3D) => {
             long: transaction.long,
             hight: transaction.hight,
         }
-    });
+        
+        i++;
+    }
 
     let tableHead = {
         title: 'Report 3D',
@@ -141,7 +145,7 @@ const postTransactionTemp = async (doc: Report3D) => {
     const logo = fs.readFileSync('src/asset/image/logo.jpg');
     const img = logo.toString('base64');
 
-    const tableData = await groubTable(15, tableHead, tableRow, img);
+    const tableData = await groubTable(7, tableHead, tableRow, img);
 
     const dataPdf = {
         data: tableData
