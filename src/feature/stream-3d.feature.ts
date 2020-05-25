@@ -21,6 +21,9 @@ const sensor3D = (config: Sensor3DConfig) => {
     })
     client.on('error', (error) => {
         console.log('Connected 3DScan Error lane =>', config.lane, error);
+        client.connect(config.sensorPort, config.sensorServer, () => {
+            console.log('Connected 3DScan lane =>', config.lane);
+        })
     })
 
     client.on('data', async (data: any) => {
