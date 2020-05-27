@@ -2,57 +2,141 @@ import * as handlebars from "handlebars";
 import * as pdf from "html-pdf";
 import fs from "fs";
 
-import { Report3D} from "../model/report3d.model"
+import { Report3D } from "../model/report3d.model"
 import { Transaction3DModel } from "../model/transaction-3d.model";
 import { UploadFlieService } from "./upload-file.server";
-import { ParkingTransactionModel } from "../model/parking-transaction.model";
-import { ParkingBoxModel } from "../model/parking-box.model";
 
-var moment = require('moment-timezone');
+import moment from "moment-timezone";
+import { DateTimeService } from "../common/datetime-service";
 
 const getTransaction = async (doc: Report3D) => {
-    const objectDate = buildStringToDate(doc);
-    const condition = { timestamp: { $gte: objectDate.startDate.toDate(), $lte: objectDate.stopDate.toDate() }, lane: doc.lane };
+    const objectDate = DateTimeService.buildStringToDate(doc);
+    const condition = (doc.lane)
+        ? { timestamp: { $gte: objectDate.startDate.toDate(), $lte: objectDate.stopDate.toDate() }, lane: doc.lane }
+        : { timestamp: { $gte: objectDate.startDate.toDate(), $lte: objectDate.stopDate.toDate() } }
+    // const condition = { lane: doc.lane };
+    // console.log('condition', condition);
+
     const query = await Transaction3DModel.find(condition).sort({ 'timestamp': -1 });
     return query;
 }
 
+const countTransactionByType = async (doc: Report3D, type: string) => {
+    const objectDate = DateTimeService.buildStringToDate(doc);
+    const condition = (doc.lane)
+        ? { timestamp: { $gte: objectDate.startDate.toDate(), $lte: objectDate.stopDate.toDate() }, typeCar: type, lane: doc.lane }
+        : { timestamp: { $gte: objectDate.startDate.toDate(), $lte: objectDate.stopDate.toDate() }, typeCar: type }
+    // const condition = { lane: doc.lane };
+    // console.log('condition', condition);
+
+    const query = await Transaction3DModel.find(condition).countDocuments();
+    return query;
+}
+
+const getCountTransactionByType = async (doc: any) => {
+    let data = ['0', '1', '2', '3', '4', '5', '6', '7', '8', '9']
+    let transaction: any[] = [];
+    for (const type of data) {
+        let count = await countTransactionByType(doc, type)
+        //    console.log(type,count);
+
+        transaction.push({
+            type: type,
+            count: count
+        })
+
+    }
+
+    // console.log('transaction', transaction);
+
+
+    return transaction;
+}
+
+const countTransaction = async (doc: any) => {
+    const objectDate = DateTimeService.buildStringToDate(doc);
+    const condition = (doc.lane)
+        ? { timestamp: { $gte: objectDate.startDate.toDate(), $lte: objectDate.stopDate.toDate() }, lane: doc.lane }
+        : { timestamp: { $gte: objectDate.startDate.toDate(), $lte: objectDate.stopDate.toDate() } }
+    // const condition = { lane: doc.lane };
+    // console.log('condition', condition);
+
+    const query = await Transaction3DModel.find(condition).countDocuments();
+    return query;
+}
+
+
+const getCountTransaction24Hr = async () => {
+    let data = []
+    let transaction: any[] = [];
+    for (let index = 0; index < 24; index++) {
+        data.push(
+            {
+                startDate: moment().set('hour', index).set('minute', 0).format('DD-MM-YYYY HH:mm').toString(),
+                stopDate: moment().set('hour', +index + 1).set('minute', 0).format('DD-MM-YYYY HH:mm').toString()
+            },
+        )
+    }
+
+    for (const doc of data) {
+
+        let count = await countTransaction(doc);
+        transaction.push([
+            moment(doc.stopDate, 'DD-MM-YYYY HH:mm').toDate().getTime(),
+            count
+        ])
+    }
+
+    // console.log('transaction', transaction);
+
+
+    return transaction;
+}
+
+const getTransactionAll = async (doc: any, limit: number) => {
+    const objectDate = DateTimeService.buildStringToDate(doc);
+    const condition = { timestamp: { $gte: objectDate.startDate.toDate(), $lte: objectDate.stopDate.toDate() } };
+    // const condition = { lane: doc.lane };
+    // console.log('condition', condition);
+
+    const query = await Transaction3DModel.find(condition).sort({ 'timestamp': -1 }).limit(limit);
+    return query;
+}
+
 const postTransactionTemp = async (doc: Report3D) => {
-    const objectDate = buildStringToDate(doc);
+    const objectDate = DateTimeService.buildStringToDate(doc);
     const condition = { timestamp: { $gte: objectDate.startDate.toDate(), $lte: objectDate.stopDate.toDate() }, lane: doc.lane };
-    
+
     const allTransaction = await Transaction3DModel.find(condition).countDocuments();
-    const parkingBoxModelAll: any = await ParkingBoxModel.find({}).sort({ 'timestamp': -1 });
-    let parkingBoxDataAll: any = [];
+    const transactionAll: any = await Transaction3DModel.find(condition).sort({ 'timestamp': -1 });
+
     let i = 0;
-    for (const parkingBox of parkingBoxModelAll) {
-        Object.assign(condition, { parkingBoxName: parkingBox.name });
+    let tableRow: any[] = [];
+    for (const transaction of transactionAll) {
 
-        const lastDataDocument = await ParkingTransactionModel.findOne({ parkingBoxName: parkingBox.name }).sort({ 'timestamp': -1 });
-        let lastData = (lastDataDocument) ? lastDataDocument.toObject() : null;
-
-        if (!lastData) {
-            lastData = {
-                timestamp: new Date(),
-                status: ''
-            };
-        }
-
-        parkingBoxDataAll[i] = {
+        const lpr = await fs.readFileSync(transaction.pathImage);
+        const img = lpr.toString('base64');
+        tableRow[i] = {
             no: i + 1,
-            sensorID: parkingBox.sensorID,
-            parkingBoxName: parkingBox.name,
-            timestamp: moment(lastData.timestamp).add(543, 'year').format('DD-MM-YYYY HH:mm').toString(),
-            timeIn: (lastData.status == 'parking') ? moment(lastData.timestamp).add(543, 'year').format('DD-MM-YYYY HH:mm').toString() : '-',
-            timeOut: (lastData.status == 'empty') ? moment(lastData.timestamp).add(543, 'year').format('DD-MM-YYYY HH:mm').toString() : '-',
-            timeDis: (lastData.status == 'disconnect') ? moment(lastData.timestamp).add(543, 'year').format('DD-MM-YYYY HH:mm').toString() : '-',
-            count: await ParkingTransactionModel.find(condition).countDocuments()
+            pathPCD: transaction.pathPCD,
+            pathImage: img,
+            license_plate: transaction.license_plate,
+            province: transaction.province,
+            typeCar: transaction.typeCar,
+            date: moment(transaction.stamp).add(543, 'year').format('DD-MM-YYYY').toString(),
+            time: moment(transaction.stamp).format('HH:mm:ss').toString(),
+            station: transaction.station,
+            lane: transaction.lane,
+            width: transaction.width,
+            long: transaction.long,
+            hight: transaction.hight,
         }
+        
         i++;
     }
 
     let tableHead = {
-        title: 'Report Parking',
+        title: 'Report 3D',
         startDate: objectDate.startDate.add(543, 'year').format('DD/MM/YYYY HH:mm').toString(),
         stopDate: objectDate.stopDate.add(543, 'year').format('DD/MM/YYYY HH:mm').toString(),
         allTransaction: allTransaction
@@ -61,10 +145,10 @@ const postTransactionTemp = async (doc: Report3D) => {
     const logo = fs.readFileSync('src/asset/image/logo.jpg');
     const img = logo.toString('base64');
 
-    parkingBoxDataAll = await groubTable(15, tableHead, parkingBoxDataAll, img);
+    const tableData = await groubTable(7, tableHead, tableRow, img);
 
     const dataPdf = {
-        data: parkingBoxDataAll
+        data: tableData
     }
 
     const templateHtml = fs.readFileSync('src/asset/pdf-template/transaction.html', 'utf8');
@@ -104,13 +188,10 @@ const groubTable = (pageSize: number, tableHead: any, data: any[], img: string) 
     return result;
 }
 
-const buildStringToDate = (doc:Report3D) => {
-    const startDate = moment.tz(doc.startDate, 'DD-MM-YYYY HH:mm', 'Asia/Bangkok');
-    const stopDate = moment.tz(doc.stopDate, 'DD-MM-YYYY HH:mm', 'Asia/Bangkok');
-    return { startDate: startDate, stopDate: stopDate };
-}
-
 export const Report3DService = {
     getTransaction: getTransaction,
+    getTransactionAll: getTransactionAll,
     postTransactionTemp: postTransactionTemp,
+    getCountTransactionByType: getCountTransactionByType,
+    getCountTransaction24Hr: getCountTransaction24Hr,
 }

@@ -7,11 +7,11 @@ import { ReportSchema } from "../validator/report.validate";
 import { Report3DService } from "../service/report3d.service";
 
 const getTransaction = async (req: Request, res: Response) => {
-    const doc = req.query;
-    // const validate = await Joi.validate(doc, ReportSchema.TransactionSchema).error;
-    // if (validate) {
-    //     return HandleErrorTemplate(res, 400, validate.message);
-    // }
+    const doc = req.body;
+    const validate = await Joi.validate(doc, ReportSchema.TransactionSchema3D).error;
+    if (validate) {
+        return HandleErrorTemplate(res, 400, validate.message);
+    }
 
     try {
         const result = await Report3DService.getTransaction(doc);
@@ -23,10 +23,10 @@ const getTransaction = async (req: Request, res: Response) => {
 
 const postTransactionTemp = async (req: Request, res: Response) => {
     const doc: Report3D = req.body;
-    // const validate = await Joi.validate(doc, ReportSchema.TransactionSchema).error;
-    // if (validate) {
-    //     return HandleErrorTemplate(res, 400, validate.message);
-    // }
+    const validate = await Joi.validate(doc, ReportSchema.TransactionSchema3D).error;
+    if (validate) {
+        return HandleErrorTemplate(res, 400, validate.message);
+    }
 
     try {
         const result = await Report3DService.postTransactionTemp(doc);
