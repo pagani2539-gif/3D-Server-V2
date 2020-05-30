@@ -59,6 +59,8 @@ app.use('/report-3d', Report3DRouter);
 app.use('/parking', ParkingRouter);
 app.use('/provice', ProviceRouter);
 app.use('/counter', CounterRouter);
+app.use('/counter', CounterRouter);
+app.use('/public',express.static('public'))
 
 app.get('/', (req, res) => {
     return res.status(200).json({ message: 'Hello wold' })

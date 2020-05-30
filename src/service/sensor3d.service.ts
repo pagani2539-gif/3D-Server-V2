@@ -20,13 +20,13 @@ const addLPR = async (config: Sensor3DConfig, doc: Sensor3D) => {
     // set value
     let date = new Date()
     let fileName = `${date.getTime().toString()}.jpg`
-    let path = `/tmp/lpr/images/${date.getFullYear()}/${date.getMonth()}/${date.getDate()}/`
+    let path = `public/lpr/images/${date.getFullYear()}/${+date.getMonth()+1}/${date.getDate()}/`
     let fullpath = path + fileName
     let stamp =  DateTimeService.stringISOtoDate(doc.transit_begin[0].$.time_iso_ms)
     let lane = doc.transit_begin[0].$.lane
 
     // load file and write file
-    await fs.mkdirSync(path, { recursive: true });
+    await fs.mkdirSync(`${path}`, { recursive: true });
     let img = await HttpService.downloadImage(config.cameraServer,fullpath);
     console.log(`downloadImage`,img);
 
@@ -56,13 +56,13 @@ const addPCD = async (config: Sensor3DConfig, doc: Sensor3D) => {
     // set value
     let date = new Date()
     let fileName = `${doc.transit_end[0].$.id}.pcd`
-    let path = `/tmp/sensor/pcd/${date.getFullYear()}/${date.getMonth()}/${date.getDate()}/`
+    let path = `public/sensor/pcd/${date.getFullYear()}/${+date.getMonth()+1}/${date.getDate()}/`
     let fullpath = path + fileName
     let stamp =  DateTimeService.stringISOtoDate(doc.transit_end[0].$.time_iso_ms)
     let lane = doc.transit_end[0].$.lane
 
     // write file
-    await fs.mkdirSync(path, { recursive: true });
+    await fs.mkdirSync(`${path}`, { recursive: true });
     await fs.writeFile(fullpath, data, 'binary', function (err) {
         if (err) throw err
         console.log('File saved.')
@@ -107,7 +107,9 @@ const compareImage = async (model3D: any) => {
     // Read file LPR
     // const image = await Jimp.read((datas.fullpath) ? datas.fullpath.trim() : '')
     // let buf = await image.getBufferAsync(Jimp.MIME_JPEG);
-    let buf = await fs.readFileSync((datas.fullpath) ? datas.fullpath.trim() : '');
+    console.log('datas',datas);
+    
+    let buf = await fs.readFileSync((datas.fullpath) ? `${datas.fullpath.trim()}` : '');
     let base64 = buf.toString('base64')
 
     try {
