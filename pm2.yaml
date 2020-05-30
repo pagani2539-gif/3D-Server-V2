@@ -1,9 +1,10 @@
 apps:
   - script: ./dist/server.js
-    name     : 'parking-system'
+    name     : 'station-system'
     instances: 2
     exec_mode: cluster
     watch: true
+    no-autorestart: true
     max_memory_restart: 1G
     env_production:
           NODE_ENV: production

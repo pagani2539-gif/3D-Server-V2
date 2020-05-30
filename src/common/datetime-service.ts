@@ -2,7 +2,7 @@ import moment from "moment-timezone";
 
 const stringISOtoDate = (value: string) => {
     // console.log('input', value);
-    let reslut = moment(value,'YYYY-MM-DD HH:mm:ss.SSS',).tz('Asia/Bangkok').toDate()
+    let reslut = moment(value,'YYYY-MM-DD HH:mm:ss.SSS',).tz('Asia/Bangkok').add('hour',7).toDate()
     // console.log('output', reslut);
     return reslut;
 }

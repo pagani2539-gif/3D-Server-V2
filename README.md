@@ -30,3 +30,13 @@ HEROKU
 # git push heroku master
 # heroku logs 
 # heroku open
+
+PM2
+# npm install pm2 -g
+# npm install pm2-windows-startup -g
+# pm2-startup install
+# pm2 start pm2.yaml
+# pm2 monit
+# pm2 save pm2.yaml
+# reboot
+# pm2 ls
