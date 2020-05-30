@@ -1,5 +1,6 @@
 import axios from "axios";
 import fs from "fs";
+import ps from "path";
 
 
 const get = async (_url: string, _params: any, _header: any) => {
@@ -25,7 +26,8 @@ const downloadImage = async (_url: string,path:string) => {
         responseType: 'stream'
     })
 
-    const writer = fs.createWriteStream(path)
+    const pathfile = ps.parse(``)
+    const writer = fs.createWriteStream(`${path}`)
     // console.log('http',http.data);
     response.data.pipe(writer)
 
