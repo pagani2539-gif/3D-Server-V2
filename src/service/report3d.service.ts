@@ -8,6 +8,7 @@ import { UploadFlieService } from "./upload-file.server";
 
 import moment from "moment-timezone";
 import { DateTimeService } from "../common/datetime-service";
+import { Buffer } from "buffer";
 
 const getTransaction = async (doc: Report3D) => {
     const objectDate = DateTimeService.buildStringToDate(doc);
@@ -105,17 +106,20 @@ const getTransactionAll = async (doc: any, limit: number) => {
 
 const postTransactionTemp = async (doc: Report3D) => {
     const objectDate = DateTimeService.buildStringToDate(doc);
-    const condition = { timestamp: { $gte: objectDate.startDate.toDate(), $lte: objectDate.stopDate.toDate() }, lane: doc.lane };
+
+    const condition = (doc.lane)
+        ? { timestamp: { $gte: objectDate.startDate.toDate(), $lte: objectDate.stopDate.toDate() }, lane: doc.lane }
+        : { timestamp: { $gte: objectDate.startDate.toDate(), $lte: objectDate.stopDate.toDate() } }
 
     const allTransaction = await Transaction3DModel.find(condition).countDocuments();
     const transactionAll: any = await Transaction3DModel.find(condition).sort({ 'timestamp': -1 });
-
+    
     let i = 0;
     let tableRow: any[] = [];
     for (const transaction of transactionAll) {
-
-        const lpr = await fs.readFileSync(transaction.pathImage);
-        const img = lpr.toString('base64');
+        let lpr;
+        lpr = await readfile(transaction.pathImage);
+        let img = lpr.toString('base64');
         tableRow[i] = {
             no: i + 1,
             pathPCD: transaction.pathPCD,
@@ -186,6 +190,15 @@ const groubTable = (pageSize: number, tableHead: any, data: any[], img: string) 
     }
 
     return result;
+}
+
+const readfile = async (path:any)=>{
+    try {
+        let lpr = await fs.readFileSync(path);
+        return lpr;
+    } catch (error) {
+        return new Buffer([])        
+    }
 }
 
 export const Report3DService = {
