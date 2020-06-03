@@ -41,8 +41,7 @@ const addLPR = async (config: Sensor3DConfig, doc: Sensor3D) => {
     });
     console.log('lprModel', lprModel);
 
-    const result = await lprModel.save();
-    return result
+    lprModel.save();
 }
 
 // Function S3D-03
@@ -93,7 +92,6 @@ const addPCD = async (config: Sensor3DConfig, doc: Sensor3D) => {
     };
     let ocr = await compareImage(model3D)
     console.log('ocr:', ocr)
-    return result;
 }
 
 // Function S3D-04
@@ -164,7 +162,7 @@ const savePassingStation = async (data: Transaction3D) => {
         long: data.long,
         hight: data.hight,
         stamp: data.stamp,
-        timestamp: DateTimeService.getDateNow(),
+        timestamp: data.stamp,
     });
     const result = await transaction3DModel.save();
     return result

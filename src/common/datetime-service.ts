@@ -9,9 +9,9 @@ const stringISOtoDate = (value: string) => {
 
 const getDateNow = () => {
     let value = new Date();
-    let reslut = moment.tz(value.toISOString(),'YYYY-MM-DD HH:mm:ss.SSS','Asia/Bangkok').add(7,'hour').toDate()
+    let reslut = moment.tz(value.toISOString(),'YYYY-MM-DD HH:mm:ss.SSS','Asia/Bangkok').add(14,'hour').toDate()
     // console.log('getDateNow', reslut);
-    return reslut;
+    return value;
 }
 
 const buildStringToDate = (doc: any) => {

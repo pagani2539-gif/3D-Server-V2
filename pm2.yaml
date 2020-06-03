@@ -4,6 +4,7 @@ apps:
     instances: 1
     exec_mode: cluster
     watch: true
+    autorestart: false
     max_memory_restart: 2G
     env_production:
           NODE_ENV: production
