@@ -1,43 +1,53 @@
 export const CarType = [
     {
         class_id:0,
-        type_name:"Not classified"
+        type_name:"Not classified",
+        th_name:"อื่นๆ",
     },
     {
         class_id:1,
-        type_name:"Motorcycle"
+        type_name:"Motorcycle",
+        th_name:'มอเตอร์ไซต์'
     },
     {
         class_id:2,
-        type_name:"Car"
+        type_name:"Car",
+        th_name:'รถยนต์'
     },
     {
         class_id:3,
-        type_name:"Van"
+        type_name:"Van",
+        th_name:'รถตู้'
     },
     {
         class_id:4,
-        type_name:"Bus"
+        type_name:"Bus",
+        th_name:'รถบัส'
     },
     {
         class_id:5,
-        type_name:"Coach"
+        type_name:"Coach",
+        th_name:'รถบรรทุก'
     },
     {
         class_id:6,
-        type_name:"Truck"
+        type_name:"Truck",
+        th_name:'รถบรรทุก'
     },
     {
         class_id:7,
-        type_name:"Articulated truck"
+        type_name:"Articulated truck",
+        th_name:'รถบรรทุก'
     },
     {
         class_id:8,
-        type_name:"Semitruck"
+        type_name:"Semitruck",
+        th_name:'รถบรรทุก'
     },
     {
         class_id:9,
-        type_name:"Pedestrian"
+        type_name:"Pedestrian",
+        th_name:'รถบรรทุก'
     },
     
 ]
