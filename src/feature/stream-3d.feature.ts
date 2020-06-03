@@ -28,13 +28,14 @@ const sensor3D = (config: Sensor3DConfig) => {
 
     client.on('data', async (data: any) => {
         try {
-            // console.log('data', data);
             let result = await parseStringPromise(data);
             let sensor = result.sensor;
             if (sensor.transit_begin) {
+                console.log('transit_begin', data);
                 Sensor3DService.addLPR(config, sensor)
                 // console.log('sensor_begin:',sensor.transit_begin)
             } else {
+                console.log('transit_end', data);
                 Sensor3DService.addPCD(config, sensor)
                 // console.log('sensor_end:',sensor.transit_end)
             }
