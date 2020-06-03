@@ -1,7 +1,7 @@
 import mongoose from 'mongoose';
 import { environment } from "../constant/environment";
 
-// For DEV
+// For DEV mongodb cloud
 export const PATH_DB = `mongodb+srv://anusondd:kOEh9rLXvnsXZyIh@testanusorn-fbne4.mongodb.net/3d`;
 
 // For PROD
