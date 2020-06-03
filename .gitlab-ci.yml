@@ -5,7 +5,7 @@ services:
 
 variables:
   DEV_SSH: "ssh -o StrictHostKeyChecking=no root@119.59.113.155"
-  REGISTRY: "registry.gitlab.com/station-system/3d-service:1.0"
+  REGISTRY: "registry.gitlab.com/station-system/3d-service:latest"
 
 before_script:
   - docker info
@@ -46,9 +46,9 @@ deploy:
     - mkdir -p ~/.ssh
     - chmod 700 ~/.ssh
   script:
-    - $DEV_SSH "docker pull $REGISTRY:latest && exit"
+    - $DEV_SSH "docker pull $REGISTRY && exit"
     - $DEV_SSH "docker stop 3d-service | exit"
-    - $DEV_SSH "docker run --rm -d -p 9091:9090 --name 3d-service $REGISTRY:latest && exit"
+    - $DEV_SSH "docker run --rm -d -p 9091:9090 --name 3d-service $REGISTRY && exit"
   only:
     - build
   tags:
