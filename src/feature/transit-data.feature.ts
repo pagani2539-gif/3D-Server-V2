@@ -41,25 +41,25 @@ const SensorStream = (server: any) => {
         socket.join('graph', async (chanel) => {
             console.log('Transaction3DStream', chanel);
             // ให้ทำ Sevice ตาม Function S3D-08 แล้ว emit ไปยัง graph   
-            const result_08 = await Report3DService.getCountTransaction24Hr();     
+            const result_08 = await Report3DService.getCountTransaction24Hr();
             socketIo.emit('graph', result_08);
         })
     })
 
     // STEP 2
-    // const TransitStream = TransitModel.watch();
-    // TransitStream.on('change', (data) => {
-    //     // console.log('TransitStream',data);
-    //     if(data.fullDocument.transit){   
-    //         console.log('TransitStream',data.fullDocument.transit);   
-    //         const file: Buffer = fs.readFileSync('src/asset/xml/begin.xml')      
-    //         socketIo.emit('data', file);
-    //     }else{
-    //         console.log('TransitStream',data.fullDocument.transit);         
-    //         const file: Buffer = fs.readFileSync('src/asset/xml/end.xml')      
-    //         socketIo.emit('data', file);
-    //     }        
-    // })
+    const TransitStream = TransitModel.watch();
+    TransitStream.on('change', (data) => {
+        // console.log('TransitStream',data);
+        if (data.fullDocument.transit) {
+            // console.log('TransitStream', data.fullDocument.transit);
+            const file: Buffer = fs.readFileSync('src/asset/xml/begin.xml')
+            socketIo.emit('data', file);
+        } else {
+            // console.log('TransitStream', data.fullDocument.transit);
+            const file: Buffer = fs.readFileSync('src/asset/xml/end.xml')
+            socketIo.emit('data', file);
+        }
+    })
 
     // STEP 3
     const Transaction3DStream = Transaction3DModel.watch();
@@ -79,7 +79,7 @@ const SensorStream = (server: any) => {
         socketIo.emit('station', result_07);
 
         // ให้ทำ Sevice ตาม Function S3D-08 แล้ว emit ไปยัง graph
-        const result_08 = await Report3DService.getCountTransaction24Hr();       
+        const result_08 = await Report3DService.getCountTransaction24Hr();
         socketIo.emit('graph', result_08);
     })
 }
