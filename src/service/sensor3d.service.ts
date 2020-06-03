@@ -50,12 +50,13 @@ const addPCD = async (config: Sensor3DConfig, doc: Sensor3D) => {
 
     // load file
     let header = {};
-    let url = `${config.pcdServer}?id=${doc.transit_end[0].$.id}`
+    let idSensor = (doc.transit_end[0])?doc.transit_end[0].$.id:0;
+    let url = `${config.pcdServer}?id=${idSensor}`
     let data = await HttpService.get(url, {}, header);
 
     // set value
     let date = new Date()
-    let fileName = `${doc.transit_end[0].$.id}.pcd`
+    let fileName = `${idSensor}.pcd`
     let path = `public/sensor/pcd/${date.getFullYear()}/${+date.getMonth()+1}/${date.getDate()}/`
     let fullpath = path + fileName
     let stamp =  DateTimeService.stringISOtoDate(doc.transit_end[0].$.time_iso_ms)
