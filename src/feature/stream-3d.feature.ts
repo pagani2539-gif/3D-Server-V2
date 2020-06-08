@@ -60,7 +60,7 @@ const sensor3D = (config: Sensor3DConfig) => {
                 // console.log('sensor_begin:',sensor.transit_begin)
             } else {
                 Sensor3DService.addPCD(config, sensor)
-                // console.log('sensor_end:',sensor.transit_end)
+                console.log('sensor_end:',sensor.transit_end)
             }
         } catch (error) {
             console.log('data-err', error);
