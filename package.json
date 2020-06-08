@@ -46,7 +46,7 @@
         "joi": "^14.3.1",
         "jsonwebtoken": "^8.5.1",
         "moment-timezone": "^0.5.27",
-        "mongoose": "^5.7.1",
+        "mongoose": "^5.6.13",
         "multer": "^1.4.2",
         "nexe": "^3.3.2",
         "node-cron": "^2.0.3",
