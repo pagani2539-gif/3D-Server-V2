@@ -1,5 +1,5 @@
 import io from "socket.io-client";
-import net from "net";
+import net, { SocketConstructorOpts } from "net";
 import moment from "moment";
 import { parseStringPromise } from "xml2js";
 import { sensor3dConfigDev, sensor3dConfigLocal, sensor3dConfig } from "../config/sensor-3d";
@@ -13,11 +13,25 @@ const connect3D = () => {
     })
 }
 
+const reconnect3D = () => {
+    console.log('reconnect3D');
+    sensor3dConfig.forEach(sensor => {
+        sensor3D(sensor);
+    })
+}
+
 const sensor3D = (config: Sensor3DConfig) => {
 
     var client = new net.Socket();
     client.connect(config.sensorPort, config.sensorServer, () => {
         console.log('Connected 3DScan lane =>', config.lane);
+        let timerId = setInterval(() => {
+            if(!client.connecting){
+                reconnect3D()
+            }else{
+                console.log('connecting3D');                
+            }
+        }, 2000);
     })
     client.on('error', (error) => {
         console.log('Connected 3DScan Error lane =>', config.lane, error);
