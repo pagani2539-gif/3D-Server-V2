@@ -20,15 +20,15 @@ const addLPR = async (config: Sensor3DConfig, doc: Sensor3D) => {
     // set value
     let date = new Date()
     let fileName = `${date.getTime().toString()}.jpg`
-    let path = `public/lpr/images/${date.getFullYear()}/${+date.getMonth()+1}/${date.getDate()}/`
+    let path = `public/lpr/images/${date.getFullYear()}/${+date.getMonth() + 1}/${date.getDate()}/`
     let fullpath = path + fileName
-    let stamp =  DateTimeService.stringISOtoDate(doc.transit_begin[0].$.time_iso_ms)
+    let stamp = DateTimeService.stringISOtoDate(doc.transit_begin[0].$.time_iso_ms)
     let lane = doc.transit_begin[0].$.lane
 
     // load file and write file
     await fs.mkdirSync(`${path}`, { recursive: true });
-    let img = await HttpService.downloadImage(config.cameraServer,fullpath);
-    console.log(`downloadImage`,img);
+    let img = await HttpService.downloadImage(config.cameraServer, fullpath);
+    console.log(`downloadImage`, img);
 
     // save data LPR
     const lprModel = new LPRModel({
@@ -50,16 +50,16 @@ const addPCD = async (config: Sensor3DConfig, doc: Sensor3D) => {
 
     // load file
     let header = {};
-    let idSensor = (doc.transit_end[0])?doc.transit_end[0].$.id:0;
+    let idSensor = (doc.transit_end[0]) ? doc.transit_end[0].$.id : 0;
     let url = `${config.pcdServer}?id=${idSensor}`
     let data = await HttpService.get(url, {}, header);
 
     // set value
     let date = new Date()
     let fileName = `${idSensor}.pcd`
-    let path = `public/sensor/pcd/${date.getFullYear()}/${+date.getMonth()+1}/${date.getDate()}/`
+    let path = `public/sensor/pcd/${date.getFullYear()}/${+date.getMonth() + 1}/${date.getDate()}/`
     let fullpath = path + fileName
-    let stamp =  DateTimeService.stringISOtoDate(doc.transit_end[0].$.time_iso_ms)
+    let stamp = DateTimeService.stringISOtoDate(doc.transit_end[0].$.time_iso_ms)
     let lane = doc.transit_end[0].$.lane
 
     // write file
@@ -89,7 +89,7 @@ const addPCD = async (config: Sensor3DConfig, doc: Sensor3D) => {
         width: +doc.transit_end[0].$.width,
         long: +doc.transit_end[0].$.length,
         hight: +doc.transit_end[0].$.height,
-        stamp:  DateTimeService.stringISOtoDate(doc.transit_end[0].$.time_iso_ms),
+        stamp: DateTimeService.stringISOtoDate(doc.transit_end[0].$.time_iso_ms),
     };
     let ocr = await compareImage(model3D)
     console.log('ocr:', ocr)
@@ -108,8 +108,8 @@ const compareImage = async (model3D: any) => {
     // Read file LPR
     // const image = await Jimp.read((datas.fullpath) ? datas.fullpath.trim() : '')
     // let buf = await image.getBufferAsync(Jimp.MIME_JPEG);
-    console.log('datas',datas);
-    
+    console.log('datas', datas);
+
     let buf = await fs.readFileSync((datas.fullpath) ? `${datas.fullpath.trim()}` : '');
     let base64 = buf.toString('base64')
 
@@ -129,10 +129,17 @@ const compareImage = async (model3D: any) => {
             ]
         }
         let header = {};
-        let _data = await HttpService.post(ocrServer, param, header);
+        // let _data = await HttpService.post(ocrServer, param, header);
+        let _data = {
+            plate: {
+                license_plate: "",
+                province: "",
+                plate_path: ""
+            }
+        }
         console.log('process-ocr', _data);
         // set Value
-        let transaction3D:Transaction3D = {
+        let transaction3D: Transaction3D = {
             ...model3D,
             pathImage: datas.fullpath,
             license_plate: _data.plate.license_plate,

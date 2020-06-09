@@ -47,7 +47,8 @@ const pcd = async (req: Request, res: Response) => {
         let header = array.splice(0, 16);
         let value = array.splice(17, array.length);
 
-        let data = value.map(val => {
+        let data: any[] = [];
+        for (const val of value) {
             let line = val.split(' ').map(v => { return parseFloat(v) });
             // return {
             //     x:line[0],
@@ -60,15 +61,36 @@ const pcd = async (req: Request, res: Response) => {
             let y = -(-Math.abs(line[0]) * 15.0 -
                 Math.sin(toRadians(20.0)) * Math.abs(line[1]) * 30.0 -
                 Math.abs(line[2]) * 30.0);
-            return [
-                x,
-                y,
-                line[2],
-            ]
+            let res = [
+                +x.toFixed(0),
+                +y.toFixed(0),
+                +line[2].toFixed(0),
+                // +line[0],
+                // +line[1],
+                // +line[2],
+            ];
+            data.push(res.toString())
+        }
 
-        })
+        const newArray = Array.from(new Set(data));
+        // const filArray = newArray.filter((item,index)=>newArray.indexOf(item)===index)
+        // const redue = filArray.reduce((unique,item)=>unique.includes(item)?unique:[...unique,item],[])
 
-        return res.status(200).json({ header: header, data: data });
+        let redue:any[] = []
+
+        for (const item of newArray) {
+            if(redue.filter(unique=>unique===item).length==0){
+                redue.push(item)
+            }
+            
+        }
+
+        const pcd = redue.map((item)=>item.split(','));
+        let resultPCD = pcd.map((item)=>{
+            return [+item[0],+item[1],+item[2]]
+        });
+
+        return res.status(200).json({ header: header, data: resultPCD });
     } catch (error) {
         return HandleErrorTemplate(res, 500, error);
     }
