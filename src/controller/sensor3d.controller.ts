@@ -62,9 +62,9 @@ const pcd = async (req: Request, res: Response) => {
                 Math.sin(toRadians(20.0)) * Math.abs(line[1]) * 30.0 -
                 Math.abs(line[2]) * 30.0);
             let res = [
-                +x.toFixed(0),
-                +y.toFixed(0),
-                +line[2].toFixed(0),
+                +x.toFixed(2),
+                +y.toFixed(2),
+                +line[2].toFixed(2),
                 // +line[0],
                 // +line[1],
                 // +line[2],
