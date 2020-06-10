@@ -28,7 +28,7 @@ const addLPR = async (config: Sensor3DConfig, doc: Sensor3D) => {
     // load file and write file
     await fs.mkdirSync(`${path}`, { recursive: true });
     let img = await HttpService.downloadImage(config.cameraServer,fullpath);
-    console.log(`downloadImage`,img);
+    // console.log(`downloadImage`,img);
 
     // save data LPR
     const lprModel = new LPRModel({
@@ -106,7 +106,7 @@ const compareImage = async (model3D: any) => {
     // Read file LPR
     // const image = await Jimp.read((datas.fullpath) ? datas.fullpath.trim() : '')
     // let buf = await image.getBufferAsync(Jimp.MIME_JPEG);
-    console.log('datas',datas);
+    // console.log('datas',datas);
     
     let buf = await fs.readFileSync((datas.fullpath) ? `${datas.fullpath.trim()}` : '');
     let base64 = buf.toString('base64')
@@ -128,7 +128,7 @@ const compareImage = async (model3D: any) => {
         }
         let header = {};
         let _data = await HttpService.post(ocrServer, param, header);
-        console.log('process-ocr', _data);
+        // console.log('process-ocr', _data);
         // set Value
         let transaction3D:Transaction3D = {
             ...model3D,
@@ -148,7 +148,7 @@ const compareImage = async (model3D: any) => {
 
 // Function S3D-05
 const savePassingStation = async (data: Transaction3D) => {
-    console.log('submitData:', data)
+    // console.log('submitData:', data)
     const transaction3DModel = new Transaction3DModel({
         id: new mongoose.Types.ObjectId(),
         pathPCD: data.pathPCD,

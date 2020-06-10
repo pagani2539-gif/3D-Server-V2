@@ -14,23 +14,26 @@ const connect3D = () => {
 }
 
 const reconnect3D = (config: Sensor3DConfig) => {
-    console.log('reconnect3D');
+    console.log('reconnect3D',Date.now());
     sensor3D(config);
 }
 
 const sensor3D = (config: Sensor3DConfig) => {
-
     var client = new net.Socket();
-    client.setKeepAlive(true,5000);
     client.connect(config.sensorPort, config.sensorServer, () => {
         console.log('Connected 3DScan lane =>', config.lane);
-    })
+    }).setKeepAlive(true,5000);
+    client.on('close',   ()=>{
+        console.log('Close 3DScan Error lane =>', config.lane);
+        client.unref();
+        client.destroy();
+        reconnect3D(config)
+    });
     client.on('error', (error) => {
         console.log('Connected 3DScan Error lane =>', config.lane, error);
+        client.unref();
+        client.destroy();
         reconnect3D(config)
-        // client.connect(config.sensorPort, config.sensorServer, () => {
-        //     console.log('Connected 3DScan lane =>', config.lane);
-        // })
     })
 
     client.on('data', async (data: any) => {
@@ -38,13 +41,13 @@ const sensor3D = (config: Sensor3DConfig) => {
             let result = await parseStringPromise(data);
             let sensor = result.sensor;
             if (sensor.transit_begin) {
-                console.log('transit_begin', sensor);
+                console.log('transit_begin');
                 if(Array.isArray(sensor.transit_begin)){
                     Sensor3DService.addLPR(config, sensor)
                     // console.log('sensor_begin:',sensor.transit_begin)
                 }
             } else {
-                console.log('transit_end', sensor);
+                console.log('transit_end');
                 if(Array.isArray(sensor.transit_end)){
                     Sensor3DService.addPCD(config, sensor)
                 }
