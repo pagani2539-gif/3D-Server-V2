@@ -5,8 +5,8 @@
         "start": "tsc-watch --onSuccess \"node ./dist/server.js\"",
         "deploy": "npm run postinstall && npm run down && npm run up",
         "up": "npx pm2 start pm2.yaml",
-        "down": "npx pm2 stop pm2.yaml",
-        "monit": "npx pm2 monit"
+        "down": "npx pm2 stop pm2.yaml && npx pm2 del station-system",
+        "monit": "npx pm2 logs -f station-system"
     },
     "engines": {
         "node": 10

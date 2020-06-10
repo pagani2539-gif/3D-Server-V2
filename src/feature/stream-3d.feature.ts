@@ -13,28 +13,21 @@ const connect3D = () => {
     })
 }
 
-const reconnect3D = () => {
+const reconnect3D = (config: Sensor3DConfig) => {
     console.log('reconnect3D');
-    sensor3dConfig.forEach(sensor => {
-        sensor3D(sensor);
-    })
+    sensor3D(config);
 }
 
 const sensor3D = (config: Sensor3DConfig) => {
 
     var client = new net.Socket();
+    client.setKeepAlive(true,5000);
     client.connect(config.sensorPort, config.sensorServer, () => {
         console.log('Connected 3DScan lane =>', config.lane);
-        let timerId = setInterval(() => {
-            if(!client.connecting){
-                reconnect3D()
-            }else{
-                console.log('connecting3D');                
-            }
-        }, 2000);
     })
     client.on('error', (error) => {
         console.log('Connected 3DScan Error lane =>', config.lane, error);
+        reconnect3D(config)
         // client.connect(config.sensorPort, config.sensorServer, () => {
         //     console.log('Connected 3DScan lane =>', config.lane);
         // })

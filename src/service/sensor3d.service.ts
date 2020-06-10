@@ -98,8 +98,8 @@ const addPCD = async (config: Sensor3DConfig, doc: Sensor3D) => {
 const compareImage = async (model3D: any) => {
 
     // Find path LPR
-    let startTime = moment(model3D.stamp).add( -1,'minute').toDate()
-    let endTime = moment(model3D.stamp).add(+1,'minute').toDate()
+    // let startTime = moment(model3D.stamp).add( -1,'minute').toDate()
+    // let endTime = moment(model3D.stamp).add(+1,'minute').toDate()
     // let condition = { stamp: { $gt: startTime, $lt: endTime }, lane: model3D.lane };
     let condition = { lane: model3D.lane };
     let datas: any = await LPRModel.findOne(condition).sort({ _id: -1 });

@@ -2,9 +2,9 @@ apps:
   - script: ./dist/server.js
     name     : 'station-system'
     instances: 1
-    exec_mode: cluster
-    watch: true
-    autorestart: true
-    max_memory_restart: 2G
+    exec_mode: fork
+    # watch: true
+    # autorestart: true
+    # max_memory_restart: 2G
     env_production:
           NODE_ENV: production
