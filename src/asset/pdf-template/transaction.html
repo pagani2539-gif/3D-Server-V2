@@ -115,11 +115,9 @@
                 <tr>
                     <th class="center">ลำดับ</th>
                     <th class="center">รูปภาพ</th>
-                    <th class="center">ทะเบียน</th>
-                    <th class="center">จังหวัด</th>
+                    <th class="center">ข้อมูลรถ</th>
                     <th class="center">ประเภทรถ</th>
-                    <th class="center">วันที่</th>
-                    <th class="center">เวลา</th>
+                    <th class="center">วันที่/เวลา</th>
                     <th class="center">สถานี</th>
                     <th class="center">ช่อง</th>
                     <th class="center">กว้าง</th>
@@ -135,12 +133,10 @@
                         <p>{{ no }}</p>
                     </td>
                     <td class="center">
-                        <img src="data:image/jpg;base64,{{pathImage}}" class="logo">
+                        <img src="data:image/jpg;base64,{{pathImage}}" width="100px" class="logo">
                     </td>
                     <td class="center">
                         <p>{{ license_plate }}</p>
-                    </td>
-                    <td class="center">
                         <p>{{province}}</p>
                     </td>
                     <td class="center">
@@ -148,8 +144,6 @@
                     </td>
                     <td class="center">
                         <p>{{ date }}</p>
-                    </td>
-                    <td class="center">
                         <p>{{ time }}</p>
                     </td>
                     <td class="center">
