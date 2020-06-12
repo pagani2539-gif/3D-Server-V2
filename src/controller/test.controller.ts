@@ -195,6 +195,33 @@ const transit = async (req: Request, res: Response) => {
     }
 }
 
+const removeTemp = async (req: Request, res: Response) => {
+    let date = moment().add(-90,'day').toDate();
+    console.log('removeTemp',date);
+
+    const tempDirectory = [
+        {path:`public/lpr/images/${date.getFullYear()}/${+date.getMonth() + 1}/${date.getDate()}/`},
+        {path:`public/sensor/img/${date.getFullYear()}/${+date.getMonth() + 1}/${date.getDate()}/`},
+        {path:`public/sensor/pcd/${date.getFullYear()}/${+date.getMonth() + 1}/${date.getDate()}/`},
+    ]
+
+    for (const iterator of tempDirectory) {
+        removeDirectory(iterator.path)
+    }
+
+    return res.status(200).json(true);
+
+}
+
+const removeDirectory = async (path:string) => {
+    try {
+        await fs.rmdirSync(path);
+        console.log('removeDirectory',path);
+    } catch (error) {
+        console.log("Con't removeDirectory",path);
+    }
+}
+
 export const TestController = {
     sendHtml: sendHtml,
     startJob: startJob,
@@ -205,5 +232,6 @@ export const TestController = {
     capture: capture,
     file_pcd_download: file_pcd_download,
     transit: transit,
+    removeTemp: removeTemp,
 }
 

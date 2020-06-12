@@ -273,6 +273,32 @@ const configurationChartjs = (data: any) => {
     };
 }
 
+// Function S3D-06
+const removeTemp = async () => {
+    let date = moment().add(-90,'day').toDate();
+    console.log('removeTemp',date);
+
+    const tempDirectory = [
+        {path:`public/lpr/images/${date.getFullYear()}/${+date.getMonth() + 1}/${date.getDate()}/`},
+        {path:`public/sensor/img/${date.getFullYear()}/${+date.getMonth() + 1}/${date.getDate()}/`},
+        {path:`public/sensor/pcd/${date.getFullYear()}/${+date.getMonth() + 1}/${date.getDate()}/`},
+    ]
+
+    for (const iterator of tempDirectory) {
+        removeDirectory(iterator.path)
+    }
+
+}
+
+const removeDirectory = async (path:string) => {
+    try {
+        await fs.rmdirSync(path);
+        console.log('removeDirectory',path);
+    } catch (error) {
+        console.log("Con't removeDirectory",path);
+    }
+}
+
 const mkChart = async (params: any) => {
     let newconfigurationChartjs = configurationChartjs(params);
     const canvasRenderService = new CanvasRenderService(400, 400)
@@ -283,6 +309,7 @@ export const Sensor3DService = {
     addLPR: addLPR,
     addPCD: addPCD,
     compareImage: compareImage,
-    savePassingStation: savePassingStation
+    savePassingStation: savePassingStation,
+    removeTemp: removeTemp,
 
 }
