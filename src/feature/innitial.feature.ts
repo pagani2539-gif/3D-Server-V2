@@ -10,6 +10,7 @@ import { ParkingStatsService } from "../service/parking-stats.service";
 import { SensorService } from "../service/sensor.service";
 import { ProviceService } from "../service/provice.service";
 import { AuthenticationService } from "../service/authentication.service";
+import { Sensor3DService } from "../service/sensor3d.service";
 
 const setUpParkingStats = async () => {
     let parkStats: ParkStats = {
@@ -103,14 +104,13 @@ const setUpParkingLED = async (_id: any) => {
 }
 
 const getSensorData = async () => {
-    const timeRound = 40
+    let date = new Date();
+    const task = cron.schedule(`0 0 * * *`, () => {
+        console.log(`running a task every removeTemp ${date}`, moment().toISOString())
+        // service Sensor3DService
+        Sensor3DService.removeTemp();
 
-    const task = cron.schedule(`*/${timeRound} * * * * *`, () => {
-        console.log(`running a task every ${timeRound} s`, moment().toISOString())
-        // service saveSensor
-        SensorService.loadSensorData()
-
-    }, { scheduled: false, timezone: "Europe/London" })
+    }, { scheduled: false, timezone: "Asia/Bangkok" })
 
     task.start();
 }
@@ -118,7 +118,7 @@ const getSensorData = async () => {
 
 const startServer = async () => {
     setUpParkingStats().then(() => {
-        // getSensorData()
+        getSensorData()
         console.log('InitialFeature success');
 
     }).catch((err) => {

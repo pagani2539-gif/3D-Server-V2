@@ -127,14 +127,14 @@ const postTransactionTemp = async (doc: Report3D) => {
             pathImage: img,
             license_plate: transaction.license_plate,
             province: transaction.province,
-            typeCar: CarType[transaction.typeCar].th_name,
+            typeCar: CarType[transaction.typeCar].type_name_th,
             date: moment(transaction.stamp).add(543, 'year').format('DD-MM-YYYY').toString(),
             time: moment(transaction.stamp).add(17,'hour').format('HH:mm:ss').toString(),
             station: transaction.station,
             lane: transaction.lane,
-            width: transaction.width,
-            long: transaction.long,
-            hight: transaction.hight,
+            width: transaction.width/100,
+            long: transaction.long/100,
+            hight: transaction.hight/100,
         }
         
         i++;
