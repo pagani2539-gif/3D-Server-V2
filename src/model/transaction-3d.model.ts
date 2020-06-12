@@ -3,6 +3,7 @@ import mongoose from "mongoose";
 export interface Transaction3D  {
     _id?: string,
     pathPCD: string,
+    pathPCDImage: string,
     pathImage?: string,
     license_plate?: string,
     province?: string,
@@ -64,6 +65,7 @@ export interface TransitEnd {
 export const Transaction3DSchema = new mongoose.Schema({
     id: mongoose.Schema.Types.ObjectId,
     pathPCD: { type: String },
+    pathPCDImage: { type: String },
     pathImage: { type: String },
     license_plate: { type: String },
     province: { type: String },

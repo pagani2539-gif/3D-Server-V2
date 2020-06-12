@@ -9,6 +9,9 @@ import Jimp from "jimp";
 import { Sensor3DConfig } from "../model/sensor3d-config.model";
 import { ocrServer } from "../config/sensor-3d";
 import { DateTimeService } from "../common/datetime-service";
+import { CanvasRenderService } from "chartjs-node-canvas";
+import readline from "readline";
+import { ParkingStatsService } from "./parking-stats.service";
 
 // Function S3D-02
 const addLPR = async (config: Sensor3DConfig, doc: Sensor3D) => {
@@ -69,6 +72,20 @@ const addPCD = async (config: Sensor3DConfig, doc: Sensor3D) => {
         console.log('File saved.')
     });
 
+    let dataPCD = await readPCD(fullpath);
+
+    let imagePCD = await mkChart(dataPCD)
+    // set value
+    let fileNamePCD = `${idSensor}.jpeg`
+    let pathPCD = `public/sensor/img/${date.getFullYear()}/${+date.getMonth() + 1}/${date.getDate()}/`
+    let fullpathPCD = pathPCD + fileNamePCD
+    // write file
+    await fs.mkdirSync(`${pathPCD}`, { recursive: true });
+    await fs.writeFile(fullpathPCD, imagePCD, 'binary', function (err) {
+        if (err) throw err
+        console.log('File saved.')
+    });
+
     // save data PCD
     const pcdModel = new PCDModel({
         _id: new mongoose.Types.ObjectId(),
@@ -80,11 +97,14 @@ const addPCD = async (config: Sensor3DConfig, doc: Sensor3D) => {
     });
     const result = await pcdModel.save();
 
+    let ParkingStats:any = await ParkingStatsService.getFirst();
+
 
     const model3D: Transaction3D = {
         pathPCD: fullpath,
+        pathPCDImage: fullpathPCD,
         typeCar: doc.transit_end[0].$.class_id,
-        station: '',
+        station: ParkingStats.name,
         lane: doc.transit_end[0].$.lane,
         width: +doc.transit_end[0].$.width,
         long: +doc.transit_end[0].$.length,
@@ -161,6 +181,7 @@ const savePassingStation = async (data: Transaction3D) => {
     const transaction3DModel = new Transaction3DModel({
         id: new mongoose.Types.ObjectId(),
         pathPCD: data.pathPCD,
+        pathPCDImage: data.pathPCDImage,
         pathImage: data.pathImage,
         license_plate: data.license_plate,
         province: data.province,
@@ -175,6 +196,87 @@ const savePassingStation = async (data: Transaction3D) => {
     });
     const result = await transaction3DModel.save();
     return result
+}
+
+const readPCD = async (path: string) => {
+    const fileStream = fs.createReadStream(path)
+    const rl = readline.createInterface({
+        input: fileStream,
+        crlfDelay: Infinity
+    });
+
+    let array = [];
+    let i = 0;
+    for await (const line of rl) {
+        // Each line in input.txt will be successively available here as `line`.
+        // console.log(`Line from file: ${line}`);
+        array[i] = line;
+        i++;
+    }
+
+    let header = array.splice(0, 16);
+    let value = array.splice(17, array.length);
+
+    let data: any[] = [];
+    for (const val of value) {
+        let line = val.split(' ').map(v => { return parseFloat(v) });
+        // return {
+        //     x:line[0],
+        //     y:line[1],
+        //     z:line[2],
+        //     color:line[3],
+        // }
+        let x = -(Math.cos(toRadians(150.0)) * Math.abs(line[0]) * 15.0 -
+            Math.cos(toRadians(150.0)) * Math.abs(line[1]) * 30.0);
+        let y = -(-Math.abs(line[0]) * 15.0 -
+            Math.sin(toRadians(20.0)) * Math.abs(line[1]) * 30.0 -
+            Math.abs(line[2]) * 30.0);
+        let res = {
+            x: +x.toFixed(2),
+            y: +y.toFixed(2),
+            r: +line[2].toFixed(2),
+        };
+        data.push(res)
+    }
+
+    return data;
+}
+
+const toRadians = (angle: number) => {
+    return angle * (Math.PI / 180);
+}
+
+const configurationChartjs = (data: any) => {
+    return {
+        // The type of chart we want to create
+        type: 'bubble',
+
+        // The data for our dataset
+        data: {
+            //labels: ["Company 1", "Company 2", "Company 3", "Company 4"],
+            datasets: [{
+                //label: ["Company 1", "Company 2", "Company 3", "Company 4"],
+                // backgroundColor: 'rgba(0, 0, 0, 0.3)',
+                backgroundColor: '#F5F5F5',
+                borderColor: '#0000',
+                borderWidth: 2,
+                data: (data) ? data : [{ x: 5, y: 10, r: 10 }, { x: 15, y: 3, r: 15 }, { x: 7, y: 15, r: 30 }, { x: 25, y: 5, r: 10 }],
+            }]
+        },
+
+        // Configuration options go here
+        options: {
+            legend: {
+                display: false,
+            }
+        }
+    };
+}
+
+const mkChart = async (params: any) => {
+    let newconfigurationChartjs = configurationChartjs(params);
+    const canvasRenderService = new CanvasRenderService(400, 400)
+    return await canvasRenderService.renderToBufferSync(newconfigurationChartjs, 'image/jpeg');
 }
 
 export const Sensor3DService = {
