@@ -9,6 +9,7 @@ import { UploadFlieService } from "./upload-file.server";
 import moment from "moment-timezone";
 import { DateTimeService } from "../common/datetime-service";
 import { Buffer } from "buffer";
+import { CarType } from "../constant/car-type";
 
 const getTransaction = async (doc: Report3D) => {
     const objectDate = DateTimeService.buildStringToDate(doc);
@@ -126,14 +127,14 @@ const postTransactionTemp = async (doc: Report3D) => {
             pathImage: img,
             license_plate: transaction.license_plate,
             province: transaction.province,
-            typeCar: transaction.typeCar,
+            typeCar: CarType[transaction.typeCar].type_name_th,
             date: moment(transaction.stamp).add(543, 'year').format('DD-MM-YYYY').toString(),
             time: moment(transaction.stamp).format('HH:mm:ss').toString(),
             station: transaction.station,
             lane: transaction.lane,
-            width: transaction.width,
-            long: transaction.long,
-            hight: transaction.hight,
+            width: transaction.width/100,
+            long: transaction.long/100,
+            hight: transaction.hight/100,
         }
         
         i++;
