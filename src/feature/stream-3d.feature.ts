@@ -8,7 +8,7 @@ import { Sensor3DConfig } from "../model/sensor3d-config.model";
 import { Sensor3DService } from "../service/sensor3d.service";
 
 const connect3D = () => {
-    sensor3dConfigDev.forEach(sensor => {
+    sensor3dConfig.forEach(sensor => {
         sensor3D(sensor);
     })
 }
