@@ -67,6 +67,47 @@ const connect = async (doc: Setting) => {
     }
 }
 
+const trickPacking = async (vehicle_type:string,sensorID:string,direction:string) => {
+
+    try {
+
+        let result = await StatusService.getByParkingId()
+        let defaultData: Setting = {
+            parkingID: '',
+            urlSensor: 'http://192.168.1.19/counter/add',
+            username: 'user',
+            password: '1234',
+            timeRound: 40,        // second : 30,40,60
+            switchTask: false,    // status task
+        }
+
+        let doc: Setting = (result) ? result.toObject() : defaultData
+
+        let body = {
+            sensorID: sensorID,
+            vehicle_type: vehicle_type,
+            direction: direction
+        }
+
+        if (doc.switchTask) {
+
+            let auth = Buffer.from(doc.username + ":" + doc.password).toString('base64');
+            let header = { "Authorization": "Basic " + auth };
+            let data = await HttpService.put(doc.urlSensor, body, header);
+            if (data) {
+                console.log('HttpService', data.data);
+            } else {
+                console.log('trickIn', null);
+            }
+        } else {
+            console.log('switchTask', doc.switchTask);
+        }
+    } catch (error) {
+        console.log('trickIn', error);
+
+    }
+}
+
 export const StatusService = {
     getAll: getAll,
     get: get,
@@ -74,4 +115,5 @@ export const StatusService = {
     add: add,
     update: update,
     connect: connect,
+    trickPacking: trickPacking,
 }

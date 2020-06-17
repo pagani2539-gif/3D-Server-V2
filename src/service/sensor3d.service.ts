@@ -12,6 +12,7 @@ import { DateTimeService } from "../common/datetime-service";
 import { CanvasRenderService } from "chartjs-node-canvas";
 import readline from "readline";
 import { ParkingStatsService } from "./parking-stats.service";
+import { StatusService } from "./status.service";
 
 // Function S3D-02
 const addLPR = async (config: Sensor3DConfig, doc: Sensor3D) => {
@@ -111,72 +112,81 @@ const addPCD = async (config: Sensor3DConfig, doc: Sensor3D) => {
         hight: +doc.transit_end[0].$.height,
         stamp: DateTimeService.stringISOtoDate(doc.transit_end[0].$.time_iso_ms),
     };
-    let ocr = await compareImage(model3D)
-    console.log('ocr:', ocr)
-    return result;
+
+    // trickPacking
+    let trickPacking = await StatusService.trickPacking(doc.transit_end[0].$.class_id,doc.transit_end[0].$.id,'in')
+    // OCR
+    let transaction3D = await compareImage(model3D)
+    console.log('ocr:', transaction3D)
+    // Save transaction3D
+    let transaction = await savePassingStation(transaction3D)
+    return transaction;
 }
 
 // Function S3D-04
 const compareImage = async (model3D: any) => {
 
     // Find path LPR
-    let startTime = moment(model3D.stamp).add('minute', -1).toDate()
-    let endTime = moment(model3D.stamp).add('minute', +1).toDate()
-    // let condition = { stamp: { $gt: startTime, $lt: endTime }, lane: model3D.lane };
-    let condition = { lane: model3D.lane };
+    let startTime = moment.tz(model3D.stamp,'Asia/Bangkok').add(+10,'minute').toDate()
+    let endTime = moment.tz(startTime,'Asia/Bangkok').add(-10,'minute').toDate()
+    let condition = { stamp: { $gt: endTime, $lt: startTime }, lane: model3D.lane };
+    console.log('condition',condition);
+    
+    // let condition = { lane: model3D.lane };
     let datas: any = await LPRModel.findOne(condition).sort({ _id: -1 });
     // Read file LPR
     // const image = await Jimp.read((datas.fullpath) ? datas.fullpath.trim() : '')
     // let buf = await image.getBufferAsync(Jimp.MIME_JPEG);
-    console.log('datas', datas);
-
-    let buf = await fs.readFileSync((datas.fullpath) ? `${datas.fullpath.trim()}` : '');
-    let base64 = buf.toString('base64')
-
+    console.log('datas', datas);    
+    
     try {
-        // OCR Image By API
-        let param = {
-            plate: {
-                license_plate: "",
-                province: "",
-                plate_path: ""
-            },
-            plates: [
-                {
-                    base64: base64,
-                    plate_path: 'aaa.jpg'
-                }
-            ]
-        }
-        let header = {};
-        // let _data = await HttpService.post(ocrServer, param, header);
-        let _data = {
-            plate: {
-                license_plate: "",
-                province: "",
-                plate_path: ""
+        if(datas){
+            let buf = await fs.readFileSync((datas.fullpath) ? `${datas.fullpath.trim()}` : '');
+            let base64 = buf.toString('base64')
+    
+            // OCR Image By API
+            let param = {
+                plate: {
+                    license_plate: "",
+                    province: "",
+                    plate_path: ""
+                },
+                plates: [
+                    {
+                        base64: base64,
+                        plate_path: 'aaa.jpg'
+                    }
+                ]
             }
+            let header = {};
+            let _data = await HttpService.post(ocrServer, param, header);
+            console.log('process-ocr', _data);
+            // set Value
+            let transaction3D: Transaction3D = {
+                ...model3D,
+                pathImage: datas.fullpath,
+                license_plate: _data.plate.license_plate,
+                province: _data.plate.province
+            }
+            return transaction3D
+        }else{
+            
         }
-        console.log('process-ocr', _data);
-        // set Value
+    } catch (error) {
+        console.log('process-ocr-error');
         let transaction3D: Transaction3D = {
             ...model3D,
             pathImage: datas.fullpath,
-            license_plate: _data.plate.license_plate,
-            province: _data.plate.province
+            license_plate: "",
+            province: ""
         }
-        // Save transaction3D
-        let result = await savePassingStation(transaction3D)
-        return result
-    } catch (error) {
-        console.log('process-ocr-error');
-        return null;
+        return transaction3D
     }
 
 }
 
 // Function S3D-05
-const savePassingStation = async (data: Transaction3D) => {
+const savePassingStation = async (data: any) => {
     console.log('submitData:', data)
     const transaction3DModel = new Transaction3DModel({
         id: new mongoose.Types.ObjectId(),
