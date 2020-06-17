@@ -15,7 +15,7 @@ StreamTransitFeature.SensorStream(server);
 import { Stream3DFeature } from "./feature/stream-3d.feature";
 Stream3DFeature.connect3D();
 
-server.setTimeout(60000).listen(PORT, () =>
+server.setTimeout(300000).listen(PORT, () =>
   console.log(`Server is running http://localhost:${PORT}...`)
 );
 
