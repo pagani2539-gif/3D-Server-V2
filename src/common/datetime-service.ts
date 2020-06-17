@@ -20,8 +20,26 @@ const buildStringToDate = (doc: any) => {
     return { startDate: startDate, stopDate: stopDate };
 }
 
+const generateListDate = (start:string,end:string) =>{
+    let a = moment(start,'DD-MM-YYYY HH:mm');
+    let b = moment(end,'DD-MM-YYYY HH:mm');
+    let diff = b.diff(a, 'days');
+    console.log('diff',diff);
+    
+    let listDate = [];
+    for (let index = 0; index < diff; index++) {
+        const startDate = moment(start,'DD-MM-YYYY HH:mm').add(index,'day').set('hour',0).set('minute',0).toDate();
+        const stopDate = moment(startDate).set('hour',23).set('minute',59).toDate();
+
+        listDate[index] = {startDate:startDate,stopDate:stopDate};        
+    }
+
+    return listDate;
+}
+
 export const DateTimeService = {
     stringISOtoDate: stringISOtoDate,
     getDateNow: getDateNow,
     buildStringToDate: buildStringToDate,
+    generateListDate: generateListDate,
 }

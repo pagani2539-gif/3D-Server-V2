@@ -35,7 +35,7 @@ const countTransactionByType = async (doc: Report3D, type: string) => {
     return query;
 }
 
-const getCountTransactionByType = async (doc: any) => {
+const getCountTransactionByType = async (doc: any) => {    
     let data = CarType;
     let transaction: any[] = [];
     for (const type of data) {
@@ -52,6 +52,22 @@ const getCountTransactionByType = async (doc: any) => {
 
     // console.log('transaction', transaction);
 
+
+    return transaction;
+}
+
+const getTransactionSummary = async (doc: Report3D) => {
+    const listDate = DateTimeService.generateListDate(doc.startDate,doc.stopDate);
+    console.log('listDate',listDate);
+
+    let transaction: any[] = [];
+    for (const iterator of listDate) {
+        let count = await getCountTransactionByType(iterator)
+        transaction.push({
+            ...iterator,
+            count: count,
+        })
+    }
 
     return transaction;
 }
@@ -209,4 +225,5 @@ export const Report3DService = {
     postTransactionTemp: postTransactionTemp,
     getCountTransactionByType: getCountTransactionByType,
     getCountTransaction24Hr: getCountTransaction24Hr,
+    getTransactionSummary: getTransactionSummary,
 }

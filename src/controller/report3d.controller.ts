@@ -51,8 +51,24 @@ const getTransactionByType = async (req: Request, res: Response) => {
     }
 }
 
+const getTransactionSummary = async (req: Request, res: Response) => {
+    const doc = req.body;
+    const validate = await Joi.validate(doc, ReportSchema.TransactionSchema3D).error;
+    if (validate) {
+        return HandleErrorTemplate(res, 400, validate.message);
+    }
+
+    try {
+        const result = await Report3DService.getTransactionSummary(doc);
+        return ResponseTemplate(res, 200, result);
+    } catch (error) {
+        return HandleErrorTemplate(res, 500, error);
+    }
+}
+
 export const Report3DController = {
     getTransaction: getTransaction,
     postTransactionTemp: postTransactionTemp,
     getTransactionByType: getTransactionByType,
+    getTransactionSummary: getTransactionSummary,
 }
