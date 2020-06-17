@@ -36,15 +36,16 @@ const countTransactionByType = async (doc: Report3D, type: string) => {
 }
 
 const getCountTransactionByType = async (doc: any) => {
-    let data = ['0', '1', '2', '3', '4', '5', '6', '7', '8', '9']
+    let data = CarType;
     let transaction: any[] = [];
     for (const type of data) {
-        let count = await countTransactionByType(doc, type)
+        let count = await countTransactionByType(doc, type.class_id.toString())
         //    console.log(type,count);
 
         transaction.push({
-            type: type,
-            count: count
+            type: type.class_id.toString(),
+            count: count,
+            name:type.type_name_th
         })
 
     }
