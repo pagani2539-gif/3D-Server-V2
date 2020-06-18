@@ -23,7 +23,7 @@ const buildStringToDate = (doc: any) => {
 const generateListDate = (start:string,end:string) =>{
     let a = moment(start,'DD-MM-YYYY HH:mm');
     let b = moment(end,'DD-MM-YYYY HH:mm');
-    let diff = b.diff(a, 'days');
+    let diff = b.diff(a, 'days')+1;
     console.log('diff',diff);
     
     let listDate = [];
