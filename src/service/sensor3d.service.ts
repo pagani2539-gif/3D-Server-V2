@@ -106,6 +106,8 @@ const addPCD = async (config: Sensor3DConfig, doc: Sensor3D) => {
         pathPCDImage: fullpathPCD,
         typeCar: doc.transit_end[0].$.class_id,
         station: ParkingStats.name,
+        stationId: ParkingStats.code,
+        stationIp: ParkingStats.ip,
         lane: doc.transit_end[0].$.lane,
         width: +doc.transit_end[0].$.width,
         long: +doc.transit_end[0].$.length,
@@ -197,6 +199,8 @@ const savePassingStation = async (data: any) => {
         province: data.province,
         typeCar: data.typeCar,
         station: data.station,
+        stationId: data.stationId,
+        stationIp: data.stationIp,
         lane: data.lane,
         width: data.width,
         long: data.long,
@@ -315,11 +319,22 @@ const mkChart = async (params: any) => {
     return await canvasRenderService.renderToBufferSync(newconfigurationChartjs, 'image/jpeg');
 }
 
+// Function S3D-07
+const saveDatatoMainServer = async (data:any) =>{
+    try {
+        let result = await HttpService.post('http://61.19.97.190:4000/subServer/vehicles',data,{});
+        console.log('saveDatatoMainServer', result);
+        return result;        
+    } catch (error) {
+        return null;
+    }
+}
+
 export const Sensor3DService = {
     addLPR: addLPR,
     addPCD: addPCD,
     compareImage: compareImage,
     savePassingStation: savePassingStation,
     removeTemp: removeTemp,
-
+    saveDatatoMainServer: saveDatatoMainServer,
 }

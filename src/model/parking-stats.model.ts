@@ -5,6 +5,7 @@ export interface ParkStats {
     code:string,
     status?:Boolean,
     name:string,
+    ip?:string,
     proviceCode?:string,
     empty: number
     parking: number
@@ -19,6 +20,7 @@ export const ParkingSchema = new mongoose.Schema({
     code: {type:String,default:""},
     status: {type:Boolean,default:true},
     name: {type:String,default:""},
+    ip: {type:String,default:""},
     proviceCode: {type:String,default:null},
     empty: {type:Number,default:0},
     parking: {type:Number,default:0},
