@@ -19,6 +19,14 @@ const post = async (_url: string, _params: any, _header: any) => {
     return http.data;
 }
 
+const put = async (_url: string, _params: any, _header: any) => {
+
+    console.log('_header', _header);
+    const http = await axios.put(_url, { headers: _header,data:_params })
+    // console.log('http',http.data);
+    return http.data;
+}
+
 const downloadImage = async (_url: string,path:string) => {
     const response = await axios({
         url: _url,
@@ -42,4 +50,5 @@ export const HttpService = {
     get: get,
     downloadImage: downloadImage,
     post: post,
+    put: put,
 }

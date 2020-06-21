@@ -152,7 +152,7 @@ const processLineByLine = async (req: Request, res: Response) => {
 
 const capture = async (req: Request, res: Response) => {
     try {
-        const file: Buffer = fs.readFileSync('src/asset/image/22/2d778090-3d17-11ea-a1e0-47bcceb58b67.jpg')
+        const file = await fs.readFileSync('src/asset/image/22/2d778090-3d17-11ea-a1e0-47bcceb58b67.jpg')
         res.writeHead(200, {
             'Content-Type': 'image/jpeg',
             'Content-Length': file.length
