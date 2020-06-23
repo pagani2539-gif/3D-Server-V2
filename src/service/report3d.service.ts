@@ -17,7 +17,7 @@ const getTransaction = async (doc: Report3D) => {
         ? { timestamp: { $gte: objectDate.startDate.toDate(), $lte: objectDate.stopDate.toDate() }, lane: doc.lane }
         : { timestamp: { $gte: objectDate.startDate.toDate(), $lte: objectDate.stopDate.toDate() } }
     // const condition = { lane: doc.lane };
-    // console.log('condition', condition);
+    console.log('condition', condition);
 
     const query = await Transaction3DModel.find(condition).sort({ 'timestamp': -1 });
     return query;

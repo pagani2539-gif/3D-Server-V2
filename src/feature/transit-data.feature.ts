@@ -76,7 +76,7 @@ const SensorStream = (server: any) => {
         socketIo.emit('summary-type', result_06);
 
         // ให้ทำ Sevice ตาม Function S3D-07 แล้ว emit ไปยัง station
-        const result_07 = await Report3DService.getTransactionAll(condition, 15);
+        const result_07 = await Report3DService.getTransactionAll(condition, 30);
         socketIo.emit('station', result_07);
 
         // ให้ทำ Sevice ตาม Function S3D-08 แล้ว emit ไปยัง graph

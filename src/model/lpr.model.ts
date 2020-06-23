@@ -2,6 +2,7 @@ import mongoose from "mongoose";
 
 export interface LPR {
     _id?:string,
+    id:String,
     filename:string,
     path:string,
     fullpath:string,
@@ -12,6 +13,7 @@ export interface LPR {
 
 export const LPRSchema = new mongoose.Schema({
     _id:mongoose.Schema.Types.ObjectId,
+    id:{type:String},
     filename:{type:String},
     path:{type:String},
     fullpath:{type:String},

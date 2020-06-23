@@ -22,21 +22,24 @@ const addLPR = async (config: Sensor3DConfig, doc: Sensor3D) => {
     // let img = await HttpService.get(config.cameraServer, {}, {});
 
     // set value
+    let id = doc.transit_begin[0].$.id 
     let date = new Date()
     let fileName = `${date.getTime().toString()}.jpg`
     let path = `public/lpr/images/${date.getFullYear()}/${+date.getMonth() + 1}/${date.getDate()}/`
     let fullpath = path + fileName
+    // let x = new Date(doc.transit_begin[0].$.time_iso_ms)
     let stamp = DateTimeService.stringISOtoDate(doc.transit_begin[0].$.time_iso_ms)
     let lane = doc.transit_begin[0].$.lane
 
     // load file and write file
     await fs.mkdirSync(`${path}`, { recursive: true });
-    let img = await HttpService.downloadImage(config.cameraServer,fullpath);
+    let img = await HttpService.downloadImage(config.cameraServer, fullpath);
     // console.log(`downloadImage`,img);
 
     // save data LPR
     const lprModel = new LPRModel({
         _id: new mongoose.Types.ObjectId(),
+        id :id,
         filename: fileName,
         path: path,
         fullpath: fullpath,
@@ -97,10 +100,11 @@ const addPCD = async (config: Sensor3DConfig, doc: Sensor3D) => {
     });
     const result = await pcdModel.save();
 
-    let ParkingStats:any = await ParkingStatsService.getFirst();
+    let ParkingStats: any = await ParkingStatsService.getFirst();
 
 
     const model3D: Transaction3D = {
+        id_vehicle: doc.transit_end[0].$.id,
         pathPCD: fullpath,
         pathPCDImage: fullpathPCD,
         typeCar: doc.transit_end[0].$.class_id,
@@ -115,7 +119,7 @@ const addPCD = async (config: Sensor3DConfig, doc: Sensor3D) => {
     };
 
     // trickPacking
-    let trickPacking = await StatusService.trickPacking(doc.transit_end[0].$.class_id,doc.transit_end[0].$.id,'in')
+    let trickPacking = await StatusService.trickPacking(doc.transit_end[0].$.class_id, doc.transit_end[0].$.id, 'in')
     // OCR
     let transaction3D = await compareImage(model3D)
     console.log('ocr:', transaction3D)
@@ -128,23 +132,24 @@ const addPCD = async (config: Sensor3DConfig, doc: Sensor3D) => {
 const compareImage = async (model3D: any) => {
 
     // Find path LPR
-    let startTime = moment.tz(model3D.stamp,'Asia/Bangkok').add(+10,'minute').toDate()
-    let endTime = moment.tz(startTime,'Asia/Bangkok').add(-10,'minute').toDate()
-    let condition = { stamp: { $gt: endTime, $lt: startTime }, lane: model3D.lane };
-    console.log('condition',condition);
-    
+    let startTime = moment.tz(model3D.stamp, 'Asia/Bangkok').add(+1, 'seconds').toDate()
+    let endTime = moment.tz(startTime, 'Asia/Bangkok').add(-10, 'seconds').toDate()
+    let condition = { stamp: { $gt: endTime, $lt: startTime }, lane: model3D.lane,id:model3D.id_vehicle };
+    // let condition = { lane: model3D.lane };
+    console.log('condition', condition);
+
     // let condition = { lane: model3D.lane };
     let datas: any = await LPRModel.findOne(condition).sort({ _id: -1 });
     // Read file LPR
     // const image = await Jimp.read((datas.fullpath) ? datas.fullpath.trim() : '')
     // let buf = await image.getBufferAsync(Jimp.MIME_JPEG);
-    console.log('datas', datas);    
-    
+    console.log('datas', datas);
+
     try {
-        if(datas){
+        if (datas) {
             let buf = await fs.readFileSync((datas.fullpath) ? `${datas.fullpath.trim()}` : '');
             let base64 = buf.toString('base64')
-    
+
             // OCR Image By API
             let param = {
                 plate: {
@@ -170,8 +175,8 @@ const compareImage = async (model3D: any) => {
                 province: _data.plate.province
             }
             return transaction3D
-        }else{
-            
+        } else {
+
         }
     } catch (error) {
         console.log('process-ocr-error');
@@ -288,13 +293,13 @@ const configurationChartjs = (data: any) => {
 
 // Function S3D-06
 const removeTemp = async () => {
-    let date = moment().add(-90,'day').toDate();
-    console.log('removeTemp',date);
+    let date = moment().add(-90, 'day').toDate();
+    console.log('removeTemp', date);
 
     const tempDirectory = [
-        {path:`public/lpr/images/${date.getFullYear()}/${+date.getMonth() + 1}/${date.getDate()}/`},
-        {path:`public/sensor/img/${date.getFullYear()}/${+date.getMonth() + 1}/${date.getDate()}/`},
-        {path:`public/sensor/pcd/${date.getFullYear()}/${+date.getMonth() + 1}/${date.getDate()}/`},
+        { path: `public/lpr/images/${date.getFullYear()}/${+date.getMonth() + 1}/${date.getDate()}/` },
+        { path: `public/sensor/img/${date.getFullYear()}/${+date.getMonth() + 1}/${date.getDate()}/` },
+        { path: `public/sensor/pcd/${date.getFullYear()}/${+date.getMonth() + 1}/${date.getDate()}/` },
     ]
 
     for (const iterator of tempDirectory) {
@@ -303,12 +308,12 @@ const removeTemp = async () => {
 
 }
 
-const removeDirectory = async (path:string) => {
+const removeDirectory = async (path: string) => {
     try {
         await fs.rmdirSync(path);
-        console.log('removeDirectory',path);
+        console.log('removeDirectory', path);
     } catch (error) {
-        console.log("Con't removeDirectory",path);
+        console.log("Con't removeDirectory", path);
     }
 }
 
@@ -319,11 +324,11 @@ const mkChart = async (params: any) => {
 }
 
 // Function S3D-07
-const saveDatatoMainServer = async (data:any) =>{
+const saveDatatoMainServer = async (data: any) => {
     try {
-        let result = await HttpService.post('http://61.19.97.190:4000/subServer/vehicles',data,{});
+        let result = await HttpService.post('http://61.19.97.190:4000/subServer/vehicles', data, {});
         console.log('saveDatatoMainServer', result);
-        return result;        
+        return result;
     } catch (error) {
         return null;
     }
