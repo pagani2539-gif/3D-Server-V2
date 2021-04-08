@@ -213,15 +213,15 @@ const savePassingStation = async (data: any) => {
 }
 
 const readPCD = async (path: string) => {
-    const fileStream = fs.createReadStream(path)
-    const rl = readline.createInterface({
+    let fileStream = fs.createReadStream(path)
+    let rl = readline.createInterface({
         input: fileStream,
         crlfDelay: Infinity
     });
 
     let array = [];
     let i = 0;
-    for await (const line of rl) {
+    for await (let line of rl) {
         // Each line in input.txt will be successively available here as `line`.
         // console.log(`Line from file: ${line}`);
         array[i] = line;
@@ -232,7 +232,7 @@ const readPCD = async (path: string) => {
     let value = array.splice(17, array.length);
 
     let data: any[] = [];
-    for (const val of value) {
+    for (let val of value) {
         let line = val.split(' ').map(v => { return parseFloat(v) });
         // return {
         //     x:line[0],
@@ -316,7 +316,8 @@ const removeDirectory = async (path:string) => {
 const mkChart = async (params: any) => {
     let newconfigurationChartjs = configurationChartjs(params);
     const canvasRenderService = new CanvasRenderService(400, 400)
-    return await canvasRenderService.renderToBufferSync(newconfigurationChartjs, 'image/jpeg');
+    let chartSnapshort = canvasRenderService.renderToBufferSync(newconfigurationChartjs, 'image/jpeg');
+    return chartSnapshort;
 }
 
 // Function S3D-07
