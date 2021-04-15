@@ -9,7 +9,7 @@ import { SettingDeviceService } from "../service/setting-device.service";
 
 const connect3D = async () => {
     const deviceList = await SettingDeviceService.getAll()
-    console.log('deviceList',deviceList);
+    // console.log('deviceList',deviceList);
     
     deviceList.forEach((sensor:any) => {
         sensor3D(sensor);

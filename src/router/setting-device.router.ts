@@ -8,6 +8,7 @@ routes.get('/get',MiddleWhere.checkToken,SettingDeviceController.get);
 routes.put('/add',MiddleWhere.checkToken,SettingDeviceController.add);
 routes.post('/update',MiddleWhere.checkToken,SettingDeviceController.update);
 routes.delete('/remove',MiddleWhere.checkToken,SettingDeviceController.remove);
+routes.get('/restart',MiddleWhere.checkToken,SettingDeviceController.restart);
 
 
 export const SettingDeviceRouter = routes;

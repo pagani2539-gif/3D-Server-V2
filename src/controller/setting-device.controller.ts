@@ -3,6 +3,7 @@ import Joi from "joi";
 import { ResponseTemplate, HandleErrorTemplate } from '../common/server-respons'
 import { SettingDeviceService } from "../service/setting-device.service";
 import { settingDeviceValidate } from "../validator/setting-device.validate";
+import child_process from "child_process";
 
 const getAll = async (req: Request, res: Response) => {
     // console.log('req.params',JSON.stringify(req.params));
@@ -99,10 +100,27 @@ const remove = async (req: Request, res: Response) => {
     }
 }
 
+const restart = async (req: Request, res: Response) => {
+
+    child_process.exec("pm2 restart station-system -la", (error, stdout, stderr) => {
+        if (error) {
+            console.log(`error: ${error.message}`);
+            return HandleErrorTemplate(res, 500, error);
+        }
+        if (stderr) {
+            console.log(`stderr: ${stderr}`);
+            return ResponseTemplate(res, 200, true);
+        }
+        console.log(`stdout: ${stdout}`);
+        return ResponseTemplate(res, 200, true);
+    });
+}
+
 export const SettingDeviceController = {
     getAll: getAll,
     get: get,
     add: add,
     update: update,
     remove: remove,
+    restart: restart,
 }
