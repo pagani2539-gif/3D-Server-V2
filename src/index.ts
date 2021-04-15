@@ -40,6 +40,7 @@ import { ProviceRouter } from "./router/provice.router";
 import { CounterRouter } from "./router/counter.route";
 import { Sensor3DRouter } from "./router/sensor3d.route";
 import { SettingDeviceRouter } from "./router/setting-device.router";
+import { SettingThirdPartyRouter } from "./router/setting-third-party.router";
 
 app.use('/auth', AuthenticationRouter);
 app.use('/user', UserRouter);
@@ -61,6 +62,7 @@ app.use('/parking', ParkingRouter);
 app.use('/provice', ProviceRouter);
 app.use('/counter', CounterRouter);
 app.use('/setting-device', SettingDeviceRouter);
+app.use('/setting-third-party', SettingThirdPartyRouter);
 app.use('/public',express.static('public'))
 
 app.get('/', (req, res) => {
