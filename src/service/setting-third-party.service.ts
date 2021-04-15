@@ -34,6 +34,13 @@ const getAll = async (keyword = '', pageSize = 10, pageIndex = 1) => {
 
 }
 
+const getByType = async (_type:any) => {
+
+    const data = await modelDB.find({type:_type})
+    return data;
+
+}
+
 const get = async (id: any) => {
     const snapshot = await modelDB.findById(id);
     return snapshot;
@@ -66,6 +73,7 @@ export const SettingThirdPartyService = {
     getAll: getAll,
     add: add,
     get: get,
+    getByType: getByType,
     update: update,
     remove: remove,
 }

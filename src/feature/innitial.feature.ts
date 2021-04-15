@@ -11,6 +11,7 @@ import { SensorService } from "../service/sensor.service";
 import { ProviceService } from "../service/provice.service";
 import { AuthenticationService } from "../service/authentication.service";
 import { Sensor3DService } from "../service/sensor3d.service";
+import { SettingThirdPartyService } from "../service/setting-third-party.service";
 
 const setUpParkingStats = async () => {
     let parkStats: ParkStats = {
@@ -31,8 +32,8 @@ const setUpParkingStats = async () => {
             ...parkStats
         })
         model.save().then((stats) => {
-            setUpParkingLED(stats._id)
-            setUpParkingSetting(stats._id)
+            setUpThirdPartyParking()
+            setUpThirdPartyCentral()
             setProvice()
             setUser()
         })
@@ -48,58 +49,48 @@ const setUser = async () => {
     let user = {
         username: 'admin',
         email: 'anusondd@gmail.com',
-        password: 'P@ssw0rd',
+        password: '1234',
         permission: 'user'
     }
     const checkUsername = await AuthenticationService.checkUsername(user.username);
     const checkEmail = await AuthenticationService.checkEmail(user.email);
-    if (!checkUsername&&!checkEmail) {
+    if (!checkUsername && !checkEmail) {
         const result = await AuthenticationService.signUp(user);
         return result;
     }
 }
 
-const setUpParkingSetting = async (_id: any) => {
-    let setting: Setting = {
-        parkingID: _id,
-        urlSensor: 'http://192.168.1.19/sensorData',
-        username: 'user',
-        password: '1234',
-        timeRound: 40,        // second : 30,40,60
-        switchTask: false,    // status task
+const setUpThirdPartyParking = async () => {
+
+    let doc: any = {
+        type: "parking",
+        name: "parking-1",
+        url: "http://domain:port/parking",
+        username: "",
+        password: ""
     }
 
-    let count = await SettingModel.countDocuments();
-    console.log('setting-count', count);
-    if (count == 0) {
-        let model = new SettingModel({
-            _id: new mongoose.Types.ObjectId(),
-            ...setting
-        })
-        model.save()
+    let result = await SettingThirdPartyService.getByType('parking')
+    console.log('ThirdPartyParking', result.length);
+    if (result.length == 0) {
+        SettingThirdPartyService.add(doc)
     }
 }
 
-const setUpParkingLED = async (_id: any) => {
+const setUpThirdPartyCentral= async () => {
 
-    let parkingLED: ParkingLED = {
-        parkingID: _id,
-        baudRate: 9600,
-        idBroad: '02',
-        port: 'COM1',
-        chanelLED: [0, 0, 0, 0]
+    let doc: any = {
+        type: "central",
+        name: "central-1",
+        url: "http://domain:port/central",
+        username: "",
+        password: ""
     }
 
-    // BroadLedFeature.sendData(parkingLED)
-
-    let count = await ParkingLEDModel.countDocuments();
-    console.log('led-count', count);
-    if (count == 0) {
-        let model = new ParkingLEDModel({
-            _id: new mongoose.Types.ObjectId(),
-            ...parkingLED
-        })
-        model.save()
+    let result = await SettingThirdPartyService.getByType('central')
+    console.log('ThirdPartyCentral', result.length);
+    if (result.length == 0) {
+        SettingThirdPartyService.add(doc)
     }
 }
 
