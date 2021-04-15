@@ -13,6 +13,7 @@ import { CanvasRenderService } from "chartjs-node-canvas";
 import readline from "readline";
 import { ParkingStatsService } from "./parking-stats.service";
 import { StatusService } from "./status.service";
+import { SettingThirdPartyService } from "./setting-third-party.service";
 
 // Function S3D-02
 const addLPR = async (config: Sensor3DConfig, doc: Sensor3D) => {
@@ -323,10 +324,31 @@ const mkChart = async (params: any) => {
 // Function S3D-07
 const saveDatatoMainServer = async (data:any) =>{
     try {
-        let result = await HttpService.post('http://61.19.97.190:4000/subServer/vehicles',data,{});
-        console.log('saveDatatoMainServer', result);
-        return result;        
+        let centralList = await SettingThirdPartyService.getByType('central')
+        for (let index = 0; index < centralList.length; index++) {
+            const element = centralList[index].toObject();
+            let result = await HttpService.post(`${element.url}`,data,{});
+            console.log('saveDatatoMainServer', result);            
+        }     
+        return true
     } catch (error) {
+        console.log('saveDatatoMainServer',error);        
+        return null;
+    }
+}
+
+// Function S3D-08
+const trigerToParking = async () =>{
+    try {
+        let centralList = await SettingThirdPartyService.getByType('parking')
+        for (let index = 0; index < centralList.length; index++) {
+            const element = centralList[index].toObject();
+            let result = await HttpService.get(`${element.url}`,{},{});
+            console.log('trigerToParking', result);            
+        }     
+        return true
+    } catch (error) {
+        console.log('trigerToParking',error);        
         return null;
     }
 }
@@ -338,4 +360,5 @@ export const Sensor3DService = {
     savePassingStation: savePassingStation,
     removeTemp: removeTemp,
     saveDatatoMainServer: saveDatatoMainServer,
+    trigerToParking: trigerToParking,
 }
