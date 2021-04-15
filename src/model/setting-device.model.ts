@@ -1,24 +1,22 @@
 import mongoose from "mongoose";
 import { ParkingSetting } from "../constant/parking-setting";
 
-export interface Setting {
+export interface SettingDevice {
     _id?: string,
-    parkingID: string,
-    urlSensor: string,
-    username: string,
-    password: string,
-    timeRound: number,      // second : 30,40,60
-    switchTask: boolean,    // status task
+    lane: number,
+    sensorServer: string, // เซ็นเซอร์ตรวจจับเมื่อวัตถุผ่าน
+    sensorPort: number,
+    cameraServer: string, // ดาวน์โหลดรูปภาพวัตถุที่ผ่านกล้อง
+    pcdServer: string, // ดาวน์โหลดไฟล์ pcd (Modal 3D)
 }
 
-export const SettingSchema = new mongoose.Schema({
+export const SettingDeviceSchema = new mongoose.Schema({
     id: mongoose.Schema.Types.ObjectId,
-    parkingID:{type:mongoose.Schema.Types.ObjectId,ref:'parking_stats',required:true},
-    urlSensor: { type: String, required: true, default: 'http://192.168.1.19/sensorData' },
-    username: { type: String, required: true, default: 'user' },
-    password: { type: String, required: true, default: '1234' },
-    timeRound: { type: Number, required: true, default: 40 },
-    switchTask: { type: Boolean, required: true, default: false },
+    lane: { type: Number, required: true, default: 1 },
+    sensorServer: { type: String, required: true, default: '192.168.204.61' },
+    sensorPort: { type: Number, required: true, default: 12876 },
+    cameraServer: { type: String, required: true, default: 'http://192.168.204.63/capture' },
+    pcdServer: { type: String, required: true, default: 'http://192.168.204.61/file_pcd_download.php' },
 })
 
-export const SettingModel = mongoose.model('setting', SettingSchema);
+export const SettingDeviceModel = mongoose.model('setting-device', SettingDeviceSchema);
