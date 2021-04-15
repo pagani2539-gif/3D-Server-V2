@@ -14,13 +14,13 @@ const getAll = async (req: Request, res: Response) => {
         pageSize: parseInt(req.query.pageSize),
         pageIndex: parseInt(req.query.pageIndex),
     };
-    const validate = await Joi.validate(params, settingDeviceValidate.settingDeviceSearchSchema).error;
-    if (validate) {
-        return HandleErrorTemplate(res, 400, validate.message);
-    }
+    // const validate = await Joi.validate(params, settingDeviceValidate.settingDeviceSearchSchema).error;
+    // if (validate) {
+    //     return HandleErrorTemplate(res, 400, validate.message);
+    // }
 
     try {
-        const result = await SettingDeviceService.getAll(params.keyword, params.pageSize, params.pageIndex);
+        const result = await SettingDeviceService.getAll();
         return ResponseTemplate(res, 200, result);
     } catch (error) {
         return HandleErrorTemplate(res, 500, error);

@@ -13,24 +13,24 @@ const getAll = async (keyword = '', pageSize = 10, pageIndex = 1) => {
     let docTotal = await modelDB.countDocuments();
     console.log('docTotal',docTotal);
 
-    let condition = keyword==''?{name: { $regex: '.*' + keyword + '.*' } }:{}
+    let condition = {name: { $regex: '.*' + keyword + '.*' } }
 
     let docResultTotal = await modelDB
-    .find(condition).countDocuments();
+    .find({}).countDocuments();
     console.log('docResultTotal',docResultTotal);
 
     const data = await modelDB
-    .find(condition)
+    .find({})
     .skip(partition.start)
     .limit(partition.pageSize);
 
-    console.log('data',data);
+    // console.log('data',data);
     
     
     
     const result = await partitionResult(docTotal,docResultTotal,partition.pageSize,data);
 
-    return result;
+    return data;
 
 }
 
