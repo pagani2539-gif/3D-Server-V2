@@ -27,6 +27,27 @@ const getAll = async (req: Request, res: Response) => {
     }
 }
 
+const getByType = async (req: Request, res: Response) => {
+    // console.log('req.params',JSON.stringify(req.params));
+    // console.log('req.body',JSON.stringify(req.body));
+    // console.log('req.query',JSON.stringify(req.query));
+
+    const params = {
+        type: req.query.type,
+    };
+    // const validate = await Joi.validate(params, SettingThirdPartyValidate.SearchSchema).error;
+    // if (validate) {
+    //     return HandleErrorTemplate(res, 400, validate.message);
+    // }
+
+    try {
+        const result = await SettingThirdPartyService.getByType(params.type);
+        return ResponseTemplate(res, 200, result);
+    } catch (error) {
+        return HandleErrorTemplate(res, 500, error);
+    }
+}
+
 const get = async (req: Request, res: Response) => {
 
     const doc: any = req.query;
@@ -101,6 +122,7 @@ const remove = async (req: Request, res: Response) => {
 
 export const SettingThirdPartyController = {
     getAll: getAll,
+    getByType: getByType,
     get: get,
     add: add,
     update: update,
