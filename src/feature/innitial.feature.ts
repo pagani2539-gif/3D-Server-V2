@@ -12,6 +12,7 @@ import { ProviceService } from "../service/provice.service";
 import { AuthenticationService } from "../service/authentication.service";
 import { Sensor3DService } from "../service/sensor3d.service";
 import { SettingThirdPartyService } from "../service/setting-third-party.service";
+import { SettingDeviceService } from "../service/setting-device.service";
 
 const setUpParkingStats = async () => {
     let parkStats: ParkStats = {
@@ -34,6 +35,7 @@ const setUpParkingStats = async () => {
         model.save().then((stats) => {
             setUpThirdPartyParking()
             setUpThirdPartyCentral()
+            setUpDevice()
             setProvice()
             setUser()
         })
@@ -91,6 +93,23 @@ const setUpThirdPartyCentral= async () => {
     console.log('ThirdPartyCentral', result.length);
     if (result.length == 0) {
         SettingThirdPartyService.add(doc)
+    }
+}
+
+const setUpDevice= async () => {
+
+    let doc: any = {
+        lane: 1,
+        sensorServer: '192.168.204.61', // เซ็นเซอร์ตรวจจับเมื่อวัตถุผ่าน
+        sensorPort: 12876,
+        cameraServer: 'http://192.168.204.63/capture', // ดาวน์โหลดรูปภาพวัตถุที่ผ่านกล้อง
+        pcdServer: 'http://192.168.204.61/file_pcd_download.php', // ดาวน์โหลดไฟล์ pcd (Modal 3D)
+    }
+
+    let result = await SettingDeviceService.getAll()
+    console.log('ThirdPartyCentral', result.length);
+    if (result.length == 0) {
+        SettingDeviceService.add(doc)
     }
 }
 
