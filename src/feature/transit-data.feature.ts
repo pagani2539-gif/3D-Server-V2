@@ -85,6 +85,7 @@ const SensorStream = (server: any) => {
 
         if(data.operationType == 'insert'){
             const result_09 = await Sensor3DService.saveDatatoMainServer(data.fullDocument);
+            const result_10 = await Sensor3DService.trigerToParking();
         }
     })
 }

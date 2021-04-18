@@ -1,7 +1,7 @@
 import http from "http";
 import { App } from "./index";
 
-const PORT = 9090;
+const PORT = 3210;
 const server = http.createServer(App);
 import { InitialFeature } from "./feature/innitial.feature";
 InitialFeature.startServer();

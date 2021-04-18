@@ -13,6 +13,7 @@ import { CanvasRenderService } from "chartjs-node-canvas";
 import readline from "readline";
 import { ParkingStatsService } from "./parking-stats.service";
 import { StatusService } from "./status.service";
+import { SettingThirdPartyService } from "./setting-third-party.service";
 
 // Function S3D-02
 const addLPR = async (config: Sensor3DConfig, doc: Sensor3D) => {
@@ -213,15 +214,15 @@ const savePassingStation = async (data: any) => {
 }
 
 const readPCD = async (path: string) => {
-    const fileStream = fs.createReadStream(path)
-    const rl = readline.createInterface({
+    let fileStream = fs.createReadStream(path)
+    let rl = readline.createInterface({
         input: fileStream,
         crlfDelay: Infinity
     });
 
     let array = [];
     let i = 0;
-    for await (const line of rl) {
+    for await (let line of rl) {
         // Each line in input.txt will be successively available here as `line`.
         // console.log(`Line from file: ${line}`);
         array[i] = line;
@@ -232,7 +233,7 @@ const readPCD = async (path: string) => {
     let value = array.splice(17, array.length);
 
     let data: any[] = [];
-    for (const val of value) {
+    for (let val of value) {
         let line = val.split(' ').map(v => { return parseFloat(v) });
         // return {
         //     x:line[0],
@@ -316,16 +317,38 @@ const removeDirectory = async (path:string) => {
 const mkChart = async (params: any) => {
     let newconfigurationChartjs = configurationChartjs(params);
     const canvasRenderService = new CanvasRenderService(400, 400)
-    return await canvasRenderService.renderToBufferSync(newconfigurationChartjs, 'image/jpeg');
+    let chartSnapshort = canvasRenderService.renderToBufferSync(newconfigurationChartjs, 'image/jpeg');
+    return chartSnapshort;
 }
 
 // Function S3D-07
 const saveDatatoMainServer = async (data:any) =>{
     try {
-        let result = await HttpService.post('http://61.19.97.190:4000/subServer/vehicles',data,{});
-        console.log('saveDatatoMainServer', result);
-        return result;        
+        let centralList = await SettingThirdPartyService.getByType('central')
+        for (let index = 0; index < centralList.length; index++) {
+            const element = centralList[index].toObject();
+            let result = await HttpService.post(`${element.url}`,data,{});
+            console.log('saveDatatoMainServer', result);            
+        }     
+        return true
     } catch (error) {
+        console.log('saveDatatoMainServer',error);        
+        return null;
+    }
+}
+
+// Function S3D-08
+const trigerToParking = async () =>{
+    try {
+        let centralList = await SettingThirdPartyService.getByType('parking')
+        for (let index = 0; index < centralList.length; index++) {
+            const element = centralList[index].toObject();
+            let result = await HttpService.get(`${element.url}`,{},{});
+            console.log('trigerToParking', result);            
+        }     
+        return true
+    } catch (error) {
+        console.log('trigerToParking',error);        
         return null;
     }
 }
@@ -337,4 +360,5 @@ export const Sensor3DService = {
     savePassingStation: savePassingStation,
     removeTemp: removeTemp,
     saveDatatoMainServer: saveDatatoMainServer,
+    trigerToParking: trigerToParking,
 }
