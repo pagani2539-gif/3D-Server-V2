@@ -19,7 +19,7 @@ const getTransaction = async (doc: Report3D) => {
     // const condition = { lane: doc.lane };
     console.log('condition', condition);
 
-    const query = await Transaction3DModel.find(condition).sort({ 'timestamp': -1 });
+    const query = await Transaction3DModel.find(condition).sort({ 'timestamp': 1 });
     return query;
 }
 

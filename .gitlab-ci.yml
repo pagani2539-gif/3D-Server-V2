@@ -48,7 +48,7 @@ deploy:
   script:
     - $DEV_SSH "docker pull $REGISTRY && exit"
     - $DEV_SSH "docker stop 3d-service | exit"
-    - $DEV_SSH "docker run --rm -d -p 9091:9090 --name 3d-service $REGISTRY && exit"
+    - $DEV_SSH "docker run --rm -d -p 9091:3210 --name 3d-service $REGISTRY && exit"
   only:
     - build
   tags:

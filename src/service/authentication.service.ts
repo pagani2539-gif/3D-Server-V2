@@ -97,6 +97,7 @@ const getUserByEmail = async (_email: any) => {
 }
 
 const verifyIdToken = async (token: any) => {
+    token = token.replace("Bearer ","");
     return jwt.verify(token, 'secret');
 }
 

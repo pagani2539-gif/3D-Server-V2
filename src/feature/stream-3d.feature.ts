@@ -2,13 +2,16 @@ import io from "socket.io-client";
 import net, { SocketConstructorOpts } from "net";
 import moment from "moment";
 import { parseStringPromise } from "xml2js";
-import { sensor3dConfigDev, sensor3dConfigLocal, sensor3dConfig } from "../config/sensor-3d";
 import { Sensor3DConfig } from "../model/sensor3d-config.model";
 // Service
 import { Sensor3DService } from "../service/sensor3d.service";
+import { SettingDeviceService } from "../service/setting-device.service";
 
-const connect3D = () => {
-    sensor3dConfig.forEach(sensor => {
+const connect3D = async () => {
+    const deviceList = await SettingDeviceService.getAll()
+    // console.log('deviceList',deviceList);
+    
+    deviceList.forEach((sensor:any) => {
         sensor3D(sensor);
     })
 }
