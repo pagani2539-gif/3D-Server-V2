@@ -40,7 +40,7 @@ const addLPR = async (config: Sensor3DConfig, doc: Sensor3D) => {
     // save data LPR
     const lprModel = new LPRModel({
         _id: new mongoose.Types.ObjectId(),
-        id :id,
+        id :`${date.getTime().toString()}-${id}`,
         filename: fileName,
         path: path,
         fullpath: fullpath,
@@ -135,7 +135,8 @@ const compareImage = async (model3D: any) => {
     // Find path LPR
     let startTime = moment.tz(model3D.stamp, 'Asia/Bangkok').add(+1, 'seconds').toDate()
     let endTime = moment.tz(startTime, 'Asia/Bangkok').add(-10, 'seconds').toDate()
-    let condition = { stamp: { $gt: endTime, $lt: startTime }, lane: model3D.lane,id:model3D.id_vehicle };
+    // let condition = { stamp: { $gt: endTime, $lt: startTime }, lane: model3D.lane,id:model3D.id_vehicle };
+    let condition = { id: model3D.id_vehicle};
     // let condition = { lane: model3D.lane };
     console.log('condition', condition);
 
