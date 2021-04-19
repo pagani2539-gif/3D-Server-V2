@@ -102,7 +102,7 @@ const remove = async (req: Request, res: Response) => {
 
 const restart = async (req: Request, res: Response) => {
 
-    child_process.exec("pm2 restart station-system -la", (error, stdout, stderr) => {
+    child_process.exec("pm2 restart 3D-system -la", (error, stdout, stderr) => {
         if (error) {
             console.log(`error: ${error.message}`);
             return HandleErrorTemplate(res, 500, error);
