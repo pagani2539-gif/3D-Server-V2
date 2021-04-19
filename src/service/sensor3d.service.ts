@@ -63,7 +63,7 @@ const addPCD = async (config: Sensor3DConfig, doc: Sensor3D) => {
 
     // set value
     let date = new Date()
-    let fileName = `${idSensor}.pcd`
+    let fileName = `${date.getTime()}-${idSensor}.pcd`
     let path = `public/sensor/pcd/${date.getFullYear()}/${+date.getMonth() + 1}/${date.getDate()}/`
     let fullpath = path + fileName
     let stamp = DateTimeService.stringISOtoDate(doc.transit_end[0].$.time_iso_ms)
@@ -80,7 +80,7 @@ const addPCD = async (config: Sensor3DConfig, doc: Sensor3D) => {
 
     let imagePCD = await mkChart(dataPCD)
     // set value
-    let fileNamePCD = `${idSensor}.jpeg`
+    let fileNamePCD = `${date.getTime()}-${idSensor}.jpeg`
     let pathPCD = `public/sensor/img/${date.getFullYear()}/${+date.getMonth() + 1}/${date.getDate()}/`
     let fullpathPCD = pathPCD + fileNamePCD
     // write file
