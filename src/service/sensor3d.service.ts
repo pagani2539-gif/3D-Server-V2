@@ -25,7 +25,7 @@ const addLPR = async (config: Sensor3DConfig, doc: Sensor3D) => {
     // set value
     let id = doc.transit_begin[0].$.id 
     let date = new Date()
-    let fileName = `${date.getTime().toString()}.jpg`
+    let fileName = `${date.getTime().toString()}-${id}.jpg`
     let path = `public/lpr/images/${date.getFullYear()}/${+date.getMonth() + 1}/${date.getDate()}/`
     let fullpath = path + fileName
     // let x = new Date(doc.transit_begin[0].$.time_iso_ms)
