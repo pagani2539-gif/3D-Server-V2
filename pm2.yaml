@@ -1,6 +1,6 @@
 apps:
   - script: ./dist/server.js
-    name     : 'station-system'
+    name     : '3D-system'
     instances: 1
     exec_mode: fork
     # watch: true
