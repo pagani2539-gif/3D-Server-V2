@@ -51,7 +51,11 @@ const sensor3D = (config: Sensor3DConfig) => {
                 }
             } else {
                 console.log('transit_end');
-                if(Array.isArray(sensor.transit_end)){
+                if(
+                    Array.isArray(sensor.transit_end) 
+                    && sensor.transit_end.$.class_id >= 4
+                    && sensor.transit_end.$.class_id <= 8
+                  ){
                     Sensor3DService.addPCD(config, sensor)
                 }
                 // console.log('sensor_end:',sensor.transit_end)
