@@ -53,90 +53,92 @@ const addLPR = async (config: Sensor3DConfig, doc: Sensor3D) => {
     lprModel.save();
 }
 
+const process3D = async (config: Sensor3DConfig, doc: Sensor3D)=>{
+   // load file
+   let header = {};
+   let idSensor = (doc.transit_end[0]) ? doc.transit_end[0].$.id : 0;
+   let url = `${config.pcdServer}?id=${idSensor}`
+   let data = await HttpService.downloadPCD(url, {}, header);
+
+   if(data){
+       // set value
+       let date = new Date()
+       let fileName = `${date.getTime()}-${idSensor}.pcd`
+       let path = `public/sensor/pcd/${date.getFullYear()}/${+date.getMonth() + 1}/${date.getDate()}/`
+       let fullpath = path + fileName
+       let stamp = DateTimeService.stringISOtoDate(doc.transit_end[0].$.time_iso_ms)
+       let lane = doc.transit_end[0].$.lane
+   
+       // write file
+       fs.mkdirSync(`${path}`, { recursive: true });
+       // console.log('data pcd ===========',data);
+       
+       fs.writeFile(fullpath, data, 'binary', function (err) {
+           (err) 
+           ? console.log('File not save.')
+           : console.log('File saved.')
+       });
+   
+       let dataPCD = await readPCD(fullpath);
+   
+       let imagePCD = await mkChart(dataPCD)
+       // set value
+       let fileNamePCD = `${date.getTime()}-${idSensor}.jpeg`
+       let pathPCD = `public/sensor/img/${date.getFullYear()}/${+date.getMonth() + 1}/${date.getDate()}/`
+       let fullpathPCD = pathPCD + fileNamePCD
+       // write file
+       fs.mkdirSync(`${pathPCD}`, { recursive: true });
+       fs.writeFile(fullpathPCD, imagePCD, 'binary', function (err) {
+           (err) 
+           ? console.log('File not save.')
+           : console.log('File saved.')
+       });
+   
+       // save data PCD
+       const pcdModel = new PCDModel({
+           _id: new mongoose.Types.ObjectId(),
+           filename: fileName,
+           path: path,
+           fullpath: fullpath,
+           stamp: stamp,
+           lane: lane,
+       });
+       const result = await pcdModel.save();
+   
+       let ParkingStats: any = await ParkingStatsService.getFirst();
+   
+   
+       const model3D: Transaction3D = {
+           id_vehicle: doc.transit_end[0].$.id,
+           pathPCD: fullpath,
+           pathPCDImage: fullpathPCD,
+           typeCar: doc.transit_end[0].$.class_id,
+           station: ParkingStats.name,
+           stationId: ParkingStats.code,
+           stationIp: ParkingStats.ip,
+           lane: doc.transit_end[0].$.lane,
+           width: +doc.transit_end[0].$.width,
+           long: +doc.transit_end[0].$.length,
+           hight: +doc.transit_end[0].$.height,
+           stamp: DateTimeService.stringISOtoDate(doc.transit_end[0].$.time_iso_ms),
+       };
+   
+       // trickPacking
+       let trickPacking = await StatusService.trickPacking(doc.transit_end[0].$.class_id, doc.transit_end[0].$.id, 'in')
+       // OCR
+       let transaction3D = await compareImage(model3D)
+       console.log('ocr:', transaction3D)
+       // Save transaction3D
+       let transaction = await savePassingStation(transaction3D)
+       return transaction;
+   }else{
+       console.log('downloadPCD error :');
+   }
+}
+
 // Function S3D-03
-const addPCD = async (config: Sensor3DConfig, doc: Sensor3D) => {
-
-    // load file
-    let header = {};
-    let idSensor = (doc.transit_end[0]) ? doc.transit_end[0].$.id : 0;
-    let url = `${config.pcdServer}?id=${idSensor}`
-    let data = await HttpService.downloadPCD(url, {}, header);
-
-    if(data){
-        // set value
-        let date = new Date()
-        let fileName = `${date.getTime()}-${idSensor}.pcd`
-        let path = `public/sensor/pcd/${date.getFullYear()}/${+date.getMonth() + 1}/${date.getDate()}/`
-        let fullpath = path + fileName
-        let stamp = DateTimeService.stringISOtoDate(doc.transit_end[0].$.time_iso_ms)
-        let lane = doc.transit_end[0].$.lane
-    
-        // write file
-        fs.mkdirSync(`${path}`, { recursive: true });
-        // console.log('data pcd ===========',data);
-        
-        fs.writeFile(fullpath, data, 'binary', function (err) {
-            (err) 
-            ? console.log('File not save.')
-            : console.log('File saved.')
-        });
-    
-        let dataPCD = await readPCD(fullpath);
-    
-        let imagePCD = await mkChart(dataPCD)
-        // set value
-        let fileNamePCD = `${date.getTime()}-${idSensor}.jpeg`
-        let pathPCD = `public/sensor/img/${date.getFullYear()}/${+date.getMonth() + 1}/${date.getDate()}/`
-        let fullpathPCD = pathPCD + fileNamePCD
-        // write file
-        fs.mkdirSync(`${pathPCD}`, { recursive: true });
-        fs.writeFile(fullpathPCD, imagePCD, 'binary', function (err) {
-            (err) 
-            ? console.log('File not save.')
-            : console.log('File saved.')
-        });
-    
-        // save data PCD
-        const pcdModel = new PCDModel({
-            _id: new mongoose.Types.ObjectId(),
-            filename: fileName,
-            path: path,
-            fullpath: fullpath,
-            stamp: stamp,
-            lane: lane,
-        });
-        const result = await pcdModel.save();
-    
-        let ParkingStats: any = await ParkingStatsService.getFirst();
-    
-    
-        const model3D: Transaction3D = {
-            id_vehicle: doc.transit_end[0].$.id,
-            pathPCD: fullpath,
-            pathPCDImage: fullpathPCD,
-            typeCar: doc.transit_end[0].$.class_id,
-            station: ParkingStats.name,
-            stationId: ParkingStats.code,
-            stationIp: ParkingStats.ip,
-            lane: doc.transit_end[0].$.lane,
-            width: +doc.transit_end[0].$.width,
-            long: +doc.transit_end[0].$.length,
-            hight: +doc.transit_end[0].$.height,
-            stamp: DateTimeService.stringISOtoDate(doc.transit_end[0].$.time_iso_ms),
-        };
-    
-        // trickPacking
-        let trickPacking = await StatusService.trickPacking(doc.transit_end[0].$.class_id, doc.transit_end[0].$.id, 'in')
-        // OCR
-        let transaction3D = await compareImage(model3D)
-        console.log('ocr:', transaction3D)
-        // Save transaction3D
-        let transaction = await savePassingStation(transaction3D)
-        return transaction;
-    }else{
-        console.log('downloadPCD error :');
-    }
-
+const addPCD = (config: Sensor3DConfig, doc: Sensor3D) => {
+    setTimeout(process3D, 4000,config,doc);
 }
 
 // Function S3D-04
