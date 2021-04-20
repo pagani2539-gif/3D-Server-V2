@@ -45,10 +45,21 @@ const downloadImage = async (_url: string,path:string) => {
   })
 }
 
+const downloadPCD = async (_url: string, _params: any, _header: any) => {
+    try {
+       let result = await get(_url, _params, _header)
+       return result;
+    } catch (error) {
+        console.log('downloadPCD error :',error);
+        return null;        
+    }
+}
+
 
 export const HttpService = {
     get: get,
     downloadImage: downloadImage,
+    downloadPCD: downloadPCD,
     post: post,
     put: put,
 }

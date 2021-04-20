@@ -49,18 +49,19 @@ const sensor3D = (config: Sensor3DConfig) => {
                     Sensor3DService.addLPR(config, sensor)
                     // console.log('sensor_begin:',sensor.transit_begin)
                 }
-            } else {
-                // console.log('transit_end', sensor.transit_end[0]);
-                let class_id = sensor.transit_end[0].$.class_id !== undefined ?sensor.transit_end[0].$.class_id:'0'
-                if(
-                    Array.isArray(sensor.transit_end) 
-                    && class_id >= 4
-                    && class_id <= 8
-                  ){
-                    Sensor3DService.addPCD(config, sensor)
+            } 
+
+            if (sensor.transit_end) {
+                console.log('transit_end');
+                if(Array.isArray(sensor.transit_end)){
+                    let class_id = sensor.transit_end[0].$.class_id !== undefined ?sensor.transit_end[0].$.class_id:'0'
+                    if(class_id >= 4 && class_id <= 8){
+                        Sensor3DService.addPCD(config, sensor)
+                    }
+                    // console.log('sensor_end:',sensor.transit_end)
                 }
-                // console.log('sensor_end:',sensor.transit_end)
             }
+
         } catch (error) {
             console.log('data-err', error);
         }
@@ -84,31 +85,31 @@ const sensor3D = (config: Sensor3DConfig) => {
     //     }
     // })
 
-    let socket = io(config.sensorServer);
+    // let socket = io(config.sensorServer);
 
-    socket.on('connect', () => {
-        console.log('sensor3D', socket.connected);
-        console.log('connect');
-    });
-    socket.on('data', async (data: any) => {
-        try {
-            // console.log('data', data);
-            let result = await parseStringPromise(data);
-            let sensor = result.sensor;
-            if (sensor.transit_begin) {
-                Sensor3DService.addLPR(config, sensor)
-                // console.log('sensor_begin:',sensor.transit_begin)
-            } else {
-                Sensor3DService.addPCD(config, sensor)
-                console.log('sensor_end:',sensor.transit_end)
-            }
-        } catch (error) {
-            console.log('data-err', error);
-        }
-    });
-    socket.on('disconnect', () => {
-        console.log('disconnect');
-    });
+    // socket.on('connect', () => {
+    //     console.log('sensor3D', socket.connected);
+    //     console.log('connect');
+    // });
+    // socket.on('data', async (data: any) => {
+    //     try {
+    //         // console.log('data', data);
+    //         let result = await parseStringPromise(data);
+    //         let sensor = result.sensor;
+    //         if (sensor.transit_begin) {
+    //             Sensor3DService.addLPR(config, sensor)
+    //             // console.log('sensor_begin:',sensor.transit_begin)
+    //         } else {
+    //             Sensor3DService.addPCD(config, sensor)
+    //             console.log('sensor_end:',sensor.transit_end)
+    //         }
+    //     } catch (error) {
+    //         console.log('data-err', error);
+    //     }
+    // });
+    // socket.on('disconnect', () => {
+    //     console.log('disconnect');
+    // });
 
 }
 

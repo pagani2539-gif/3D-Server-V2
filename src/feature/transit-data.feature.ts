@@ -84,8 +84,8 @@ const SensorStream = (server: any) => {
         socketIo.emit('graph', result_08);
 
         if(data.operationType == 'insert'){
-            const result_09 = await Sensor3DService.saveDatatoMainServer(data.fullDocument);
-            const result_10 = await Sensor3DService.trigerToParking();
+            Sensor3DService.saveDatatoMainServer(data.fullDocument);
+            Sensor3DService.trigerToParking();
         }
     })
 }

@@ -33,21 +33,22 @@ const addLPR = async (config: Sensor3DConfig, doc: Sensor3D) => {
     let lane = doc.transit_begin[0].$.lane
 
     // load file and write file
-    await fs.mkdirSync(`${path}`, { recursive: true });
+    fs.mkdirSync(`${path}`, { recursive: true });
     let img = await HttpService.downloadImage(config.cameraServer, fullpath);
     // console.log(`downloadImage`,img);
 
     // save data LPR
     const lprModel = new LPRModel({
         _id: new mongoose.Types.ObjectId(),
-        id :`${date.getTime().toString()}-${id}`,
+        id :`${id}`,
         filename: fileName,
         path: path,
         fullpath: fullpath,
         stamp: stamp,
         lane: lane,
     });
-    console.log('lprModel', lprModel);
+    console.log('lprModel id :', id);
+    console.log('lprModel fullpath :',fullpath);
 
     lprModel.save();
 }
@@ -59,74 +60,83 @@ const addPCD = async (config: Sensor3DConfig, doc: Sensor3D) => {
     let header = {};
     let idSensor = (doc.transit_end[0]) ? doc.transit_end[0].$.id : 0;
     let url = `${config.pcdServer}?id=${idSensor}`
-    let data = await HttpService.get(url, {}, header);
+    let data = await HttpService.downloadPCD(url, {}, header);
 
-    // set value
-    let date = new Date()
-    let fileName = `${date.getTime()}-${idSensor}.pcd`
-    let path = `public/sensor/pcd/${date.getFullYear()}/${+date.getMonth() + 1}/${date.getDate()}/`
-    let fullpath = path + fileName
-    let stamp = DateTimeService.stringISOtoDate(doc.transit_end[0].$.time_iso_ms)
-    let lane = doc.transit_end[0].$.lane
+    if(data){
+        // set value
+        let date = new Date()
+        let fileName = `${date.getTime()}-${idSensor}.pcd`
+        let path = `public/sensor/pcd/${date.getFullYear()}/${+date.getMonth() + 1}/${date.getDate()}/`
+        let fullpath = path + fileName
+        let stamp = DateTimeService.stringISOtoDate(doc.transit_end[0].$.time_iso_ms)
+        let lane = doc.transit_end[0].$.lane
+    
+        // write file
+        fs.mkdirSync(`${path}`, { recursive: true });
+        // console.log('data pcd ===========',data);
+        
+        fs.writeFile(fullpath, data, 'binary', function (err) {
+            (err) 
+            ? console.log('File not save.')
+            : console.log('File saved.')
+        });
+    
+        let dataPCD = await readPCD(fullpath);
+    
+        let imagePCD = await mkChart(dataPCD)
+        // set value
+        let fileNamePCD = `${date.getTime()}-${idSensor}.jpeg`
+        let pathPCD = `public/sensor/img/${date.getFullYear()}/${+date.getMonth() + 1}/${date.getDate()}/`
+        let fullpathPCD = pathPCD + fileNamePCD
+        // write file
+        fs.mkdirSync(`${pathPCD}`, { recursive: true });
+        fs.writeFile(fullpathPCD, imagePCD, 'binary', function (err) {
+            (err) 
+            ? console.log('File not save.')
+            : console.log('File saved.')
+        });
+    
+        // save data PCD
+        const pcdModel = new PCDModel({
+            _id: new mongoose.Types.ObjectId(),
+            filename: fileName,
+            path: path,
+            fullpath: fullpath,
+            stamp: stamp,
+            lane: lane,
+        });
+        const result = await pcdModel.save();
+    
+        let ParkingStats: any = await ParkingStatsService.getFirst();
+    
+    
+        const model3D: Transaction3D = {
+            id_vehicle: doc.transit_end[0].$.id,
+            pathPCD: fullpath,
+            pathPCDImage: fullpathPCD,
+            typeCar: doc.transit_end[0].$.class_id,
+            station: ParkingStats.name,
+            stationId: ParkingStats.code,
+            stationIp: ParkingStats.ip,
+            lane: doc.transit_end[0].$.lane,
+            width: +doc.transit_end[0].$.width,
+            long: +doc.transit_end[0].$.length,
+            hight: +doc.transit_end[0].$.height,
+            stamp: DateTimeService.stringISOtoDate(doc.transit_end[0].$.time_iso_ms),
+        };
+    
+        // trickPacking
+        let trickPacking = await StatusService.trickPacking(doc.transit_end[0].$.class_id, doc.transit_end[0].$.id, 'in')
+        // OCR
+        let transaction3D = await compareImage(model3D)
+        console.log('ocr:', transaction3D)
+        // Save transaction3D
+        let transaction = await savePassingStation(transaction3D)
+        return transaction;
+    }else{
+        console.log('downloadPCD error :');
+    }
 
-    // write file
-    await fs.mkdirSync(`${path}`, { recursive: true });
-    await fs.writeFile(fullpath, data, 'binary', function (err) {
-        if (err) throw err
-        console.log('File saved.')
-    });
-
-    let dataPCD = await readPCD(fullpath);
-
-    let imagePCD = await mkChart(dataPCD)
-    // set value
-    let fileNamePCD = `${date.getTime()}-${idSensor}.jpeg`
-    let pathPCD = `public/sensor/img/${date.getFullYear()}/${+date.getMonth() + 1}/${date.getDate()}/`
-    let fullpathPCD = pathPCD + fileNamePCD
-    // write file
-    await fs.mkdirSync(`${pathPCD}`, { recursive: true });
-    await fs.writeFile(fullpathPCD, imagePCD, 'binary', function (err) {
-        if (err) throw err
-        console.log('File saved.')
-    });
-
-    // save data PCD
-    const pcdModel = new PCDModel({
-        _id: new mongoose.Types.ObjectId(),
-        filename: fileName,
-        path: path,
-        fullpath: fullpath,
-        stamp: stamp,
-        lane: lane,
-    });
-    const result = await pcdModel.save();
-
-    let ParkingStats: any = await ParkingStatsService.getFirst();
-
-
-    const model3D: Transaction3D = {
-        id_vehicle: doc.transit_end[0].$.id,
-        pathPCD: fullpath,
-        pathPCDImage: fullpathPCD,
-        typeCar: doc.transit_end[0].$.class_id,
-        station: ParkingStats.name,
-        stationId: ParkingStats.code,
-        stationIp: ParkingStats.ip,
-        lane: doc.transit_end[0].$.lane,
-        width: +doc.transit_end[0].$.width,
-        long: +doc.transit_end[0].$.length,
-        hight: +doc.transit_end[0].$.height,
-        stamp: DateTimeService.stringISOtoDate(doc.transit_end[0].$.time_iso_ms),
-    };
-
-    // trickPacking
-    let trickPacking = await StatusService.trickPacking(doc.transit_end[0].$.class_id, doc.transit_end[0].$.id, 'in')
-    // OCR
-    let transaction3D = await compareImage(model3D)
-    console.log('ocr:', transaction3D)
-    // Save transaction3D
-    let transaction = await savePassingStation(transaction3D)
-    return transaction;
 }
 
 // Function S3D-04
@@ -149,7 +159,7 @@ const compareImage = async (model3D: any) => {
 
     try {
         if (datas) {
-            let buf = await fs.readFileSync((datas.fullpath) ? `${datas.fullpath.trim()}` : '');
+            let buf = fs.readFileSync((datas.fullpath) ? `${datas.fullpath.trim()}` : '');
             let base64 = buf.toString('base64')
 
             // OCR Image By API
@@ -219,47 +229,53 @@ const savePassingStation = async (data: any) => {
 }
 
 const readPCD = async (path: string) => {
-    let fileStream = fs.createReadStream(path)
-    let rl = readline.createInterface({
-        input: fileStream,
-        crlfDelay: Infinity
-    });
-
-    let array = [];
-    let i = 0;
-    for await (let line of rl) {
-        // Each line in input.txt will be successively available here as `line`.
-        // console.log(`Line from file: ${line}`);
-        array[i] = line;
-        i++;
+    try {
+        let fileStream = fs.createReadStream(path)
+        let rl = readline.createInterface({
+            input: fileStream,
+            crlfDelay: Infinity
+        }) || []
+    
+        let array = [];
+        let i = 0;
+        for await (let line of rl) {
+            // Each line in input.txt will be successively available here as `line`.
+            // console.log(`Line from file: ${line}`);
+            array[i] = line;
+            i++;
+        }
+    
+        let header = array.splice(0, 16);
+        let value = array.splice(17, array.length);
+    
+        let data: any[] = [];
+        for (let val of value) {
+            let line = val.split(' ').map(v => { return parseFloat(v) });
+            // return {
+            //     x:line[0],
+            //     y:line[1],
+            //     z:line[2],
+            //     color:line[3],
+            // }
+            let x = -(Math.cos(toRadians(150.0)) * Math.abs(line[0]) * 15.0 -
+                Math.cos(toRadians(150.0)) * Math.abs(line[1]) * 30.0);
+            let y = -(-Math.abs(line[0]) * 15.0 -
+                Math.sin(toRadians(20.0)) * Math.abs(line[1]) * 30.0 -
+                Math.abs(line[2]) * 30.0);
+            let res = {
+                x: +x.toFixed(2),
+                y: +y.toFixed(2),
+                r: +line[2].toFixed(2),
+            };
+            data.push(res)
+        }
+    
+        return data;
+        
+    } catch (error) {
+        console.log('readPCD error:', error);        
+        return [];
     }
-
-    let header = array.splice(0, 16);
-    let value = array.splice(17, array.length);
-
-    let data: any[] = [];
-    for (let val of value) {
-        let line = val.split(' ').map(v => { return parseFloat(v) });
-        // return {
-        //     x:line[0],
-        //     y:line[1],
-        //     z:line[2],
-        //     color:line[3],
-        // }
-        let x = -(Math.cos(toRadians(150.0)) * Math.abs(line[0]) * 15.0 -
-            Math.cos(toRadians(150.0)) * Math.abs(line[1]) * 30.0);
-        let y = -(-Math.abs(line[0]) * 15.0 -
-            Math.sin(toRadians(20.0)) * Math.abs(line[1]) * 30.0 -
-            Math.abs(line[2]) * 30.0);
-        let res = {
-            x: +x.toFixed(2),
-            y: +y.toFixed(2),
-            r: +line[2].toFixed(2),
-        };
-        data.push(res)
-    }
-
-    return data;
 }
 
 const toRadians = (angle: number) => {
@@ -312,7 +328,7 @@ const removeTemp = async () => {
 
 const removeDirectory = async (path: string) => {
     try {
-        await fs.rmdirSync(path);
+        fs.rmdirSync(path);
         console.log('removeDirectory', path);
     } catch (error) {
         console.log("Con't removeDirectory", path);
