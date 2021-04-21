@@ -346,11 +346,46 @@ const mkChart = async (params: any) => {
 
 // Function S3D-07
 const saveDatatoMainServer = async (data: any) => {
+    // console.log('saveDatatoMainServer-data',data);
+
+    // stamp: 2021-04-21T03:09:43.411Z,
+    // timestamp: 2021-04-21T03:09:43.411Z,
+    // id: 607f977a3c673a2a3cf5cd32,
+    // pathPCD: 'public/sensor/pcd/2021/4/21/1618974586387-8913.pcd',
+    // pathPCDImage: 'public/sensor/img/2021/4/21/1618974586387-8913.jpeg',
+    // pathImage: 'public/lpr/images/2021/4/21/1618974581009-8913.jpg',
+    // license_plate: '',
+    // province: '',
+    // typeCar: '6',
+    // station: '3D ระยอง',
+    // stationId: '1',
+    // stationIp: '',
+    // lane: 1,
+    // width: 770,
+    // long: 0,
+    // hight: 2770,
+    // __v: 0
+
+    
+    let params = {
+        Id:data['id'],
+        pcdImg:data['pathPCDImage'],  // >path รูปภาพ 3D
+        lpr:data['pathImage'], // >path lpr
+        licensePlateNumber:data['license_plate'],
+        licensePlateProvince:data['province'],
+        lane:data['lane'],
+        vehicleType:data['typeCar'],
+        timeStamp: moment(data['timestamp']).toDate().getTime(),//UNIX time millisec
+        width:data['width'],
+        height:data['hight'],
+        length:data['long'],
+    }
     try {
         let centralList = await SettingThirdPartyService.getByType('central')
         for (let index = 0; index < centralList.length; index++) {
             const element = centralList[index].toObject();
-            let result = await HttpService.post(`${element.url}`,data,{});
+            console.log(element.url,params);
+            let result = await HttpService.post(`${element.url}`,params,{});
             console.log('saveDatatoMainServer', result);            
         }     
         return true
