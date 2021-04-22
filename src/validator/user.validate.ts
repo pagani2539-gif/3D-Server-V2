@@ -9,20 +9,20 @@ export const SearchSchema = {
 export const userAddSchema = {
     email: Joi.string().email().required(),
     username: Joi.string().min(3).required(),
-    password: Joi.string().min(8).required(),
+    password: Joi.string().min(3).required(),
     permission: Joi.string().required(),
 }
 
 export const signUpSchema = {
     email: Joi.string().email().required(),
     username: Joi.string().min(3).required(),
-    password: Joi.string().min(8).required(),
+    password: Joi.string().min(3).required(),
     permission: Joi.string().required(),
 }
 
 export const signInSchema = {
     username: Joi.string().min(3).required(),
-    password: Joi.string().min(8).required(),
+    password: Joi.string().min(3).required(),
 }
 
 export const userUpdateSchema = {
