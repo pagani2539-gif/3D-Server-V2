@@ -396,12 +396,17 @@ const saveDatatoMainServer = async (data: any) => {
 }
 
 // Function S3D-08
-const trigerToParking = async () =>{
+const trigerToParking = async (data: any) =>{
     try {
+        let params = {
+            sensorID: data['id'],
+            vehicle_type: data['typeCar'],
+            direction: 'in',
+        }
         let centralList = await SettingThirdPartyService.getByType('parking')
         for (let index = 0; index < centralList.length; index++) {
             const element = centralList[index].toObject();
-            let result = await HttpService.get(`${element.url}`,{},{});
+            let result = await HttpService.put(`${element.url}`,params,{});
             console.log('trigerToParking', result);            
         }     
         return true
