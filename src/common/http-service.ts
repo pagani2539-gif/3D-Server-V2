@@ -22,7 +22,7 @@ const post = async (_url: string, _params: any, _header: any) => {
 const put = async (_url: string, _params: any, _header: any) => {
 
     console.log('_header', _header);
-    const http = await axios.put(_url, { headers: _header,data:_params })
+    const http = await axios.put(_url,_params,{ headers: _header})
     // console.log('http',http.data);
     return http.data;
 }

@@ -386,11 +386,11 @@ const saveDatatoMainServer = async (data: any) => {
             const element = centralList[index].toObject();
             console.log(element.url,params);
             let result = await HttpService.post(`${element.url}`,params,{});
-            console.log('saveDatatoMainServer', result);            
+            console.log('saveDatatoMainServer', true);            
         }     
         return true
     } catch (error) {
-        console.log('saveDatatoMainServer',error);        
+        console.log('saveDatatoMainServer',false);        
         return null;
     }
 }
@@ -407,11 +407,11 @@ const trigerToParking = async (data: any) =>{
         for (let index = 0; index < centralList.length; index++) {
             const element = centralList[index].toObject();
             let result = await HttpService.put(`${element.url}`,params,{});
-            console.log('trigerToParking', result);            
+            console.log('trigerToParking', true);            
         }     
         return true
     } catch (error) {
-        console.log('trigerToParking',error);        
+        console.log('trigerToParking',false);        
         return null;
     }
 }
