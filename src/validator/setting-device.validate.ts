@@ -12,6 +12,7 @@ const settingDeviceAddSchema = {
     sensorPort:Joi.number().required(),
     cameraServer:Joi.string().required(),
     pcdServer:Joi.string().required(),
+    class_id:Joi.array().allow(null,[]),
 }
 
 const settingDeviceUpdateSchema = {
@@ -21,6 +22,7 @@ const settingDeviceUpdateSchema = {
     sensorPort:Joi.number().required(),
     cameraServer:Joi.string().required(),
     pcdServer:Joi.string().required(),
+    class_id:Joi.array().allow(null,[]),
 }
 
 const settingDeviceGetSchema = {
