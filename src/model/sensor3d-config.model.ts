@@ -6,6 +6,7 @@ export interface Sensor3DConfig {
     sensorPort: number, // เซ็นเซอร์ตรวจจับเมื่อวัตถุผ่าน
     cameraServer: string, // ดาวน์โหลดรูปภาพวัตถุที่ผ่านกล้อง
     pcdServer: string, // ดาวน์โหลดรูปภาพวัตถุที่ผ่านกล้อง
+    class_id?:string[],
 }
 
 export const TransitSchema = new mongoose.Schema({
