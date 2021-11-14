@@ -73,12 +73,8 @@ const process3D = async (config: Sensor3DConfig, doc: Sensor3D)=>{
        fs.mkdirSync(`${path}`, { recursive: true });
        // console.log('data pcd ===========',data);
        
-       fs.writeFile(fullpath, data, 'binary', function (err) {
-           (err) 
-           ? console.log('File not save.')
-           : console.log('File saved.')
-       });
-   
+       fs.writeFileSync(fullpath, data, 'binary')
+       
        let dataPCD = await readPCD(fullpath);
    
        let imagePCD = await mkChart(dataPCD)
@@ -379,6 +375,10 @@ const saveDatatoMainServer = async (data: any) => {
         width:data['width'],
         height:data['hight'],
         length:data['long'],
+
+        stationId:data['stationId'],
+        stationIp:data['stationIp'],
+        
     }
     try {
         let centralList = await SettingThirdPartyService.getByType('central')

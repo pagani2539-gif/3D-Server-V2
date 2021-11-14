@@ -15,9 +15,13 @@ const connect3D = async () => {
         sensor3D(sensor);
     })
 }
-
-const reconnect3D = (config: Sensor3DConfig) => {
-    console.log('reconnect3D',Date.now());
+function sleep(ms:number) {
+    return new Promise(resolve => setTimeout(resolve, ms));
+  }
+  
+const reconnect3D =async (config: Sensor3DConfig) => {
+    await sleep(2000)
+    console.log('reconnect3D',new Date());
     sensor3D(config);
 }
 
@@ -36,7 +40,7 @@ const sensor3D = (config: Sensor3DConfig) => {
         console.log('Connected 3DScan Error lane =>', config.lane, error);
         client.unref();
         client.destroy();
-        reconnect3D(config)
+        // reconnect3D(config)
     })
 
     client.on('data', async (data: any) => {
