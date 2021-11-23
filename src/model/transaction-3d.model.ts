@@ -82,7 +82,7 @@ export const Transaction3DSchema = new mongoose.Schema({
     long: { type: Number },
     hight: { type: Number },
     stamp: { type: Date, required: true, default: new Date },
-    timestamp: { type: Date, required: true, default: new Date },
+    timestamp: { type: Date, required: true, default: new Date,index: true  },
 })
 
 export const Transaction3DModel = mongoose.model('transaction_3ds',Transaction3DSchema);
