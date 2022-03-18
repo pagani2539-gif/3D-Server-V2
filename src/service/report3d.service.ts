@@ -35,7 +35,7 @@ const countTransactionByType = async (doc: Report3D, type: string) => {
     return query;
 }
 
-const getCountTransactionByType = async (doc: any) => {    
+const getCountTransactionByType = async (doc: any) => {
     let data = CarType;
     let transaction: any[] = [];
     for (const type of data) {
@@ -45,7 +45,7 @@ const getCountTransactionByType = async (doc: any) => {
         transaction.push({
             type: type.class_id.toString(),
             count: count,
-            name:type.type_name_th
+            name: type.type_name_th
         })
 
     }
@@ -57,8 +57,8 @@ const getCountTransactionByType = async (doc: any) => {
 }
 
 const getTransactionSummary = async (doc: Report3D) => {
-    const listDate = DateTimeService.generateListDate(doc.startDate,doc.stopDate);
-    console.log('listDate',listDate);
+    const listDate = DateTimeService.generateListDate(doc.startDate, doc.stopDate);
+    console.log('listDate', listDate);
 
     let transaction: any[] = [];
     for (const iterator of listDate) {
@@ -70,6 +70,281 @@ const getTransactionSummary = async (doc: Report3D) => {
     }
 
     return transaction;
+}
+const getTransactionAndHourByDatetime = async (doc: Report3D) => {
+
+
+    let start = moment(doc.startDate, 'DD-MM-YYYY HH:mm').toDate()
+    let end = moment(doc.stopDate, 'DD-MM-YYYY HH:mm').toDate()
+    let transaction: any[] = await Transaction3DModel.aggregate([
+        {
+            $match: {
+                stamp: { "$gte": start, "$lte": end, },
+                typeCar: {
+                    $in: ['4', '5', '6', '7', '8']
+                }
+            }
+        },
+        {
+            $addFields: {
+                hour: { $hour: { date: "$stamp", timezone: "Asia/Bangkok" } },
+                hourRange: { $range: [0, 24, 1] },
+            }
+        },
+        {
+            $unwind: {
+                path: "$hourRange",
+            }
+        },
+        {
+            $group: {
+
+                _id: {
+                    datetime: "$hourRange",
+                },
+                count: {
+                    $sum: {
+                        $cond: [
+                            {
+                                $and: [
+                                    {
+                                        $eq: ["$hourRange", "$hour"]
+                                    },
+                                ]
+                            },
+                            1, 0]
+                    }
+                }
+
+
+            }
+
+        },
+
+        {
+            $group: {
+                _id: "$_id.datetime",
+                total: { "$sum": "$count" },
+            }
+        },
+        { $sort: { "_id": 1 } },
+        {
+            $project: {
+                _id: 0,
+                hour: '$_id',
+                total: '$total',
+            }
+        },
+        // { $sort: { "_id": 1 } },
+
+    ])
+    return transaction
+
+}
+const getTransactionAndDaysByDatetime = async (doc: Report3D) => {
+
+
+    let start = moment(doc.startDate, 'DD-MM-YYYY HH:mm').toDate()
+    let end = moment(doc.stopDate, 'DD-MM-YYYY HH:mm').toDate()
+    let transaction: any[] = await Transaction3DModel.aggregate([
+        {
+            $match: {
+                stamp: { "$gte": start, "$lte": end, },
+                typeCar: {
+                    $in: ['4', '5', '6', '7', '8']
+                }
+            }
+        },
+        {
+            $addFields: {
+                day: { $dayOfMonth: { date: "$stamp", timezone: "Asia/Bangkok" } },
+                dayRange: { $range: [1, 32, 1] },
+            }
+        },
+        {
+            $unwind: {
+                path: "$dayRange",
+            }
+        },
+        {
+            $group: {
+
+                _id: {
+                    datetime: "$dayRange",
+                },
+                count: {
+                    $sum: {
+                        $cond: [
+                            {
+                                $and: [
+                                    {
+                                        $eq: ["$dayRange", "$day"]
+                                    },
+                                ]
+                            },
+                            1, 0]
+                    }
+                }
+
+
+            }
+
+        },
+
+        {
+            $group: {
+                _id: "$_id.datetime",
+                total: { "$sum": "$count" },
+            }
+        },
+        { $sort: { "_id": 1 } },
+        {
+            $project: {
+                _id: 0,
+                day: '$_id',
+                total: '$total',
+            }
+        },
+        // { $sort: { "_id": 1 } },
+
+    ])
+    return transaction
+
+}
+const getTransactionAndMonthsByDatetime = async (doc: Report3D) => {
+
+
+    let start = moment(doc.startDate, 'DD-MM-YYYY HH:mm').toDate()
+    let end = moment(doc.stopDate, 'DD-MM-YYYY HH:mm').toDate()
+    let transaction: any[] = await Transaction3DModel.aggregate([
+        {
+            $match: {
+                stamp: { "$gte": start, "$lte": end, },
+                typeCar: {
+                    $in: ['4', '5', '6', '7', '8']
+                }
+            }
+        },
+        {
+            $addFields: {
+                month: { $month: { date: "$stamp", timezone: "Asia/Bangkok" } },
+                monthRange: { $range: [1, 13, 1] },
+            }
+        },
+        {
+            $unwind: {
+                path: "$monthRange",
+            }
+        },
+        {
+            $group: {
+
+                _id: {
+                    datetime: "$monthRange",
+                },
+                count: {
+                    $sum: {
+                        $cond: [
+                            {
+                                $and: [
+                                    {
+                                        $eq: ["$monthRange", "$month"]
+                                    },
+                                ]
+                            },
+                            1, 0]
+                    }
+                }
+
+
+            }
+
+        },
+
+        {
+            $group: {
+                _id: "$_id.datetime",
+                total: { "$sum": "$count" },
+            }
+        },
+        { $sort: { "_id": 1 } },
+        {
+            $project: {
+                _id: 0,
+                month: '$_id',
+                total: '$total',
+            }
+        },
+        // { $sort: { "_id": 1 } },
+
+    ])
+    return transaction
+
+}
+const getTransactionAndYearByDatetime = async (doc: Report3D) => {
+
+
+    let start = moment(doc.startDate, 'DD-MM-YYYY HH:mm').toDate()
+    let end = moment(doc.stopDate, 'DD-MM-YYYY HH:mm').toDate()
+    let transaction: any[] = await Transaction3DModel.aggregate([
+        {
+            $match: {
+                stamp: { "$gte": start, "$lte": end, },
+                typeCar: {
+                    $in: ['4', '5', '6', '7', '8']
+                }
+            }
+        },
+        {
+            $addFields: {
+                year: { $year: { date: "$stamp", timezone: "Asia/Bangkok" } },
+            }
+        },
+      
+        {
+            $group: {
+
+                _id: {
+                    datetime: "$year",
+                },
+                count: {
+                    $sum: {
+                        $cond: [
+                            {
+                                $and: [
+                                    {
+                                        $eq: ["$year", "$year"]
+                                    },
+                                ]
+                            },
+                            1, 0]
+                    }
+                }
+
+
+            }
+
+        },
+
+        {
+            $group: {
+                _id: "$_id.datetime",
+                total: { "$sum": "$count" },
+            }
+        },
+        { $sort: { "_id": 1 } },
+        {
+            $project: {
+                _id: 0,
+                year: '$_id',
+                total: '$total',
+            }
+        },
+        // { $sort: { "_id": 1 } },
+
+    ])
+    return transaction
+
 }
 
 const countTransaction = async (doc: any) => {
@@ -131,7 +406,7 @@ const postTransactionTemp = async (doc: Report3D) => {
 
     const allTransaction = await Transaction3DModel.find(condition).countDocuments();
     const transactionAll: any = await Transaction3DModel.find(condition).sort({ 'timestamp': -1 });
-    
+
     let i = 0;
     let tableRow: any[] = [];
     for (const transaction of transactionAll) {
@@ -146,14 +421,14 @@ const postTransactionTemp = async (doc: Report3D) => {
             province: transaction.province,
             typeCar: CarType[transaction.typeCar].type_name_th,
             date: moment(transaction.stamp).add(543, 'year').format('DD-MM-YYYY').toString(),
-            time: moment(transaction.stamp).add(17,'hour').format('HH:mm:ss').toString(),
+            time: moment(transaction.stamp).add(17, 'hour').format('HH:mm:ss').toString(),
             station: transaction.station,
             lane: transaction.lane,
-            width: transaction.width/100,
-            long: transaction.long/100,
-            hight: transaction.hight/100,
+            width: transaction.width / 100,
+            long: transaction.long / 100,
+            hight: transaction.hight / 100,
         }
-        
+
         i++;
     }
 
@@ -210,12 +485,12 @@ const groubTable = (pageSize: number, tableHead: any, data: any[], img: string) 
     return result;
 }
 
-const readfile = async (path:any)=>{
+const readfile = async (path: any) => {
     try {
         let lpr = await fs.readFileSync(path);
         return lpr;
     } catch (error) {
-        return new Buffer([])        
+        return new Buffer([])
     }
 }
 
@@ -226,4 +501,8 @@ export const Report3DService = {
     getCountTransactionByType: getCountTransactionByType,
     getCountTransaction24Hr: getCountTransaction24Hr,
     getTransactionSummary: getTransactionSummary,
+    getTransactionAndHourByDatetime: getTransactionAndHourByDatetime,
+    getTransactionAndDaysByDatetime: getTransactionAndDaysByDatetime,
+    getTransactionAndMonthsByDatetime: getTransactionAndMonthsByDatetime,
+    getTransactionAndYearByDatetime: getTransactionAndYearByDatetime,
 }

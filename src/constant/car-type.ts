@@ -47,7 +47,7 @@ export const CarType = [
     {
         class_id:9,
         type_name:"Pedestrian",
-        th_name:'รถบรรทุก'
+        th_name:'คน'
     },
     
 ]

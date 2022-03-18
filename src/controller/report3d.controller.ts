@@ -65,10 +65,69 @@ const getTransactionSummary = async (req: Request, res: Response) => {
         return HandleErrorTemplate(res, 500, error);
     }
 }
+const getTransactionAndHourByDateTime = async (req: Request, res: Response) => {
+    const doc = req.body;
+    const validate = await Joi.validate(doc, ReportSchema.TransactionSchema3D).error;
+    if (validate) {
+        return HandleErrorTemplate(res, 400, validate.message);
+    }
 
+    try {
+        const result = await Report3DService.getTransactionAndHourByDatetime(doc);
+        return ResponseTemplate(res, 200, result);
+    } catch (error) {
+        return HandleErrorTemplate(res, 500, error);
+    }
+}
+const getTransactionAndDaysByDateTime = async (req: Request, res: Response) => {
+    const doc = req.body;
+    const validate = await Joi.validate(doc, ReportSchema.TransactionSchema3D).error;
+    if (validate) {
+        return HandleErrorTemplate(res, 400, validate.message);
+    }
+
+    try {
+        const result = await Report3DService.getTransactionAndDaysByDatetime(doc);
+        return ResponseTemplate(res, 200, result);
+    } catch (error) {
+        return HandleErrorTemplate(res, 500, error);
+    }
+}
+const getTransactionAndMonthsByDateTime = async (req: Request, res: Response) => {
+    const doc = req.body;
+    const validate = await Joi.validate(doc, ReportSchema.TransactionSchema3D).error;
+    if (validate) {
+        return HandleErrorTemplate(res, 400, validate.message);
+    }
+
+    try {
+        const result = await Report3DService.getTransactionAndMonthsByDatetime(doc);
+        return ResponseTemplate(res, 200, result);
+    } catch (error) {
+        return HandleErrorTemplate(res, 500, error);
+    }
+}
+const getTransactionAndYearByDateTime = async (req: Request, res: Response) => {
+    const doc = req.body;
+    const validate = await Joi.validate(doc, ReportSchema.TransactionSchema3D).error;
+    if (validate) {
+        return HandleErrorTemplate(res, 400, validate.message);
+    }
+
+    try {
+        const result = await Report3DService.getTransactionAndYearByDatetime(doc);
+        return ResponseTemplate(res, 200, result);
+    } catch (error) {
+        return HandleErrorTemplate(res, 500, error);
+    }
+}
 export const Report3DController = {
     getTransaction: getTransaction,
     postTransactionTemp: postTransactionTemp,
     getTransactionByType: getTransactionByType,
     getTransactionSummary: getTransactionSummary,
+    getTransactionAndHourByDateTime:getTransactionAndHourByDateTime,
+    getTransactionAndDaysByDateTime:getTransactionAndDaysByDateTime,
+    getTransactionAndMonthsByDateTime:getTransactionAndMonthsByDateTime,
+    getTransactionAndYearByDateTime:getTransactionAndYearByDateTime
 }
