@@ -48,10 +48,10 @@ const sensor3D = (config: Sensor3DConfig) => {
             let result = await parseStringPromise(data);
             let sensor = result.sensor;
             if (sensor.transit_begin) {
-                console.log('transit_begin');
+                console.log('transit_begin',sensor.transit_begin[0].$.time_iso);
                 if(Array.isArray(sensor.transit_begin)){
                     Sensor3DService.addLPR(config, sensor)
-                    // console.log('sensor_begin:',sensor.transit_begin)
+                    Sensor3DService.addPathPCD(sensor)
                 }
             } 
 

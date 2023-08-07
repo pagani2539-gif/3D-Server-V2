@@ -5,7 +5,8 @@ const PORT = 3210;
 const server = http.createServer(App);
 import { InitialFeature } from "./feature/innitial.feature";
 InitialFeature.startServer();
-
+import {FTP_server} from "./ftp/server";
+FTP_server.listen(process.env.PORT);
 // import { StreamDataFeature } from "./feature/stream-data.feature";
 // StreamDataFeature.parkingStream(server);
 

@@ -19,7 +19,11 @@ const getTransaction = async (doc: Report3D) => {
     // const condition = { lane: doc.lane };
     console.log('condition', condition);
 
-    const query = await Transaction3DModel.find(condition).sort({ 'timestamp': 1 });
+    const pipeline = [
+        { $match: condition }, // Your filtering condition goes here
+        { $sort: { 'timestamp': 1 } } // Sorting by timestamp in ascending order
+      ];
+      const query = await Transaction3DModel.aggregate(pipeline).allowDiskUse(true);
     return query;
 }
 
