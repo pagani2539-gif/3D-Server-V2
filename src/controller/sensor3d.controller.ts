@@ -1,7 +1,7 @@
 import { Response, Request } from "express";
 import Joi from "joi";
 import { HandleErrorTemplate, ResponseTemplate } from "../common/server-respons";
-import fs from "fs";
+import fs from "fs-extra";
 import { Transaction3DService } from "../service/transaction-3d.service";
 import readline from "readline";
 
@@ -20,13 +20,25 @@ const lpr = async (req: Request, res: Response) => {
         return HandleErrorTemplate(res, 500, error);
     }
 }
-
+function findIndexWithDataAscii(arr: any) {
+    const targetString = 'DATA ascii';
+    for (let i = 0; i < arr.length; i++) {
+        if (arr[i].includes(targetString)) {
+            return i;
+        }
+    }
+    return -1; // Return -1 if the target string is not found in any element.
+}
 const pcd = async (req: Request, res: Response) => {
-
     try {
         // console.log('params', req.query);
         let id = req.query.id;
         let result: any = await Transaction3DService.get(id);
+        const exists = await fs.existsSync(result.pathPCD.trim());
+        const stats = await fs.stat(result.pathPCD.trim());
+        if (!exists || !stats.isFile())
+            return res.status(200).json({ header: {}, data: [] });
+
         const fileStream = fs.createReadStream(result.pathPCD.trim())
 
         const rl = readline.createInterface({
@@ -44,8 +56,10 @@ const pcd = async (req: Request, res: Response) => {
             i++;
         }
 
-        let header = array.splice(0, 16);
-        let value = array.splice(17, array.length);
+        const resultIndex = findIndexWithDataAscii(array);
+        // let header = array.splice(0, resultIndex);
+        let value = array.splice(resultIndex + 1, array.length);
+
 
         let data: any[] = [];
         for (const val of value) {
@@ -76,21 +90,21 @@ const pcd = async (req: Request, res: Response) => {
         // const filArray = newArray.filter((item,index)=>newArray.indexOf(item)===index)
         // const redue = filArray.reduce((unique,item)=>unique.includes(item)?unique:[...unique,item],[])
 
-        let redue:any[] = []
+        let redue: any[] = []
 
         for (const item of newArray) {
-            if(redue.filter(unique=>unique===item).length==0){
+            if (redue.filter(unique => unique === item).length == 0) {
                 redue.push(item)
             }
-            
+
         }
 
-        const pcd = redue.map((item)=>item.split(','));
-        let resultPCD = pcd.map((item)=>{
-            return [+item[0],+item[1],+item[2]]
+        const pcd = redue.map((item) => item.split(','));
+        let resultPCD = pcd.map((item) => {
+            return [+item[0], +item[1], +item[2]]
         });
 
-        return res.status(200).json({ header: header, data: resultPCD });
+        return res.status(200).json({ header: {}, data: resultPCD });
     } catch (error) {
         return HandleErrorTemplate(res, 500, error);
     }

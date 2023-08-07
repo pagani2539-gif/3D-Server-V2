@@ -79,18 +79,18 @@ const process3D = async (config: Sensor3DConfig, doc: Sensor3D) => {
     const lane = doc.transit_end[0].$.lane
     const pcd = await PCDModel.findOne({ id: id, lane: lane, }).sort({ stamp: -1 }).limit(1).lean()
     const exists = await fs.pathExists(pcd.fullpath);
-    let fullpathPCD = ''
-    let pathPCD = ''
+    let fullpathImagePCD = ''
+    let fullPathPCD = ''
     if (exists) {
         let dataPCD = await readPCD(pcd.fullpath);
-
+        fullPathPCD = pcd.fullpath
         let imagePCD = await mkChart(dataPCD)
         // set value
         let fileNamePCD = `${time_iso.format('YYYY_MM_DD_T_HH_mm_ss')}-${id}.jpeg`
-        pathPCD = `public/sensor/img/${time_iso.format('YYYY/MM/DD')}/`
-        fullpathPCD = pathPCD + fileNamePCD
+        const pathPCD = `public/sensor/img/${time_iso.format('YYYY/MM/DD')}/`
+        fullpathImagePCD = pathPCD + fileNamePCD
         fs.mkdirSync(`${pathPCD}`, { recursive: true });
-        fs.writeFile(fullpathPCD, imagePCD, 'binary', function (err) {
+        fs.writeFile(fullpathImagePCD, imagePCD, 'binary', function (err) {
             (err)
                 ? console.log('File not save.')
                 : console.log('File saved.')
@@ -99,8 +99,8 @@ const process3D = async (config: Sensor3DConfig, doc: Sensor3D) => {
     let ParkingStats: any = await ParkingStatsService.getFirst();
     const model3D: Transaction3D = {
         id_vehicle: doc.transit_end[0].$.id,
-        pathPCD: pathPCD,
-        pathPCDImage: fullpathPCD,
+        pathPCD: fullPathPCD,
+        pathPCDImage: fullpathImagePCD,
         typeCar: doc.transit_end[0].$.class_id,
         station: ParkingStats.name,
         stationId: ParkingStats.code,

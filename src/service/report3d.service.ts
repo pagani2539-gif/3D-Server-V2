@@ -21,7 +21,7 @@ const getTransaction = async (doc: Report3D) => {
 
     const pipeline = [
         { $match: condition }, // Your filtering condition goes here
-        { $sort: { 'timestamp': 1 } } // Sorting by timestamp in ascending order
+        { $sort: { 'timestamp': -1 } } // Sorting by timestamp in ascending order
       ];
       const query = await Transaction3DModel.aggregate(pipeline).allowDiskUse(true);
     return query;
