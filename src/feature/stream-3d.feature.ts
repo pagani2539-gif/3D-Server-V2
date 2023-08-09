@@ -56,7 +56,7 @@ const sensor3D = (config: Sensor3DConfig) => {
             } 
 
             if (sensor.transit_end) {
-                console.log('transit_end');
+                // console.log('transit_end');
                 if(Array.isArray(sensor.transit_end)){
                     let class_id = sensor.transit_end[0].$.class_id !== undefined ?sensor.transit_end[0].$.class_id:'0'
                     let checkClass = config.class_id.some(val=>val==class_id)

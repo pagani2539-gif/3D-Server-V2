@@ -48,8 +48,8 @@ const addLPR = async (config: Sensor3DConfig, doc: Sensor3D) => {
         stamp: stamp,
         lane: lane,
     });
-    console.log('lprModel id :', id);
-    console.log('lprModel fullpath :', fullpath);
+    console.log('already add lprModel id :', id);
+    // console.log('lprModel fullpath :', fullpath);
 
     lprModel.save();
 }
@@ -245,6 +245,8 @@ const compareImage = async (model3D: any) => {
             let _data = await HttpService.post(ocrServer, param, header);
             // console.log('process-ocr', _data);
             // set Value
+            if (_data.plate.license_plate.length > 5)
+                _data.plate.license_plate = [_data.plate.license_plate.slice(0, 2), '-', _data.plate.license_plate.slice(2)].join('');
             let transaction3D: Transaction3D = {
                 ...model3D,
                 pathImage: datas.fullpath,

@@ -73,7 +73,7 @@ const update = async (req: Request, res: Response) => {
         return HandleErrorTemplate(res, 400, validate.message);
     }
     console.log('validate', validate);
-    console.log('doc', doc);
+    // console.log('doc', doc);
 
     try {
         const result = await AddressService.update(doc)
@@ -91,7 +91,7 @@ const remove = async (req: Request, res: Response) => {
         return HandleErrorTemplate(res, 400, validate.message);
     }
     console.log('validate', validate);
-    console.log('doc', doc);
+    // console.log('doc', doc);
 
     try {
         const result = await AddressService.remove(doc.id)
