@@ -250,7 +250,7 @@ const compareImage = async (model3D: any) => {
             let transaction3D: Transaction3D = {
                 ...model3D,
                 pathImage: datas.fullpath,
-                license_plate: _data.plate.license_plate,
+                license_plate: formatLicensePlate(_data.plate.license_plate),
                 province: _data.plate.province
             }
             return transaction3D
@@ -269,7 +269,18 @@ const compareImage = async (model3D: any) => {
     }
 
 }
-
+function formatLicensePlate(licensePlate:any) {
+    if (/^\d+$/.test(licensePlate)) {
+      // Check if all characters are numbers
+      if (licensePlate.length === 6) {
+        return licensePlate.slice(0, 2) + "-" + licensePlate.slice(2);
+      }
+      if (licensePlate.length === 7) {
+        return licensePlate.slice(0, 3) + "-" + licensePlate.slice(3);
+      }
+    }
+    return licensePlate; // Return the original string if conditions are not met
+  }
 // Function S3D-05
 const savePassingStation = async (data: any) => {
     // console.log('submitData:', data)
