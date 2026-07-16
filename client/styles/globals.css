@@ -1,0 +1,19 @@
+@import url('https://fonts.googleapis.com/css2?family=Noto+Sans+Thai:wght@400;500;600;700;800&display=swap');
+
+:root {
+  --navy-950: #071a33; --navy-900: #0b2a4b; --navy-800: #123e68; --navy-700: #1c5685;
+  --navy-600: #3378a8; --navy-300: #aac7da; --navy-100: #e7f0f6; --blue: #247fbd;
+  --amber: #f3b41b; --green: #2cbd83; --green-strong: #16815b; --green-soft: #e6f7ef;
+  --surface-0: #f4f7fa; --surface-1: #ffffff; --ink-strong: #11283e; --ink-muted: #64788a;
+  --line: #e4ebf0; --line-strong: #c8d5df; --shadow-xs: 0 4px 18px rgba(10, 38, 66, .05);
+  color-scheme: light;
+}
+* { box-sizing: border-box; }
+html, body { margin: 0; min-height: 100%; width: 100%; background: var(--surface-0); color: var(--ink-strong); font-family: 'Noto Sans Thai', 'Segoe UI', sans-serif; }
+body { -webkit-font-smoothing: antialiased; -moz-osx-font-smoothing: grayscale; }
+button, input, textarea, select { font: inherit; }
+button:focus-visible, input:focus-visible, a:focus-visible { outline: 3px solid rgba(36,127,189,.35); outline-offset: 2px; }
+a { color: inherit; text-decoration: none; }
+.language-switch { display: inline-flex; gap: 2px; padding: 3px; border: 1px solid var(--line); border-radius: 9px; background: var(--surface-0); }
+.language-switch button { min-width: 38px; padding: 5px 8px; border: 0; border-radius: 6px; color: var(--ink-muted); background: transparent; cursor: pointer; font-size: .7rem; font-weight: 700; }
+.language-switch button:hover, .language-switch button.is-active { color: var(--navy-950); background: var(--surface-1); box-shadow: 0 1px 3px rgba(10,38,66,.1); }
