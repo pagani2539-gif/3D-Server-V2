@@ -16,6 +16,95 @@ import { ParkingStatsService } from "./parking-stats.service";
 import { StatusService } from "./status.service";
 import { SettingThirdPartyService } from "./setting-third-party.service";
 
+const log3DStage = (id: string, lane: string, stage: string, stageStartedAt: number, processStartedAt: number, details: any = {}) => {
+    const now = Date.now();
+    console.log('[3d-processing]', JSON.stringify({
+        timestamp: new Date(now).toISOString(),
+        id: id,
+        lane: lane,
+        stage: stage,
+        durationMs: now - stageStartedAt,
+        totalMs: now - processStartedAt,
+        ...details,
+    }));
+}
+
+const PCD_READY_POLL_MS = 150;
+const PCD_READY_TIMEOUT_MS = 4000;
+const PCD_READY_STABLE_CHECKS = 2;
+
+interface PCDFileReadiness {
+    ready: boolean,
+    exists: boolean,
+    size: number,
+    checks: number,
+    stableChecks: number,
+    timedOut: boolean,
+}
+
+const wait = (durationMs: number) => new Promise<void>((resolve) => setTimeout(resolve, durationMs));
+
+const statFile = (fullpath: string) => new Promise<any>((resolve, reject) => {
+    fs.stat(fullpath, (error, stats) => error ? reject(error) : resolve(stats));
+});
+
+const verifyFileReadable = (fullpath: string) => new Promise<void>((resolve, reject) => {
+    fs.access(fullpath, fs.constants.R_OK, (error) => error ? reject(error) : resolve());
+});
+
+const waitForStablePCDFile = async (fullpath: string, maxWaitMs: number): Promise<PCDFileReadiness> => {
+    const startedAt = Date.now();
+    let previousSize = -1;
+    let previousModifiedAt = -1;
+    let stableChecks = 0;
+    let checks = 0;
+    let exists = false;
+    let size = 0;
+
+    while (true) {
+        checks++;
+        try {
+            const stats = await statFile(fullpath);
+            exists = stats.isFile();
+            size = stats.size;
+            const modifiedAt = stats.mtime.getTime();
+
+            if (exists && size > 0) {
+                if (size === previousSize && modifiedAt === previousModifiedAt) {
+                    stableChecks++;
+                } else {
+                    stableChecks = 1;
+                }
+
+                previousSize = size;
+                previousModifiedAt = modifiedAt;
+
+                if (stableChecks >= PCD_READY_STABLE_CHECKS) {
+                    await verifyFileReadable(fullpath);
+                    return { ready: true, exists: true, size, checks, stableChecks, timedOut: false };
+                }
+            } else {
+                stableChecks = 0;
+                previousSize = -1;
+                previousModifiedAt = -1;
+            }
+        } catch (error) {
+            exists = false;
+            size = 0;
+            stableChecks = 0;
+            previousSize = -1;
+            previousModifiedAt = -1;
+        }
+
+        const elapsedMs = Date.now() - startedAt;
+        if (elapsedMs >= maxWaitMs) {
+            return { ready: false, exists, size, checks, stableChecks, timedOut: true };
+        }
+
+        await wait(Math.min(PCD_READY_POLL_MS, maxWaitMs - elapsedMs));
+    }
+}
+
 // Function S3D-02
 const addLPR = async (config: Sensor3DConfig, doc: Sensor3D) => {
 
@@ -73,18 +162,79 @@ const addPathPCD = async (doc: Sensor3D) => {
     const result = await pcdModel.save();
 
 }
-const process3D = async (config: Sensor3DConfig, doc: Sensor3D) => {
+const process3D = async (config: Sensor3DConfig, doc: Sensor3D, queuedAt: number = Date.now()) => {
     const time_iso = moment(doc.transit_end[0].$.time_iso)
     const id = doc.transit_end[0].$.id
     const lane = doc.transit_end[0].$.lane
-    const pcd = await PCDModel.findOne({ id: id, lane: lane, }).sort({ stamp: -1 }).limit(1).lean()
+    const processStartedAt = Date.now();
+    log3DStage(id, lane, 'started', processStartedAt, processStartedAt, {
+        waitMs: processStartedAt - queuedAt,
+    });
+
+    const readinessDeadline = queuedAt + PCD_READY_TIMEOUT_MS;
+    let stageStartedAt = Date.now();
+    let pcd = await PCDModel.findOne({ id: id, lane: lane, }).sort({ stamp: -1 }).limit(1).lean()
+    log3DStage(id, lane, 'pcd_lookup', stageStartedAt, processStartedAt, {
+        found: !!pcd,
+    });
+
+    if (!pcd || !pcd.fullpath) {
+        stageStartedAt = Date.now();
+        let recordChecks = 1;
+        while ((!pcd || !pcd.fullpath) && Date.now() < readinessDeadline) {
+            await wait(Math.min(PCD_READY_POLL_MS, readinessDeadline - Date.now()));
+            recordChecks++;
+            pcd = await PCDModel.findOne({ id: id, lane: lane, }).sort({ stamp: -1 }).limit(1).lean();
+        }
+        log3DStage(id, lane, 'pcd_record_wait', stageStartedAt, processStartedAt, {
+            found: !!pcd,
+            checks: recordChecks,
+        });
+    }
+
+    if (!pcd || !pcd.fullpath) {
+        log3DStage(id, lane, 'failed', processStartedAt, processStartedAt, {
+            reason: 'pcd_record_not_found',
+        });
+        return null;
+    }
+
+    stageStartedAt = Date.now();
+    const readiness = await waitForStablePCDFile(
+        pcd.fullpath,
+        Math.max(0, readinessDeadline - Date.now())
+    );
+    log3DStage(id, lane, 'pcd_file_wait', stageStartedAt, processStartedAt, {
+        ready: readiness.ready,
+        exists: readiness.exists,
+        size: readiness.size,
+        checks: readiness.checks,
+        stableChecks: readiness.stableChecks,
+        timedOut: readiness.timedOut,
+        pollIntervalMs: PCD_READY_POLL_MS,
+        legacyFallback: !readiness.ready,
+    });
+
+    stageStartedAt = Date.now();
     const exists = await fs.pathExists(pcd.fullpath);
+    log3DStage(id, lane, 'pcd_file_check', stageStartedAt, processStartedAt, {
+        exists: exists,
+        path: pcd.fullpath,
+    });
     let fullpathImagePCD = ''
     let fullPathPCD = ''
     if (exists) {
+        stageStartedAt = Date.now();
         let dataPCD = await readPCD(pcd.fullpath);
+        log3DStage(id, lane, 'pcd_read', stageStartedAt, processStartedAt, {
+            points: dataPCD.length,
+        });
         fullPathPCD = pcd.fullpath
+        stageStartedAt = Date.now();
         let imagePCD = await mkChart(dataPCD)
+        log3DStage(id, lane, 'chart_render', stageStartedAt, processStartedAt, {
+            imageBytes: imagePCD.length,
+        });
         // set value
         let fileNamePCD = `${time_iso.format('YYYY_MM_DD_T_HH_mm_ss')}-${id}.jpeg`
         const pathPCD = `public/sensor/img/${time_iso.format('YYYY/MM/DD')}/`
@@ -95,8 +245,15 @@ const process3D = async (config: Sensor3DConfig, doc: Sensor3D) => {
                 ? console.log('File not save.')
                 : console.log('File saved.')
         });
+    } else {
+        log3DStage(id, lane, 'pcd_file_missing', processStartedAt, processStartedAt, {
+            path: pcd.fullpath,
+        });
     }
+
+    stageStartedAt = Date.now();
     let ParkingStats: any = await ParkingStatsService.getFirst();
+    log3DStage(id, lane, 'parking_lookup', stageStartedAt, processStartedAt);
     const model3D: Transaction3D = {
         id_vehicle: doc.transit_end[0].$.id,
         pathPCD: fullPathPCD,
@@ -112,12 +269,21 @@ const process3D = async (config: Sensor3DConfig, doc: Sensor3D) => {
         stamp: DateTimeService.stringISOtoDate(doc.transit_end[0].$.time_iso_ms),
     };
     // trickPacking
+    stageStartedAt = Date.now();
     let trickPacking = await StatusService.trickPacking(doc.transit_end[0].$.class_id, doc.transit_end[0].$.id, 'in')
+    log3DStage(id, lane, 'counter', stageStartedAt, processStartedAt);
     // OCR
+    stageStartedAt = Date.now();
     let transaction3D = await compareImage(model3D)
+    log3DStage(id, lane, 'ocr', stageStartedAt, processStartedAt);
     // console.log('ocr:', transaction3D)
     // Save transaction3D
+    stageStartedAt = Date.now();
     let transaction = await savePassingStation(transaction3D)
+    log3DStage(id, lane, 'mongo_save', stageStartedAt, processStartedAt);
+    log3DStage(id, lane, 'completed', processStartedAt, processStartedAt, {
+        transactionId: transaction && transaction._id,
+    });
     return transaction;
 
     // load file
@@ -201,7 +367,15 @@ const process3D = async (config: Sensor3DConfig, doc: Sensor3D) => {
 
 // Function S3D-03
 const addPCD = (config: Sensor3DConfig, doc: Sensor3D) => {
-    setTimeout(process3D, 4000, config, doc);
+    const queuedAt = Date.now();
+    const id = doc.transit_end[0].$.id;
+    const lane = doc.transit_end[0].$.lane;
+    log3DStage(id, lane, 'queued', queuedAt, queuedAt, {
+        pollIntervalMs: PCD_READY_POLL_MS,
+        maxWaitMs: PCD_READY_TIMEOUT_MS,
+        stableChecks: PCD_READY_STABLE_CHECKS,
+    });
+    process3D(config, doc, queuedAt);
 }
 
 // Function S3D-04

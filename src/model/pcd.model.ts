@@ -21,4 +21,13 @@ export const PCDSchema = new mongoose.Schema({
     lane:{type:String},
 })
 
+// Supports the processing lookup:
+// findOne({ id, lane }).sort({ stamp: -1 })
+// Build in the background to reduce impact when this schema is deployed to an
+// existing production collection.
+PCDSchema.index(
+    { id: 1, lane: 1, stamp: -1 },
+    { name: 'idx_pcd_id_lane_stamp', background: true }
+);
+
 export const PCDModel = mongoose.model('pcd',PCDSchema);
