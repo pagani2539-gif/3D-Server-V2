@@ -1,0 +1,285 @@
+/* Home.module.css - Main Page Styling */
+
+/* Container หลักของเพจ */
+.container {
+  position: relative;
+  min-height: 100vh;
+  padding: 24px 16px;
+  background: radial-gradient(circle at top left, rgba(255, 190, 42, 0.12), transparent 15%),
+              radial-gradient(circle at bottom right, rgba(17, 92, 190, 0.18), transparent 20%),
+              linear-gradient(160deg, #08122b 0%, #0d2048 100%);
+  font-family: 'Kanit', 'Segoe UI', sans-serif;
+  color: #ffffff;
+  overflow-x: hidden;
+}
+
+.brandLogo {
+  position: absolute;
+  top: 24px;
+  left: 24px;
+  z-index: 2;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 10px 14px;
+  border-radius: 22px;
+  background: rgba(255, 255, 255, 0.08);
+  border: 1px solid rgba(255, 255, 255, 0.14);
+  box-shadow: 0 16px 40px rgba(0, 0, 0, 0.22);
+}
+
+.logoShield {
+  width: 48px;
+  height: 48px;
+  border-radius: 16px;
+  display: grid;
+  place-items: center;
+  background: rgba(255, 190, 42, 0.16);
+  color: #ffdd70;
+  font-weight: 800;
+  font-size: 0.9rem;
+  border: 1px solid rgba(255, 190, 42, 0.3);
+}
+
+.logoText p {
+  margin: 0;
+  color: #ffffff;
+  font-size: 0.95rem;
+  font-weight: 700;
+}
+
+.logoText span {
+  display: block;
+  margin-top: 4px;
+  color: rgba(255, 255, 255, 0.75);
+  font-size: 0.72rem;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+}
+
+.langSwitch {
+  position: absolute;
+  top: 24px;
+  right: 24px;
+  display: flex;
+  gap: 10px;
+  z-index: 2;
+}
+
+.langBtn {
+  border: 1px solid rgba(255, 255, 255, 0.1);
+  background: rgba(255, 255, 255, 0.08);
+  color: #ffffff;
+  border-radius: 999px;
+  padding: 10px 18px;
+  font-weight: 600;
+  cursor: pointer;
+  transition: all 0.2s ease;
+}
+
+.langBtn.active {
+  background: #ffbe2a;
+  color: #102647;
+  border-color: transparent;
+}
+
+.pageGrid {
+  display: grid;
+  grid-template-columns: minmax(280px, 360px) minmax(360px, 1fr) minmax(240px, 320px);
+  gap: 24px;
+  align-items: stretch;
+  width: 100%;
+  max-width: 1360px;
+  margin: 0 auto;
+}
+
+.panelRight,
+.panelBg {
+  border-radius: 30px;
+  background: rgba(255, 255, 255, 0.08);
+  border: 1px solid rgba(255, 255, 255, 0.1);
+  box-shadow: 0 35px 80px rgba(0, 0, 0, 0.25);
+  backdrop-filter: blur(18px);
+  padding: 32px 28px;
+  display: grid;
+  gap: 24px;
+  align-content: start;
+  position: relative;
+  overflow: hidden;
+}
+
+.panelRight::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background: radial-gradient(circle at top right, rgba(255, 190, 42, 0.18), transparent 18%),
+              radial-gradient(circle at bottom left, rgba(0, 161, 255, 0.14), transparent 20%);
+}
+
+.panelRight > * {
+  position: relative;
+}
+
+.heroCopy {
+  max-width: 560px;
+  display: grid;
+  gap: 20px;
+}
+
+.heroTag {
+  display: inline-flex;
+  gap: 10px;
+  color: #ffbe2a;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+  font-size: 0.85rem;
+}
+
+.heroTitle {
+  margin: 0;
+  font-size: clamp(2.7rem, 4vw, 3.5rem);
+  line-height: 0.95;
+  color: #ffffff;
+}
+
+.heroText {
+  margin: 0;
+  color: rgba(255, 255, 255, 0.74);
+  font-size: 1rem;
+  line-height: 1.8;
+}
+
+.featureGrid {
+  display: grid;
+  gap: 18px;
+}
+
+.featureCard {
+  display: grid;
+  grid-template-columns: 56px 1fr;
+  gap: 16px;
+  align-items: center;
+  background: rgba(255, 255, 255, 0.06);
+  border: 1px solid rgba(255, 255, 255, 0.09);
+  border-radius: 20px;
+  padding: 18px 20px;
+}
+
+.featureIcon {
+  width: 56px;
+  height: 56px;
+  display: grid;
+  place-items: center;
+  font-size: 1.2rem;
+  background: rgba(255, 255, 255, 0.1);
+  border-radius: 16px;
+}
+
+.featureCard p {
+  margin: 0;
+  color: #ffffff;
+  font-weight: 600;
+}
+
+.panelBg {
+  padding: 32px;
+}
+
+.bgCard {
+  border-radius: 28px;
+  overflow: hidden;
+  background: linear-gradient(180deg, rgba(255, 255, 255, 0.14), rgba(255, 255, 255, 0.08));
+  border: 1px solid rgba(255, 255, 255, 0.12);
+}
+
+.bgImage {
+  width: 100%;
+  min-height: 220px;
+  background: linear-gradient(135deg, rgba(255, 190, 42, 0.18), rgba(17, 92, 190, 0.18));
+}
+
+.bgInfo {
+  padding: 24px;
+}
+
+.bgTitle {
+  margin: 0 0 12px;
+  color: #ffffff;
+  font-size: 1.1rem;
+  font-weight: 700;
+}
+
+.bgDescription {
+  margin: 0;
+  color: rgba(255, 255, 255, 0.74);
+  line-height: 1.7;
+}
+
+.bgStats {
+  display: grid;
+  gap: 16px;
+}
+
+.statItem {
+  display: grid;
+  gap: 8px;
+  padding: 20px 22px;
+  background: rgba(255, 255, 255, 0.06);
+  border: 1px solid rgba(255, 255, 255, 0.12);
+  border-radius: 22px;
+}
+
+.statLabel {
+  color: rgba(255, 255, 255, 0.74);
+  font-size: 0.95rem;
+}
+
+.statItem strong {
+  color: #ffffff;
+  font-size: 1.4rem;
+}
+
+@media (max-width: 1240px) {
+  .pageGrid {
+    grid-template-columns: minmax(280px, 1fr) minmax(360px, 1fr);
+  }
+}
+
+@media (max-width: 1080px) {
+  .pageGrid {
+    grid-template-columns: 1fr;
+  }
+
+  .langSwitch {
+    top: 18px;
+    right: 18px;
+  }
+
+  .brandLogo {
+    top: 18px;
+    left: 18px;
+    padding: 8px 12px;
+    gap: 10px;
+  }
+}
+
+@media (max-width: 720px) {
+  .container {
+    padding: 20px 16px;
+  }
+
+  .panelRight,
+  .panelBg {
+    border-radius: 24px;
+    padding: 28px 22px;
+  }
+
+  .heroTitle {
+    font-size: 2.25rem;
+  }
+
+  .featureCard {
+    grid-template-columns: 1fr;
+  }
+}
