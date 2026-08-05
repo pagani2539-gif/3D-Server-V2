@@ -140,21 +140,30 @@ mongodump --host 127.0.0.1:27017 --db 3d --out .\backup\before-install
 
 ## 6. ตั้งค่า Web
 
-ไฟล์ตั้งค่าของ Web คือ:
+กรณีติดตั้ง Web และ API บนเครื่องเดียวกัน ไม่ต้องสร้างไฟล์ตั้งค่า Web
+ระบบจะใช้ API แบบ same-origin ที่ path `/backend` ให้อัตโนมัติ
+
+ถ้า Web และ API อยู่คนละเครื่อง หรือใช้ URL พิเศษ ให้สร้างไฟล์:
 
 `web/.env.local`
 
-ตัวอย่างเมื่อ Web และ API อยู่เครื่องเดียวกัน:
+แล้วกำหนด:
 
 ```env
-NEXT_PUBLIC_API_URL=/backend
-NEXT_PUBLIC_API_BASIC_AUTH=ใส่ค่าที่ได้รับจากผู้ดูแลระบบ
+NEXT_PUBLIC_API_URL=https://api.example.com
+```
+
+หลังแก้ไฟล์ต้อง build Web ใหม่ทุกครั้ง:
+
+```powershell
+npm.cmd --prefix web run build
 ```
 
 ไฟล์ `.env.local` ต้องไม่ commit ขึ้น GitHub
 
-ถ้า Web อยู่คนละเครื่อง ให้ตั้ง `NEXT_PUBLIC_API_URL` เป็น URL ของ API
-และตรวจ CORS, firewall และ reverse proxy ให้ครบ
+การ Login ใช้ username/password ของ user ใน MongoDB โดยไม่ต้องตั้ง
+Basic Auth บนหน้าเว็บ ส่วน endpoint สร้าง user และ reset password ยังต้องใช้
+Basic Auth ของระบบ
 
 ## 7. ตั้งค่า Sensor, FTP, OCR และ WIM
 

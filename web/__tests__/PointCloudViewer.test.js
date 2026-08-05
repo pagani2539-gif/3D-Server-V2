@@ -125,7 +125,7 @@ describe('PointCloudViewer renderer fallback', () => {
     </LanguageProvider>);
 
     await waitFor(() => expect(global.fetch).toHaveBeenCalledWith(
-      'http://localhost:3210/sensor-3d/pcd?id=tx-1',
+      '/backend/sensor-3d/pcd?id=tx-1',
       expect.objectContaining({
         headers: { Authorization: 'Bearer test-token' },
         signal: expect.any(AbortSignal),
@@ -143,7 +143,7 @@ describe('PointCloudViewer renderer fallback', () => {
 
     expect(screen.getByRole('button', { name: 'Open 3D view' })).toBeInTheDocument();
     await waitFor(() => expect(global.fetch).toHaveBeenCalledWith(
-      'http://localhost:3210/sensor-3d/pcd?id=tx-2',
+      '/backend/sensor-3d/pcd?id=tx-2',
       expect.objectContaining({ signal: expect.any(AbortSignal) }),
     ));
 

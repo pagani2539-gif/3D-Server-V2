@@ -92,7 +92,7 @@ export default function AppShell({ onSignOut, token }) {
   }, []);
 
   useEffect(() => {
-    const apiUrl = process.env.NEXT_PUBLIC_API_URL || 'http://localhost:3210';
+    const apiUrl = process.env.NEXT_PUBLIC_API_URL || '/backend';
     const socketUrl = process.env.NEXT_PUBLIC_SOCKET_URL || (apiUrl.startsWith('/')
       ? `${window.location.protocol}//${window.location.hostname}:3210`
       : apiUrl);

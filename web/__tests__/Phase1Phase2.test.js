@@ -39,6 +39,6 @@ describe('Phase 1 and Phase 2 foundation', () => {
 
     await waitFor(() => expect(onAuthenticated).toHaveBeenCalledWith('test-token'));
     expect(window.localStorage.getItem('3d-scanner-token')).toBe('test-token');
-    expect(global.fetch).toHaveBeenCalledWith('http://localhost:3210/auth/signIn', expect.objectContaining({ method: 'POST' }));
+    expect(global.fetch).toHaveBeenCalledWith('/backend/auth/signIn', expect.objectContaining({ method: 'POST' }));
   });
 });

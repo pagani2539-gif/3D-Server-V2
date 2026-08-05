@@ -17,7 +17,7 @@ export default function LoginFormV2({ onAuthenticated }) {
     if (!username.trim() || !password.trim()) { setError(t('login.required')); return; }
     setError(''); setIsSubmitting(true);
     try {
-      const apiUrl = process.env.NEXT_PUBLIC_API_URL || 'http://localhost:3210';
+      const apiUrl = process.env.NEXT_PUBLIC_API_URL || '/backend';
       const headers = { 'Content-Type': 'application/json' };
       if (process.env.NEXT_PUBLIC_API_BASIC_AUTH) headers.Authorization = process.env.NEXT_PUBLIC_API_BASIC_AUTH;
       const response = await fetch(`${apiUrl}/auth/signIn`, { method: 'POST', headers, body: JSON.stringify({ username: username.trim(), password }) });

@@ -1,4 +1,4 @@
-const API_URL = process.env.NEXT_PUBLIC_API_URL || 'http://localhost:3210';
+const API_URL = process.env.NEXT_PUBLIC_API_URL || '/backend';
 
 export const REFERENCE_SYSTEM_CONFIG = {
   station: { code: '28', name: 'สถานีตรวจสอบน้ำหนักย่อย Sc 3467' },

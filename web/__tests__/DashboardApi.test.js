@@ -13,7 +13,7 @@ describe('dashboard and transaction data mapping', () => {
   it('builds the backend date format and normalizes transaction dimensions', () => {
     expect(dateInputWindow('2026-07-16', '2026-07-16')).toEqual({ startDate: '16-07-2026 00:00', stopDate: '16-07-2026 23:59' });
     expect(dateInputWindow('2026-07-16', '2026-07-16', '08:15', '12:45')).toEqual({ startDate: '16-07-2026 08:15', stopDate: '16-07-2026 12:45' });
-    expect(normalizeTransaction({ _id: '1', license_plate: 'กข-1234', station: 'Station 01', lane: 3, long: 12400, width: 2500, hight: 4100, pathImage: '/public/lpr.jpg', pathOverviewImage: '/public/overview.jpg', pathPCD: '/public/pcd.pcd' })).toMatchObject({ plate: 'กข-1234', lane: 3, dimensions: '12.40 × 2.50 × 4.10', overviewImage: 'http://localhost:3210/public/overview.jpg', hasLpr: true, hasPcd: true });
+    expect(normalizeTransaction({ _id: '1', license_plate: 'กข-1234', station: 'Station 01', lane: 3, long: 12400, width: 2500, hight: 4100, pathImage: '/public/lpr.jpg', pathOverviewImage: '/public/overview.jpg', pathPCD: '/public/pcd.pcd' })).toMatchObject({ plate: 'กข-1234', lane: 3, dimensions: '12.40 × 2.50 × 4.10', overviewImage: '/backend/public/overview.jpg', hasLpr: true, hasPcd: true });
   });
 
   it('classifies LPR quality into mutually exclusive statuses', () => {

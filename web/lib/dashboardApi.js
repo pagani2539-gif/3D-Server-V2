@@ -208,7 +208,7 @@ async function requestVehicleClassSummary(apiUrl, headers, windowRange, signal) 
 }
 
 export async function fetchVehicleClassSummary({ token = getStoredToken(), startDate, stopDate, startTime = '00:00', stopTime = '23:59', stationId = '', lane = '', typeCar = '', detailedClassCode = '', asOf = '', signal } = {}) {
-  const apiUrl = process.env.NEXT_PUBLIC_API_URL || 'http://localhost:3210';
+  const apiUrl = process.env.NEXT_PUBLIC_API_URL || '/backend';
   const headers = { 'Content-Type': 'application/json' };
   if (token) headers.Authorization = `Bearer ${token}`;
   const query = applyStatisticsSnapshot({ ...dateInputWindow(startDate, stopDate, startTime, stopTime) }, asOf);
@@ -220,7 +220,7 @@ export async function fetchVehicleClassSummary({ token = getStoredToken(), start
 }
 
 export async function fetchStatisticsOverview({ token = getStoredToken(), startDate, stopDate, startTime = '00:00', stopTime = '23:59', stationId = '', lane = '', typeCar = '', detailedClassCode = '', groupBy = 'auto', asOf = '', signal } = {}) {
-  const apiUrl = process.env.NEXT_PUBLIC_API_URL || 'http://localhost:3210';
+  const apiUrl = process.env.NEXT_PUBLIC_API_URL || '/backend';
   const headers = { 'Content-Type': 'application/json' };
   if (token) headers.Authorization = `Bearer ${token}`;
   const snapshot = asOf || createStatisticsSnapshot();
@@ -239,7 +239,7 @@ export async function fetchStatisticsOverview({ token = getStoredToken(), startD
 }
 
 export async function fetchDashboardData(token = getStoredToken(), signal, filters = {}) {
-  const apiUrl = process.env.NEXT_PUBLIC_API_URL || 'http://localhost:3210';
+  const apiUrl = process.env.NEXT_PUBLIC_API_URL || '/backend';
   const headers = { 'Content-Type': 'application/json' };
   if (token) headers.Authorization = `Bearer ${token}`;
   const defaults = todayInputWindow();
@@ -311,7 +311,7 @@ export async function fetchDashboardData(token = getStoredToken(), signal, filte
 }
 
 export async function fetchSystemHealth({ token = getStoredToken(), signal } = {}) {
-  const apiUrl = process.env.NEXT_PUBLIC_API_URL || 'http://localhost:3210';
+  const apiUrl = process.env.NEXT_PUBLIC_API_URL || '/backend';
   const headers = { 'Content-Type': 'application/json' };
   if (token) headers.Authorization = `Bearer ${token}`;
   const response = await fetch(`${apiUrl}/system/health`, { method: 'GET', headers, signal });
@@ -321,7 +321,7 @@ export async function fetchSystemHealth({ token = getStoredToken(), signal } = {
 }
 
 export async function fetchTransactions({ token = getStoredToken(), startDate, stopDate, startTime = '00:00', stopTime = '23:59', lane = '', signal } = {}) {
-  const apiUrl = process.env.NEXT_PUBLIC_API_URL || 'http://localhost:3210';
+  const apiUrl = process.env.NEXT_PUBLIC_API_URL || '/backend';
   const headers = { 'Content-Type': 'application/json' };
   if (token) headers.Authorization = `Bearer ${token}`;
   const query = { ...dateInputWindow(startDate, stopDate, startTime, stopTime) };
@@ -335,7 +335,7 @@ export async function fetchTransactions({ token = getStoredToken(), startDate, s
 }
 
 export async function fetchReportSummary({ token = getStoredToken(), startDate, stopDate, startTime = '00:00', stopTime = '23:59', stationId = '', lane = '', plate = '', province = '', typeCar = '', detailedClassCode = '', status = '', lprStatus = '', transactionStatus = '', asOf = '', signal } = {}) {
-  const apiUrl = process.env.NEXT_PUBLIC_API_URL || 'http://localhost:3210';
+  const apiUrl = process.env.NEXT_PUBLIC_API_URL || '/backend';
   const headers = { 'Content-Type': 'application/json' };
   if (token) headers.Authorization = `Bearer ${token}`;
   const query = applyStatisticsSnapshot({ ...dateInputWindow(startDate, stopDate, startTime, stopTime) }, asOf);
@@ -355,7 +355,7 @@ export async function fetchReportSummary({ token = getStoredToken(), startDate, 
 }
 
 export async function fetchMeasurementStatistics({ token = getStoredToken(), startDate, stopDate, startTime = '00:00', stopTime = '23:59', stationId = '', lane = '', typeCar = '', detailedClassCode = '', measurementStatus = '', groupBy = 'auto', comparePrevious = false, asOf = '', signal } = {}) {
-  const apiUrl = process.env.NEXT_PUBLIC_API_URL || 'http://localhost:3210';
+  const apiUrl = process.env.NEXT_PUBLIC_API_URL || '/backend';
   const headers = { 'Content-Type': 'application/json' };
   if (token) headers.Authorization = `Bearer ${token}`;
   const query = applyStatisticsSnapshot({
@@ -375,7 +375,7 @@ export async function fetchMeasurementStatistics({ token = getStoredToken(), sta
 }
 
 export async function searchMeasurementTransactions({ token = getStoredToken(), startDate, stopDate, startTime = '00:00', stopTime = '23:59', stationId = '', lane = '', typeCar = '', detailedClassCode = '', measurementStatus = '', page = 1, pageSize = 50, asOf = '', signal } = {}) {
-  const apiUrl = process.env.NEXT_PUBLIC_API_URL || 'http://localhost:3210';
+  const apiUrl = process.env.NEXT_PUBLIC_API_URL || '/backend';
   const headers = { 'Content-Type': 'application/json' };
   if (token) headers.Authorization = `Bearer ${token}`;
   const query = applyStatisticsSnapshot({ ...dateInputWindow(startDate, stopDate, startTime, stopTime), page, pageSize }, asOf);
@@ -391,7 +391,7 @@ export async function searchMeasurementTransactions({ token = getStoredToken(), 
 }
 
 export async function searchReportTransactions({ token = getStoredToken(), startDate, stopDate, startTime = '00:00', stopTime = '23:59', stationId = '', lane = '', page = 1, pageSize = 50, status = '', lprStatus = '', transactionStatus = '', search = '', plate = '', province = '', typeCar = '', detailedClassCode = '', asOf = '', signal } = {}) {
-  const apiUrl = process.env.NEXT_PUBLIC_API_URL || 'http://localhost:3210';
+  const apiUrl = process.env.NEXT_PUBLIC_API_URL || '/backend';
   const headers = { 'Content-Type': 'application/json' };
   if (token) headers.Authorization = `Bearer ${token}`;
   const query = applyStatisticsSnapshot({ ...dateInputWindow(startDate, stopDate, startTime, stopTime), page, pageSize }, asOf);
@@ -425,7 +425,7 @@ export async function exportReportTransactions({ token = getStoredToken(), pageS
 export function resolveAssetPath(path) {
   if (!path) return '';
   if (/^https?:\/\//i.test(path)) return path;
-  const apiUrl = process.env.NEXT_PUBLIC_API_URL || 'http://localhost:3210';
+  const apiUrl = process.env.NEXT_PUBLIC_API_URL || '/backend';
   return `${apiUrl}/${String(path).replace(/^\/+/, '')}`;
 }
 

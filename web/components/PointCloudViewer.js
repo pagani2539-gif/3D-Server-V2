@@ -115,7 +115,7 @@ export default function PointCloudViewer({ transactionId, fallbackImage, token, 
       return undefined;
     }
     const controller = new AbortController();
-    const apiUrl = process.env.NEXT_PUBLIC_API_URL || 'http://localhost:3210';
+    const apiUrl = process.env.NEXT_PUBLIC_API_URL || '/backend';
     const headers = token ? { Authorization: `Bearer ${token}` } : {};
     setLoading(true);
     setError('');
