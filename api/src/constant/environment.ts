@@ -6,6 +6,6 @@ export const environment  = {
     MONGO_PORT:'27017',
 
     JWT_KEY:'Wesolution2019',
-    AUTH_USER:"parking",
-    AUTH_PASSWORD:"11-30-2019",
+    AUTH_USER:"admin",
+    AUTH_PASSWORD:"1234",
 }
