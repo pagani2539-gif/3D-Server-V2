@@ -2,7 +2,8 @@
 
 ## Build และ Scope
 
-- [ ] TypeScript compile ผ่านด้วย runtime ที่รองรับ
+- [ ] ยืนยัน `node --version` เป็น Node.js 24 (`>=24 <25`) ตาม runtime ที่โครงการตั้งใจรองรับ
+- [ ] TypeScript compile ผ่านด้วย Node.js 24
 - [ ] ไม่เปลี่ยน Sensor route, FTP, Socket event หรือ WIM contract
 - [ ] Git diff มีเฉพาะ optimization, test และ timing log ที่เกี่ยวข้อง
 

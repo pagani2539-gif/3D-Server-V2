@@ -1,0 +1,564 @@
+.page { min-height: 100vh; padding: 10px; color: #f7f8fa; background: #03070d; }.loginLayout { min-height: calc(100vh - 20px); display: grid; grid-template-columns: minmax(370px,27%) 1fr; gap: 10px; }.loginColumn,.showcase { border: 1px solid #1c2531; border-radius: 28px; background: #080d14; }.loginColumn { display: flex; flex-direction: column; justify-content: center; padding: clamp(34px,4vw,54px); }.systemStatus { display: flex; align-items: center; gap: 10px; margin-bottom: 30px; color: #36d7a1; font-size: .7rem; font-weight: 700; letter-spacing: .08em; }.systemStatus i { width: 8px; height: 8px; border-radius: 50%; background: #16d6a0; box-shadow: 0 0 14px #16d6a0; }.copyright { margin-top: 38px; padding-top: 26px; border-top: 1px solid #171e28; color: #454b54; font-size: .62rem; letter-spacing: .05em; }
+.hero { position: relative; min-width: 0; }.language { position: absolute; z-index: 5; top: 17px; right: 18px; }.language :global(.language-switch) { border-color: #222c38; border-radius: 99px; background: rgba(7,13,20,.86); }.language :global(.language-switch button) { min-width: 42px; border-radius: 99px; color: #747b84; }.language :global(.language-switch button:hover),.language :global(.language-switch button.is-active) { color: #070a0d; background: #f8ba2a; box-shadow: none; }.showcase { position: relative; height: 100%; min-height: 720px; overflow: hidden; isolation: isolate; }.showcaseBackdrop { position: absolute; z-index: -3; inset: 0; background: url('../assets/login-scanner-hero.png') center/cover no-repeat; }.showcase::before { content: ''; position: absolute; z-index: -2; inset: 0; background: linear-gradient(90deg,rgba(3,7,13,.94) 0%,rgba(3,7,13,.54) 40%,rgba(3,7,13,.18) 76%),linear-gradient(0deg,rgba(3,7,13,.9),transparent 55%); }.showcase::after { content: ''; position: absolute; z-index: -1; inset: 0; background: linear-gradient(rgba(10,198,230,.08) 1px,transparent 1px),linear-gradient(90deg,rgba(10,198,230,.06) 1px,transparent 1px); background-size: 54px 54px; mask-image: linear-gradient(transparent 22%,#000 60%,transparent); }
+.showcaseHeader { position: absolute; top: 26px; left: 26px; max-width: 760px; }.consoleBadge { display: inline-flex; align-items: center; min-height: 34px; padding: 0 16px; border: 1px solid rgba(250,183,36,.3); border-radius: 99px; color: #f8bd35; background: rgba(24,19,8,.78); font-size: .62rem; font-weight: 800; letter-spacing: .16em; }.showcaseHeader h1 { margin: 15px 0 7px; font-family: inherit; font-size: clamp(2rem,3.1vw,3rem); line-height: 1; letter-spacing: -.045em; }.showcaseHeader h1 em { color: #f8ba2a; font-style: normal; }.showcaseHeader>b { display: block; width: 70px; height: 4px; margin: 12px 0 14px; background: #f8ba2a; }.showcaseHeader h2 { margin: 0; font-size: 1.08rem; }.showcaseHeader p { margin: 7px 0 0; color: rgba(255,255,255,.48); font-size: .8rem; }
+.plateBlock { position: absolute; top: 26%; left: 4%; padding-left: 22px; border-left: 9px solid #f8ba2a; }.plateBlock span,.plateBlock strong,.plateBlock b { display: block; }.plateBlock span { margin-bottom: 4px; color: #f8ba2a; font-size: .66rem; font-weight: 800; letter-spacing: .2em; }.plateBlock strong { font-family: inherit; font-size: clamp(3.6rem,6vw,6rem); line-height: .96; letter-spacing: -.07em; }.plateBlock b { margin: 14px 0 0 48px; font-size: 1.05rem; letter-spacing: .18em; }
+.metricsCard { position: absolute; right: 24px; bottom: 13%; width: min(720px,58%); overflow: hidden; border: 1px solid #344151; border-radius: 10px; background: rgba(5,10,17,.97); box-shadow: 0 22px 60px rgba(0,0,0,.35); }.metricsCard>header { min-height: 62px; display: flex; align-items: center; justify-content: space-between; padding: 0 20px; border-bottom: 1px solid #26313e; }.metricsCard>header div span,.metricsCard>header div strong { display: block; }.metricsCard>header div span { color: #f8ba2a; font-family: inherit; font-size: .6rem; letter-spacing: .16em; }.metricsCard>header div strong { margin-top: 5px; color: #e8edf3; font-size: .78rem; }.metricsCard>header>b { padding: 7px 11px; border: 1px solid rgba(22,214,160,.25); border-radius: 99px; color: #37d9a8; background: rgba(16,132,100,.16); font-size: .6rem; letter-spacing: .1em; }.metricsCard>header>b i { display: inline-block; width: 6px; height: 6px; margin-right: 6px; border-radius: 50%; background: #23dca7; }.metricsBody { display: grid; grid-template-columns: minmax(240px,1.15fr) minmax(230px,1fr); }.vehicleDiagram { position: relative; min-height: 260px; display: flex; flex-direction: column; justify-content: space-between; padding: 20px; border-right: 1px solid #26313e; background: radial-gradient(circle at 50% 48%,rgba(0,206,239,.12),transparent 46%),#080f18; }.vehicleDiagram>span { color: #718091; font-size: .58rem; letter-spacing: .14em; }.vehicleDiagram>svg { width: 100%; max-height: 170px; overflow: visible; }.vehicleDiagram>small { color: #4e5d6c; font-size: .52rem; letter-spacing: .1em; }.metricGrid { display: grid; grid-template-rows: repeat(4,1fr); }.metricGrid article { min-height: 65px; display: flex; align-items: center; gap: 13px; padding: 11px 16px; border-bottom: 1px solid #26313e; background: #0d1520; }.metricGrid article:last-child { border-bottom: 0; }.metricGrid article>i { flex: 0 0 auto; display: grid; place-items: center; width: 36px; height: 36px; border: 1px solid rgba(248,186,42,.3); border-radius: 5px; color: #f8ba2a; background: rgba(248,186,42,.06); font-style: normal; }.metricGrid article>i svg { width: 21px; height: 21px; fill: none; stroke: currentColor; stroke-width: 1.7; stroke-linecap: round; stroke-linejoin: round; }.metricGrid article>div { min-width: 0; flex: 1; display: flex; align-items: baseline; justify-content: space-between; gap: 12px; }.metricGrid article span { color: #7e8ea0; font-size: .63rem; font-weight: 700; }.metricGrid article strong { color: #fff; font-family: inherit; font-size: 1.55rem; letter-spacing: -.04em; white-space: nowrap; }.metricGrid article small { margin-left: 5px; color: #8b9199; font-size: .55rem; }
+.capabilities { position: absolute; right: 4%; bottom: 22px; left: 4%; display: grid; grid-template-columns: repeat(4,1fr); gap: 22px; }.capabilities>span { display: grid; justify-items: center; gap: 8px; color: #fff; }.capabilities svg { width: 25px; height: 25px; fill: none; stroke: currentColor; stroke-width: 1.55; stroke-linecap: round; stroke-linejoin: round; filter: drop-shadow(0 0 5px rgba(255,255,255,.16)); }.capabilities small { color: #fff; font-size: .52rem; font-weight: 600; letter-spacing: .07em; text-align: center; }
+.sessionLoading { min-height: 100vh; display: grid; place-content: center; justify-items: center; gap: 12px; color: #999; background: #03070d; }.sessionLoading span { display: grid; place-items: center; width: 58px; height: 58px; border: 1px solid #333; border-radius: 8px; color: #f8ba2a; font-weight: 800; }.sessionLoading p { margin: 0; font-size: .75rem; }
+@media (max-width:1100px) { .loginLayout { grid-template-columns: minmax(330px,38%) 1fr; }.metricsCard { width: min(640px,90%); }.plateBlock strong { font-size: 4rem; } }
+@media (max-width:780px) { .page { padding: 0; }.loginLayout { display: flex; flex-direction: column; min-height: 100vh; gap: 0; }.loginColumn,.showcase { border: 0; border-radius: 0; }.loginColumn { order: 2; min-height: 100vh; padding: 34px 24px; }.hero { order: 1; }.showcase { min-height: 820px; }.language { top: 14px; right: 14px; }.metricsCard { right: 16px; bottom: 82px; width: calc(100% - 32px); }.metricsBody { grid-template-columns: 1fr; }.vehicleDiagram { min-height: 210px; border-right: 0; border-bottom: 1px solid #26313e; }.vehicleDiagram>svg { max-height: 130px; }.metricGrid { grid-template-columns: 1fr 1fr; grid-template-rows: auto; }.metricGrid article:nth-child(odd) { border-right: 1px solid #26313e; }.plateBlock { top: 25%; }.capabilities { grid-template-columns: repeat(2,1fr); }.capabilities span:nth-child(n+3) { display: none; } }
+.showcaseHeader h1,.plateBlock strong,.metricsCard>header div span,.metricGrid article strong { font-family: inherit; }
+.realisticTruck { position: relative; min-height: 174px; overflow: hidden; border: 1px solid #243341; border-radius: 4px; background: linear-gradient(90deg,rgba(4,10,17,.22),rgba(4,10,17,.02)),url('../assets/login-scanner-hero.png') 61% 56%/205% auto no-repeat; }
+.realisticTruck::after { content: ''; position: absolute; inset: 0; box-shadow: inset 0 0 34px 12px rgba(3,8,14,.72); pointer-events: none; }
+.scanSweep { position: absolute; z-index: 2; top: 12%; bottom: 13%; left: 38%; width: 2px; background: linear-gradient(transparent,#0ed8f5,transparent); box-shadow: 0 0 16px 4px rgba(14,216,245,.35); }
+.pointCloud { position: absolute; z-index: 1; inset: 15% 9% 18% 24%; opacity: .45; background-image: radial-gradient(circle,#0ed8f5 1px,transparent 1.3px); background-size: 9px 9px; mask-image: linear-gradient(90deg,transparent,#000 20%,#000 80%,transparent); }
+.lengthMeasure { position: absolute; z-index: 3; right: 8%; bottom: 10px; left: 8%; border-bottom: 1px dashed #f8ba2a; }.lengthMeasure i { position: absolute; bottom: -4px; width: 1px; height: 9px; background: #f8ba2a; }.lengthMeasure i:first-child { left: 0; }.lengthMeasure i:last-child { right: 0; }
+.heightMeasure { position: absolute; z-index: 3; top: 10%; right: 8px; bottom: 18%; border-right: 1px dashed #f8ba2a; }.heightMeasure i { position: absolute; right: -4px; width: 9px; height: 1px; background: #f8ba2a; }.heightMeasure i:first-child { top: 0; }.heightMeasure i:last-child { bottom: 0; }
+.lengthTag,.heightTag { position: absolute; z-index: 4; padding: 3px 5px; color: #f8ba2a; background: rgba(3,8,14,.78); font-size: .48rem; letter-spacing: .05em; }.lengthTag { bottom: 14px; left: 9%; }.heightTag { top: 13%; right: 12px; writing-mode: vertical-rl; }
+
+/* Keep the sign-in task first and prevent the showcase from creating mobile overflow. */
+@media (max-width: 780px) {
+  .page, .loginLayout, .loginColumn, .hero, .showcase { width: 100%; max-width: 100%; min-width: 0; box-sizing: border-box; }
+  .page { overflow-x: clip; }
+  .loginColumn { order: 1; min-width: 0; min-height: auto; width: 100%; }
+  .hero { order: 2; min-width: 0; overflow: hidden; }
+  .showcaseHeader { right: 20px; left: 20px; max-width: none; }
+  .showcaseHeader { width: calc(100% - 40px); }
+  .showcaseHeader h1 { max-width: 100%; font-size: clamp(1.65rem, 7vw, 2.3rem); white-space: normal; overflow-wrap: anywhere; word-break: normal; }
+  .showcaseHeader h1 em { white-space: normal; }
+  .plateBlock { right: 20px; left: 20px; padding-left: 14px; border-left-width: 6px; }
+  .plateBlock strong { font-size: clamp(3rem, 14vw, 4.5rem); overflow-wrap: anywhere; }
+  .metricsCard { right: 16px; left: 16px; width: auto; }
+  .metricGrid article { min-width: 0; }
+}
+
+@media (max-width: 520px) {
+  .showcase { min-height: 860px; }
+  .metricsCard { bottom: 100px; }
+  .vehicleDiagram { min-height: 170px; padding: 14px; }
+  .vehicleDiagram > svg { max-height: 105px; }
+  .metricGrid { grid-template-columns: 1fr; }
+  .metricGrid article:nth-child(odd) { border-right: 0; }
+  .showcaseHeader h1 { max-width: 280px; }
+}
+
+/* Active language is navigation state, not a warning state. */
+.language :global(.language-switch button:hover),
+.language :global(.language-switch button.is-active) { color: #fff; background: #111; }
+
+/* Brand/auth context: the sign-in page is intentionally darker, but every
+   color and type decision still comes from the shared token architecture. */
+.page {
+  --auth-bg: var(--ds-color-auth-background);
+  --auth-surface: var(--ds-color-auth-surface);
+  --auth-muted-surface: var(--ds-color-auth-surface-muted);
+  --auth-border: var(--ds-color-auth-border);
+  --auth-ink: var(--ds-color-auth-foreground);
+  --auth-muted: var(--ds-color-auth-muted);
+  --brand-yellow: var(--ds-color-brand-yellow);
+  --brand-yellow-hover: var(--ds-color-brand-yellow-hover);
+  --brand-cyan: var(--ds-color-brand-cyan);
+  font-family: var(--font-ui);
+  color: var(--auth-ink);
+  background: var(--auth-bg);
+}
+
+.loginColumn, .showcase { border-color: var(--auth-border); background: var(--auth-surface); }
+.systemStatus { color: var(--ds-color-status-success); font-size: var(--ds-font-size-body-sm); }
+.copyright { border-top-color: var(--auth-border); color: var(--auth-muted); font-size: var(--ds-font-size-label); }
+.language :global(.language-switch) { border-color: var(--auth-border); }
+.language :global(.language-switch button:hover),
+.language :global(.language-switch button.is-active) { color: var(--auth-bg); background: var(--brand-yellow); }
+.consoleBadge, .plateBlock span, .metricsCard > header div span { color: var(--brand-yellow); }
+.showcaseHeader h1, .plateBlock strong { line-height: var(--ds-line-height-tight); }
+.showcaseHeader p, .metricsCard > header div strong, .capabilities small { font-size: var(--ds-font-size-body-sm); }
+.showcaseHeader > b { background: var(--brand-yellow); }
+.metricGrid article strong { font-size: var(--ds-font-size-detail-value); }
+.metricGrid article span, .metricGrid article small { font-size: var(--ds-font-size-label); }
+.lengthMeasure, .heightMeasure { border-color: var(--brand-yellow); }
+.lengthMeasure i, .heightMeasure i { background: var(--brand-yellow); }
+.lengthTag, .heightTag { color: var(--brand-yellow); }
+
+/* Component-owned presentation rules. */
+
+.page {
+  color: var(--ui-text);
+  background: var(--ui-canvas);
+}
+
+.loginColumn {
+  color: var(--ui-text);
+  border-color: var(--ui-border);
+  background: var(--ui-surface);
+}
+
+.systemStatus { color: var(--status-success); }
+
+.systemStatus i { background: var(--status-success); box-shadow: none; }
+
+.copyright { border-top-color: var(--ui-border); color: var(--ui-text-muted); }
+
+.showcase { border-color: var(--ui-border); }
+
+.consoleBadge, .showcaseHeader h1 em, .showcaseHeader > b, .plateBlock, .plateBlock span, .lengthMeasure, .heightMeasure { color: var(--ds-color-surface); border-color: var(--ds-color-surface); background-color: transparent; }
+
+.showcaseHeader > b { background: var(--ds-color-surface); }
+
+.sessionLoading span,
+.lengthMeasure,
+.heightMeasure,
+.lengthTag,
+.heightTag {
+  color: var(--ds-color-blue-600);
+  border-color: var(--ds-color-blue-600);
+  background-color: transparent;
+}
+
+.capabilities > span {
+  color: var(--ds-color-surface);
+}
+
+.capabilities svg {
+  color: var(--ds-color-surface);
+  fill: none;
+  stroke: var(--ds-color-surface);
+}
+
+.lengthMeasure i,
+.heightMeasure i {
+  background-color: var(--ds-color-blue-600);
+}
+
+.language :global(.language-switch) {
+  border-color: var(--ds-color-ink-950);
+  background: var(--ds-color-surface);
+}
+
+.language :global(.language-switch button) {
+  border-radius: var(--ds-radius-pill);
+  color: var(--ds-color-ink-500);
+  background: transparent;
+}
+
+.language :global(.language-switch button:hover:not(.is-active)) {
+  color: var(--ds-color-ink-950);
+  background: var(--ds-color-surface-100);
+}
+
+.language :global(.language-switch button.is-active) {
+  color: var(--ds-color-surface);
+  background: var(--ds-color-ink-950);
+}
+
+.showcaseHeader h1,
+.showcaseHeader h2 {
+  color: var(--ds-color-surface);
+}
+
+.showcaseHeader p {
+  color: rgba(255,255,255,.78);
+}
+
+.metricsCard > header div span,
+.metricGrid article > i,
+.metricGrid article > div > span {
+  color: var(--ds-color-surface);
+  border-color: var(--ds-color-surface);
+}
+
+.metricGrid article > i {
+  background: rgba(255,255,255,.08);
+}
+
+.lengthMeasure i,
+.heightMeasure i {
+  background: var(--ds-color-blue-600);
+}
+
+.lengthMeasure,
+.heightMeasure,
+.lengthTag,
+.heightTag {
+  color: var(--ds-color-surface);
+  border-color: var(--ds-color-surface);
+}
+
+.lengthMeasure i,
+.heightMeasure i {
+  background: var(--ds-color-surface);
+}
+
+.page,
+.loginColumn,
+.showcase {
+  color: var(--ds-color-foreground);
+  background-color: var(--ds-color-surface);
+  font-family: var(--font-ui);
+}
+
+.page { background: var(--ds-color-surface); }
+
+/* Vehicle metrics preview: compact realtime command-center card. */
+.metricsCard {
+  --metrics-bg: var(--ds-color-tech-background);
+  --metrics-surface: var(--ds-color-tech-surface);
+  --metrics-surface-muted: var(--ds-color-tech-surface-muted);
+  --metrics-border: var(--ds-color-tech-border);
+  --metrics-text: var(--ds-color-tech-foreground);
+  --metrics-muted: var(--ds-color-tech-muted);
+  --metrics-cyan: var(--ds-color-brand-cyan);
+  --metrics-yellow: var(--ds-color-brand-yellow);
+  right: 22px;
+  bottom: 14%;
+  width: min(760px, 62%);
+  border: 0;
+  border-radius: 0;
+  background: transparent;
+  box-shadow: none;
+  isolation: isolate;
+}
+
+.metricsCard::before {
+  content: '';
+  position: absolute;
+  z-index: 2;
+  inset: 0 18px auto;
+  height: 1px;
+  background: linear-gradient(90deg, transparent, var(--metrics-cyan), transparent);
+  opacity: .7;
+  pointer-events: none;
+  display: none;
+}
+
+.metricsCard > header {
+  min-height: 68px;
+  padding: 0 18px;
+  border-bottom: 0;
+  background: transparent;
+}
+
+.metricsCard > header div {
+  display: grid;
+  gap: 4px;
+}
+
+.metricsCard > header div span {
+  color: var(--metrics-cyan);
+  font-size: var(--ds-font-size-label);
+  font-weight: 700;
+  letter-spacing: .14em;
+}
+
+.metricsCard > header div strong {
+  margin: 0;
+  color: var(--metrics-text);
+  font-size: var(--ds-font-size-body);
+  font-weight: 700;
+}
+
+.metricsBody {
+  grid-template-columns: minmax(270px, 1.08fr) minmax(250px, .92fr);
+}
+
+.vehicleDiagram {
+  min-height: 250px;
+  padding: 17px 18px 15px;
+  border-right: 0;
+  background: transparent;
+}
+
+.vehicleDiagram > span {
+  color: var(--metrics-cyan);
+  font-size: var(--ds-font-size-label);
+  font-weight: 700;
+  letter-spacing: .16em;
+}
+
+.realisticTruck {
+  min-height: 172px;
+  margin: 12px 0 11px;
+  border: 0;
+  border-radius: var(--ds-radius-card-sm);
+  background-position: 61% 56%;
+  box-shadow: none;
+}
+
+.realisticTruck::after {
+  box-shadow: inset 0 0 34px 12px rgb(3 8 14 / .62);
+}
+
+.pointCloud {
+  opacity: .58;
+  background-image: radial-gradient(circle, var(--metrics-cyan) 1px, transparent 1.3px);
+}
+
+.scanSweep {
+  background: linear-gradient(transparent, var(--metrics-cyan), transparent);
+  box-shadow: 0 0 16px 4px rgb(14 216 245 / .42);
+}
+
+.lengthMeasure,
+.heightMeasure {
+  border-color: var(--metrics-yellow);
+}
+
+.lengthMeasure i,
+.heightMeasure i {
+  background: var(--metrics-yellow);
+}
+
+.lengthTag,
+.heightTag {
+  border: 0;
+  border-radius: 4px;
+  color: var(--metrics-yellow);
+  background: rgb(3 8 14 / .82);
+  font-weight: 700;
+}
+
+.vehicleDiagram > small {
+  color: var(--metrics-muted);
+  font-size: var(--ds-font-size-label);
+  letter-spacing: .12em;
+}
+
+.metricGrid {
+  background: var(--metrics-bg);
+}
+
+.metricGrid article {
+  position: relative;
+  min-height: 62px;
+  padding: 11px 16px;
+  border-bottom-color: var(--metrics-border);
+  background: transparent;
+  transition: background-color var(--ds-duration-fast) var(--ds-ease-standard);
+}
+
+.metricGrid article::before {
+  content: '';
+  position: absolute;
+  inset: 11px auto 11px 0;
+  width: 2px;
+  border-radius: var(--ds-radius-pill);
+  background: var(--metrics-cyan);
+  opacity: 0;
+  transition: opacity var(--ds-duration-fast) var(--ds-ease-standard);
+}
+
+.metricGrid article:hover {
+  background: color-mix(in srgb, var(--metrics-surface-muted) 62%, transparent);
+}
+
+.metricGrid article:hover::before {
+  opacity: .9;
+}
+
+.metricGrid article > i {
+  width: 36px;
+  height: 36px;
+  border-color: color-mix(in srgb, var(--metrics-cyan) 54%, var(--metrics-border));
+  border-radius: var(--ds-radius-card-sm);
+  color: var(--metrics-cyan);
+  background: color-mix(in srgb, var(--metrics-cyan) 8%, transparent);
+}
+
+.metricGrid article > i svg {
+  width: 19px;
+  height: 19px;
+  stroke-width: 1.8;
+}
+
+.metricGrid article > div {
+  gap: 14px;
+}
+
+.metricGrid article > div > span {
+  color: var(--metrics-muted);
+  font-size: var(--ds-font-size-label);
+  font-weight: 700;
+  letter-spacing: .02em;
+}
+
+.metricGrid article strong {
+  color: var(--metrics-text);
+  font-size: var(--ds-font-size-detail-value);
+  font-weight: 800;
+  letter-spacing: -.035em;
+}
+
+.metricGrid article small {
+  margin-left: 5px;
+  color: var(--metrics-muted);
+  font-size: var(--ds-font-size-label);
+  font-weight: 600;
+  letter-spacing: 0;
+}
+
+@media (max-width: 780px) {
+  .metricsCard {
+    right: 16px;
+    bottom: 82px;
+    left: 16px;
+    width: auto;
+  }
+
+  .metricsBody {
+    grid-template-columns: 1fr;
+  }
+
+  .vehicleDiagram {
+    min-height: 215px;
+    border-right: 0;
+    border-bottom-color: var(--metrics-border);
+  }
+
+  .metricGrid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    grid-template-rows: auto;
+  }
+
+  .metricGrid article {
+    min-height: 70px;
+  }
+
+  .metricGrid article:nth-child(odd) {
+    border-right: 1px solid var(--metrics-border);
+  }
+}
+
+@media (max-width: 520px) {
+  .metricsCard > header {
+    min-height: 62px;
+    padding: 0 14px;
+  }
+
+  .vehicleDiagram {
+    min-height: 178px;
+    padding: 14px;
+  }
+
+  .realisticTruck {
+    min-height: 134px;
+    margin: 10px 0 9px;
+  }
+
+  .metricGrid {
+    grid-template-columns: 1fr;
+  }
+
+  .metricGrid article:nth-child(odd) {
+    border-right: 0;
+  }
+}
+
+/* Keep vehicle measurements as a quiet list: icon, label, value. */
+.metricsBody {
+  display: flex;
+  align-items: stretch;
+}
+
+.vehicleDiagram {
+  flex: 1 1 58%;
+  border-right: 0;
+}
+
+.metricList {
+  flex: 1 1 42%;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  gap: var(--ds-space-5);
+  min-width: 0;
+  padding: var(--ds-space-6) var(--ds-space-5);
+  color: var(--ds-color-tech-foreground);
+  background: transparent;
+  font-family: var(--font-ui);
+}
+
+.metricList article {
+  display: flex;
+  align-items: center;
+  gap: var(--ds-space-3);
+  min-height: 0;
+  padding: 0;
+  border: 0;
+  background: transparent;
+}
+
+.metricList article > i {
+  flex: 0 0 auto;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 30px;
+  height: 30px;
+  border: 0;
+  border-radius: var(--ds-radius-card-sm);
+  color: var(--ds-color-brand-cyan);
+  background: transparent;
+}
+
+.metricList article > i svg {
+  width: 20px;
+  height: 20px;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.8;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+.metricList article > div {
+  flex: 1;
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: var(--ds-space-4);
+  min-width: 0;
+}
+
+.metricList article > div > span {
+  color: var(--ds-color-tech-muted);
+  font-size: var(--ds-font-size-label);
+  font-weight: var(--ds-font-weight-label);
+}
+
+.metricList article strong {
+  color: var(--ds-color-tech-foreground);
+  font-size: var(--ds-font-size-detail-value);
+  font-weight: var(--ds-font-weight-value);
+  letter-spacing: -.035em;
+  white-space: nowrap;
+}
+
+.metricList article small {
+  margin-left: var(--ds-space-1);
+  color: var(--ds-color-tech-muted);
+  font-size: var(--ds-font-size-label);
+  font-weight: var(--ds-font-weight-label);
+  letter-spacing: 0;
+}
+
+@media (max-width: 780px) {
+  .metricsBody {
+    flex-direction: column;
+  }
+
+  .vehicleDiagram {
+    flex-basis: auto;
+  }
+
+  .metricList {
+    flex-basis: auto;
+    gap: var(--ds-space-4);
+    padding: var(--ds-space-5) var(--ds-space-6) var(--ds-space-6);
+  }
+}
+
+@media (max-width: 520px) {
+  .metricList {
+    gap: var(--ds-space-4);
+    padding: var(--ds-space-4) var(--ds-space-5) var(--ds-space-5);
+  }
+}

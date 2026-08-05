@@ -1,12 +1,41 @@
-
-dist/
-
-public/
-
+# Dependencies
 node_modules/
+**/node_modules/
 
+# Codex/workspace metadata
+.codex/
+
+# Local environment and credentials
+.env
+.env.*
+!.env.example
+web/.env.local
+
+# Build output
+dist/
+**/dist/
+web/.next/
+web/.next-dev/
+web/.swc/
+
+# Runtime data and generated uploads
+public/lpr/images/
+public/lpr/crops/
+public/sensor/img/
+public/sensor/pcd/
+public/overview/
+uploads/
 dump/
-
 backup/
+.tmp/
 
-*.lock
+# Logs and local files
+*.log
+logs.text
+
+# OS/editor files
+.DS_Store
+Thumbs.db
+.vscode/*
+!.vscode/extensions.json
+!.vscode/settings.example.json

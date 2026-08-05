@@ -6,7 +6,8 @@ These instructions apply to the entire `3Dservice` repository.
 
 ## Project context
 
-This is a legacy Node.js/TypeScript 3D vehicle-processing service. It:
+This is a legacy TypeScript 3D vehicle-processing service running on the
+intentionally selected Node.js 24 runtime. It:
 
 - receives 3D Sensor events over TCP/XML
 - receives PCD files through FTP
@@ -115,7 +116,10 @@ Require explicit user approval before:
 
 ## Build and validation
 
-The project targets an old Node.js/TypeScript stack. Do not upgrade dependencies or runtime as an incidental part of performance work.
+The project keeps a legacy TypeScript/dependency stack but intentionally targets
+Node.js 24 (`>=24 <25`). Do not change that runtime range, or upgrade dependencies,
+as an incidental part of performance work. Treat any future runtime migration as
+a dedicated, explicitly approved change. See `docs/NODE24_RUNTIME.md`.
 
 Preferred checks:
 

@@ -1,0 +1,69 @@
+.workspace { display: grid; gap: 18px; width: 100%; max-width: 1680px; margin: 0 auto; color: var(--ds-color-foreground); }
+.pageHeader { align-items: center; padding: 4px 0 8px; }
+.controlPanel { display: grid; grid-template-columns: 1fr 1.4fr auto; gap: 20px; align-items: end; padding: 16px; border: var(--ds-card-border); border-radius: var(--ds-card-radius); background: var(--ds-color-surface); box-shadow: var(--ds-shadow-card); }
+.filterPanel { display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); gap: 10px; padding: 14px; border: var(--ds-card-border); border-radius: var(--ds-card-radius); background: var(--ds-color-surface); box-shadow: var(--ds-shadow-card); }
+.filterPanel label { display: grid; gap: 5px; min-width: 0; }
+.filterPanel label span { color: var(--ds-color-foreground-secondary); font-size: var(--ds-font-size-label); font-weight: var(--ds-font-weight-label); }
+.filterPanel input, .filterPanel select { min-width: 0; min-height: var(--ds-control-height); padding: 0 9px; border: var(--ds-card-border); border-radius: var(--ds-radius-control); color: var(--ds-color-foreground); background: var(--ds-color-surface); font-size: var(--ds-font-size-body-sm); }
+.filterPanel > button { width: 100%; min-height: var(--ds-control-height-primary); }
+.controlPanel > div { display: grid; gap: 8px; }
+.controlPanel > div > span { color: var(--ds-color-foreground-secondary); font-size: var(--ds-font-size-label); font-weight: var(--ds-font-weight-label); }
+.controlPanel p { margin: 0; color: var(--ds-color-foreground-muted); font-size: var(--ds-font-size-body-sm); }
+.choiceGroup { display: flex; flex-wrap: wrap; gap: 8px 14px; }
+.choiceGroup label { display: inline-flex; align-items: center; gap: 6px; color: var(--ds-color-foreground); font-size: var(--ds-font-size-body-sm); cursor: pointer; }
+.choiceGroup input { accent-color: var(--ds-color-primary); }
+.choiceGroup input:disabled + * { opacity: .5; }
+.printMeta { display: grid; justify-items: end; gap: 5px; color: var(--ds-color-foreground-muted); font-size: var(--ds-font-size-label); white-space: nowrap; }
+.printMeta strong { color: var(--ds-color-foreground); font-size: var(--ds-font-size-body-sm); }
+.loading, .empty { padding: 44px; border: var(--ds-card-border); border-radius: var(--ds-card-radius); color: var(--ds-color-foreground-muted); background: var(--ds-color-surface); text-align: center; }
+.printOutput { display: grid; gap: 24px; padding: 24px; border: var(--ds-card-border); border-radius: var(--ds-card-radius); background: var(--ds-color-surface); box-shadow: var(--ds-shadow-card); }
+.printHeading { display: grid; gap: 4px; margin-bottom: 14px; }
+.printHeading span { color: var(--ds-color-foreground-secondary); font-size: var(--ds-font-size-label); font-weight: var(--ds-font-weight-label); letter-spacing: .08em; text-transform: uppercase; }
+.printHeading h2 { margin: 0; color: var(--ds-color-foreground); font-size: 1.25rem; }
+.printHeading p { margin: 0; color: var(--ds-color-foreground-muted); font-size: var(--ds-font-size-body-sm); }
+.tableSection { min-width: 0; }
+.tableSection :global([class*="tableCard"]) { min-width: 0; overflow: hidden; }
+.tableSection :global([class*="tableScroll"]) { overflow-x: auto; }
+.detailHost { position: relative; z-index: 20; }
+
+/* Print preview is an output surface, not another dashboard panel. */
+.workspace { background: var(--ds-color-background); }
+.screenOnly .pageHeader,
+.filterPanel,
+.controlPanel { border-radius: var(--ds-radius-card-sm); box-shadow: none; }
+.printOutput { border-radius: var(--ds-radius-card-sm); box-shadow: none; }
+
+@media (max-width: 900px) {
+  .filterPanel { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+  .controlPanel { grid-template-columns: 1fr; align-items: start; }
+  .printMeta { justify-items: start; }
+}
+
+@media (max-width: 560px) {
+  .filterPanel { grid-template-columns: 1fr; }
+  .printOutput { padding: 14px; }
+  .tableSection { overflow-x: auto; }
+  .tableSection :global([class*="transactionTable"]) { min-width: 850px; }
+}
+
+@media print {
+  @page reportTable { size: A4 landscape; margin: 8mm; }
+  @page reportDetail { size: A4 portrait; margin: 10mm; }
+  .screenOnly { display: none !important; }
+  .workspace { display: block; max-width: none; margin: 0; color: #111; }
+  .printOutput { display: block; padding: 0; border: 0; border-radius: 0; box-shadow: none; background: #fff; }
+  .tableSection { page: reportTable; }
+  .detailHost { page: reportDetail; }
+  .tableSection :global([class*="tableCard"]) { border: 0; border-radius: 0; box-shadow: none; overflow: visible; }
+  .tableSection :global([class*="tableScroll"]) { overflow: visible; }
+  .tableSection :global([class*="transactionTable"]) { width: 100%; min-width: 0; table-layout: fixed; }
+  .tableSection :global([class*="transactionTable"]) thead { display: table-header-group; }
+  .tableSection :global([class*="transactionTable"]) tbody tr { break-inside: avoid; }
+  .tableSection :global([class*="transactionTable"]) th,
+  .tableSection :global([class*="transactionTable"]) td { padding: 4px 5px; font-size: 8px; }
+  .tableSection :global([class*="mediaFigure"]) img,
+  .tableSection :global([class*="mediaFigure"] [class*="mediaFallback"]) { width: 22mm; height: 15mm; }
+  .tableSection :global([class*="ocrPreview"]) img,
+  .tableSection :global([class*="ocrPreview"] [class*="mediaFallback"]) { width: 18mm; height: 11mm; }
+  body:has(.detailDialog) .printOutput { display: none !important; }
+}

@@ -1,0 +1,188 @@
+.readOnlyReference{display:grid;gap:6px;padding:11px;border:1px dashed var(--ds-color-border-emphasis);border-radius:8px;background:#0d141d}.readOnlyReference span{font-size:.72rem;font-weight:800}.readOnlyReference strong{font-size:.72rem}.readOnlyReference small{color:var(--ds-color-foreground-muted);font-size:.64rem;line-height:1.45}.listHeader{display:flex;align-items:flex-end;justify-content:space-between;gap:20px}.listHeader span{color:var(--ds-color-foreground-secondary);font-size:.64rem;font-weight:800;letter-spacing:.1em}.listHeader h2{margin:4px 0;color:var(--ds-color-foreground);font-size:1.15rem}.listHeader p{margin:0;color:var(--ds-color-foreground-muted);font-size:.72rem}.listHeader button{min-height:42px;border:0;border-radius:9px;padding:0 16px;color:#070a0d;background:var(--ds-color-primary);font-weight:800;cursor:pointer}.multiActions{gap:9px}.multiActions .dangerButton{border:1px solid #e2aaa5;color:#ff9b91;background:#080d14}@media(max-width:800px){.listHeader{align-items:flex-start;flex-direction:column}.listHeader button{width:100%}.multiActions{align-items:stretch;flex-direction:column-reverse}.multiActions button{width:100%}}
+
+/* Settings selectors: replace comma-separated memory work with visible choices. */
+.selectorGroup { grid-column: 1 / -1; display: grid; gap: 10px; margin: 0; padding: 14px; border: 1px solid var(--ds-color-border-default); border-radius: 8px; background: var(--ds-color-surface-muted); }
+.selectorGroup legend { padding: 0 4px; color: var(--ds-color-foreground); font-size: .72rem; font-weight: 800; }
+.selectorHeading { display: flex; align-items: center; justify-content: space-between; gap: 12px; }
+.selectorHeading > div { display: grid; gap: 3px; }
+.selectorHeading span { color: var(--ds-color-foreground); font-size: .76rem; font-weight: 800; }
+.selectorHeading small { color: var(--ds-color-foreground-muted); font-size: .64rem; }
+.selectorHeading > strong { min-width: 28px; padding: 4px 7px; border-radius: 99px; color: var(--ds-color-primary); background: var(--ds-color-surface); font-size: .68rem; text-align: center; }
+.optionGrid { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 8px; }
+.optionCard,
+.directionCard { min-height: 44px; display: flex; align-items: center; gap: 9px; padding: 8px 10px; border: 1px solid var(--ds-color-border-default); border-radius: 7px; color: var(--ds-color-foreground-secondary); background: var(--ds-color-surface); cursor: pointer; }
+.optionCard:hover,
+.directionCard:hover { border-color: var(--ds-color-status-processing); background: var(--ds-color-status-processing-bg); }
+.optionCardSelected,
+.directionCardSelected { border-color: var(--ds-color-primary); color: var(--ds-color-foreground); background: var(--ds-color-surface); box-shadow: inset 3px 0 0 var(--ds-color-primary); }
+.optionCard input,
+.directionCard input { width: 16px; height: 16px; flex: 0 0 auto; accent-color: var(--ds-color-primary); }
+.optionCard > span { display: grid; min-width: 0; gap: 2px; }
+.optionCard strong { color: var(--ds-color-foreground); font-size: .72rem; font-variant-numeric: tabular-nums; }
+.optionCard small { overflow: hidden; color: var(--ds-color-foreground-secondary); font-size: .62rem; text-overflow: ellipsis; white-space: nowrap; }
+.selectorHelp { color: var(--ds-color-foreground-muted); font-size: .64rem; line-height: 1.45; }
+.customCodeField,
+.customDirection { display: grid; grid-template-columns: minmax(130px, .35fr) minmax(0, 1fr); align-items: center; gap: 10px; }
+.customCodeField span,
+.customDirection span { color: var(--ds-color-foreground-secondary); font-size: .68rem; font-weight: 700; }
+.customCodeField input,
+.customDirection input { min-height: 38px; width: 100%; box-sizing: border-box; border: 1px solid var(--ds-color-border-emphasis); border-radius: 6px; padding: 0 10px; color: var(--ds-color-foreground); background: var(--ds-color-surface); font: inherit; font-size: .72rem; }
+.customCodeField input:focus,
+.customDirection input:focus { border-color: var(--ds-color-status-processing); outline: 3px solid var(--ds-color-status-processing-bg); }
+.directionOptions { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; }
+.directionCard { justify-content: center; }
+.lanePicker { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 8px; padding: 10px; border: 1px solid var(--ds-color-border-default); border-radius: 10px; background: var(--ds-color-surface-muted); }
+.lanePicker button { min-height: 58px; display: grid; align-content: center; gap: 4px; border: 1px solid var(--ds-color-border-default); border-radius: 8px; padding: 9px 12px; color: var(--ds-color-foreground-secondary); background: var(--ds-color-surface); text-align: left; cursor: pointer; }
+.lanePicker button:hover { border-color: var(--ds-color-status-processing); background: var(--ds-color-status-processing-bg); }
+.lanePicker button:focus-visible { outline: 3px solid var(--ds-color-status-processing-bg); outline-offset: 1px; }
+.lanePicker button span { color: var(--ds-color-foreground); font-size: .76rem; font-weight: 800; }
+.lanePicker button small { color: var(--ds-color-foreground-muted); font-size: .62rem; }
+.lanePicker button > svg { color: var(--ds-color-foreground-secondary); }
+.lanePicker button small { display: inline-flex; align-items: center; gap: 4px; }
+.lanePicker button small svg { color: var(--ds-color-status-success); }
+.lanePicker button small svg[data-icon-name="alertTriangle"] { color: var(--ds-color-status-warning); }
+.lanePicker .lanePickerActive { border-color: var(--ds-color-primary); background: var(--ds-color-surface); box-shadow: inset 3px 0 0 var(--ds-color-primary); }
+.formGroup { grid-column: 1 / -1; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 14px; padding: 15px; border: 1px solid var(--ds-color-border-default); border-radius: 9px; background: var(--ds-color-surface-muted); }
+.formGroup > .groupHeading { grid-column: 1 / -1; display: grid; gap: 3px; padding-bottom: 2px; }
+.groupHeading span { color: var(--ds-color-foreground); font-size: .78rem; font-weight: 800; }
+.groupHeading small { color: var(--ds-color-foreground-muted); font-size: .64rem; line-height: 1.4; }
+.advancedGroup { grid-column: 1 / -1; border: 1px solid var(--ds-color-border-default); border-radius: 9px; background: var(--ds-color-surface-muted); }
+.advancedGroup summary { min-height: 48px; display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 0 15px; color: var(--ds-color-foreground); cursor: pointer; list-style: none; }
+.advancedGroup summary::-webkit-details-marker { display: none; }
+.advancedGroup summary::after { content: '+'; color: var(--ds-color-foreground-muted); font-size: 1rem; font-weight: 700; }
+.advancedGroup[open] summary::after { content: '−'; }
+.advancedGroup summary span { font-size: .78rem; font-weight: 800; }
+.advancedGroup summary small { margin-left: auto; color: var(--ds-color-foreground-muted); font-size: .64rem; }
+.advancedGroup > .selectorGroup { margin: 0 15px 14px; }
+@media (max-width: 800px) { .optionGrid { grid-template-columns: repeat(2, minmax(0, 1fr)); }.directionOptions { grid-template-columns: 1fr; }.customCodeField, .customDirection { grid-template-columns: 1fr; gap: 5px; } }
+.compactGroup { margin: 0; }
+.loading, .unsaved { display: flex; align-items: center; gap: 8px; padding: 10px 13px; border-radius: 9px; font-size: .72rem; }
+.loading { color: var(--ds-color-foreground-secondary); border: 1px solid var(--ds-color-border-default); background: var(--ds-color-surface-muted); }
+.unsaved { color: #9a3412; border: 1px solid #fed7aa; background: #fff7ed; font-weight: 700; }
+.accessibleTabs button { min-height: 44px; }
+@media (max-width: 800px) {
+  .formGroup { grid-template-columns: 1fr; }
+  .advancedGroup summary { align-items: flex-start; flex-direction: column; justify-content: center; gap: 3px; padding: 10px 15px; }
+  .advancedGroup summary small { margin-left: 0; }
+  .lanePicker { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+}
+@media (prefers-reduced-motion: reduce) {
+  .lanePicker button, .optionCard, .directionCard { transition: none !important; }
+}
+
+/* Settings controls use the same workspace form scale on every tab. */
+.selectorGroup,
+.formGroup,
+.advancedGroup,
+.lanePicker,
+.readOnlyReference { font-family: var(--font-ui); }
+.selectorGroup legend,
+.selectorHeading span,
+.groupHeading span,
+.advancedGroup summary span,
+.listHeader h2 { font-size: var(--ds-font-size-section-title); line-height: var(--ds-line-height-tight); }
+.selectorHeading small,
+.selectorHelp,
+.optionCard small,
+.groupHeading small,
+.advancedGroup summary small,
+.lanePicker button small,
+.readOnlyReference small,
+.listHeader p { font-size: var(--ds-font-size-label); line-height: var(--ds-line-height-body); }
+.optionCard strong,
+.lanePicker button span,
+.customCodeField span,
+.customDirection span { font-size: var(--ds-font-size-body-sm); }
+.customCodeField input,
+.customDirection input,
+.loading,
+.unsaved { font-size: var(--ds-font-size-body-sm); }
+.unsaved { color: var(--ds-color-status-warning); border-color: var(--ds-color-status-warning-bg); background: var(--ds-color-status-warning-bg); }
+
+/* Component-owned presentation rules. */
+
+
+.readOnlyReference {
+  color: var(--ds-color-foreground);
+  border-color: var(--ds-color-border-default);
+  background: var(--ds-color-surface);
+  box-shadow: none;
+}
+
+.listHeader h2 {
+  color: var(--ds-color-foreground);
+}
+
+.listHeader p,
+.readOnlyReference small {
+  color: var(--ds-color-foreground-muted);
+}
+
+.listHeader > div + button {
+  color: var(--ds-color-surface);
+  border-color: var(--ds-color-primary);
+  background: var(--ds-color-primary);
+}
+
+.listHeader > div + button:hover:not(:disabled) {
+  color: var(--ds-color-surface);
+  border-color: var(--ds-color-primary-hover);
+  background: var(--ds-color-primary-hover);
+}
+
+.dangerButton {
+  color: var(--ds-color-status-error);
+  border: 1px solid var(--ds-color-status-error);
+  background: var(--ds-color-status-error-bg);
+}
+
+.dangerButton:hover:not(:disabled) {
+  color: var(--ds-color-surface);
+  border-color: var(--ds-color-status-error);
+  background: var(--ds-color-status-error);
+}
+.multiActions .restartButton {
+  color: var(--ds-color-status-warning);
+  border: 1px solid var(--ds-color-status-warning);
+  background: var(--ds-color-status-warning-bg);
+}
+.multiActions .restartButton:hover:not(:disabled) {
+  color: var(--ds-color-surface);
+  border-color: var(--ds-color-status-warning);
+  background: var(--ds-color-status-warning);
+}
+
+/* Settings uses the same control/status scale as the workspace reports. */
+.selectorGroup,
+.formGroup,
+.advancedGroup,
+.readOnlyReference,
+.lanePicker { font-family: var(--font-ui); }
+.optionCard,
+.directionCard,
+.advancedGroup,
+.readOnlyReference { border-radius: var(--ds-radius-card); border-color: var(--ds-color-border-default); background: var(--ds-color-surface); box-shadow: var(--ds-shadow-card); }
+.optionCard small,
+.selectorHelp,
+.groupHeading small,
+.advancedGroup summary small,
+.readOnlyReference small { color: var(--ds-color-foreground-muted); font-size: var(--ds-font-size-label); }
+.optionCard strong,
+.groupHeading span,
+.advancedGroup summary span { color: var(--ds-color-foreground); font-size: var(--ds-font-size-body-sm); font-weight: var(--ds-font-weight-heading); }
+.customCodeField input,
+.customDirection input { min-height: var(--ds-control-height); border: var(--ds-card-border); border-radius: var(--ds-radius-control); color: var(--ds-color-foreground); background: var(--ds-color-surface); }
+.loading,
+.unsaved { border-radius: var(--ds-radius-card-sm); font-size: var(--ds-font-size-body-sm); }
+.loading { color: var(--ds-color-status-processing); border-color: var(--ds-color-status-processing); background: var(--ds-color-status-processing-bg); }
+.unsaved { color: var(--ds-color-status-warning); border-color: var(--ds-color-status-warning); background: var(--ds-color-status-warning-bg); }
+
+/* Typography contract: settings helpers use the shared label/body scale. */
+.groupHeading small,
+.advancedGroup summary small,
+.readOnlyReference small { font-size: var(--ds-font-size-label); }
+.optionCard strong,
+.groupHeading span,
+.advancedGroup summary span,
+.loading,
+.unsaved { font-size: var(--ds-font-size-body-sm); }

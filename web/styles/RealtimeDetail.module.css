@@ -1,0 +1,2415 @@
+.inlineIcon {
+  width: 16px;
+  height: 16px;
+  flex: 0 0 auto;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.7;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  vertical-align: -3px;
+  margin-right: 4px;
+}
+
+.recentHeader button svg {
+  width: 14px;
+  height: 14px;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.7;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+.recentVehicles {
+  overflow: hidden;
+  border: 1px solid var(--ui-border);
+  background: var(--ui-surface);
+}
+
+.recentHeader {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  padding: 14px 16px;
+  border-bottom: 1px solid var(--ui-border);
+}
+
+.recentHeader span {
+  color: var(--ui-text-muted);
+  font-size: 9px;
+  font-weight: 800;
+  letter-spacing: .1em;
+}
+
+.recentHeader h2 {
+  margin: 3px 0 0;
+  color: var(--ui-text);
+  font-size: 15px;
+}
+
+.newLiveButton {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  min-height: 36px;
+  border: 1px solid var(--ui-primary);
+  padding: 0 11px;
+  color: #fff;
+  background: var(--ui-primary);
+  cursor: pointer;
+  font-size: 10px;
+  font-weight: 800;
+}
+
+.newLiveButton:hover { background: var(--ui-primary-hover); }
+
+@media (max-width: 520px) {
+  .recentHeader { align-items: flex-start; flex-direction: column; }
+}
+
+.recentFilters {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  flex-wrap: wrap;
+  padding: 8px 10px;
+  border-bottom: 1px solid var(--ui-border);
+  background: #fff;
+}
+
+.recentSearch,
+.recentSelect {
+  display: grid;
+  gap: 5px;
+}
+
+.recentSearch {
+  position: relative;
+  flex: 1 1 260px;
+}
+
+.recentSearch > svg {
+  position: absolute;
+  bottom: 9px;
+  left: 10px;
+  width: 15px;
+  height: 15px;
+  color: var(--ui-text-muted);
+}
+
+.recentSearch input,
+.recentSelect select {
+  min-height: 30px;
+  border: 1px solid var(--ui-border-strong);
+  border-radius: 3px;
+  color: var(--ui-text);
+  background: #fff;
+  font-size: 9px;
+}
+
+.recentSearch input { width: 100%; padding: 0 10px 0 29px; }
+.recentSelect select { min-width: 94px; padding: 0 7px; }
+.recentSearch input:focus,
+.recentSelect select:focus { border-color: var(--ui-primary); outline: 2px solid rgba(17,17,17,.12); }
+
+.recentToday {
+  min-height: 30px;
+  display: inline-flex;
+  align-items: center;
+  padding: 0 8px;
+  border: 1px solid var(--ui-border);
+  color: var(--ui-text-secondary);
+  background: var(--ui-surface-muted);
+  font-size: 9px;
+  font-weight: 800;
+}
+
+.clearFilters {
+  min-height: 30px;
+  border: 1px solid var(--ui-primary);
+  padding: 0 11px;
+  color: #fff;
+  background: var(--ui-primary);
+  cursor: pointer;
+  font-size: 8px;
+  font-weight: 800;
+}
+
+.recentCount { margin-left: auto; color: var(--ui-text-muted); font-size: 8px; white-space: nowrap; }
+.provinceText { color: #1e293b !important; font-weight: 700; }
+
+/* Keep OCR evidence and its text in the same horizontal group. */
+
+.srOnly {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  padding: 0;
+  margin: -1px;
+  overflow: hidden;
+  clip: rect(0, 0, 0, 0);
+  white-space: nowrap;
+  border: 0;
+}
+
+/* Full vehicle detail popup */
+.detailDialog {
+  --ui-text: #092348;
+  --ui-text-secondary: #385577;
+  --ui-text-muted: #5f7593;
+  --ui-border: #d9e3ef;
+  --ui-border-strong: #9eb2cb;
+  --ui-surface-muted: #f5f8fc;
+  --ui-primary: #0b2345;
+  --ui-primary-hover: #163a67;
+  --status-success: var(--ds-color-status-success);
+  --status-success-bg: var(--ds-color-status-success-bg);
+  --status-processing: var(--ds-color-status-processing);
+  --status-processing-bg: var(--ds-color-status-processing-bg);
+}
+
+.dialogBackdrop {
+  position: fixed;
+  z-index: 50;
+  inset: 0;
+  display: grid;
+  place-items: center;
+  padding: 24px;
+  background: rgba(15,23,42,.66);
+  backdrop-filter: blur(3px);
+}
+
+.detailDialog {
+  width: min(1180px, 100%);
+  max-height: calc(100vh - 48px);
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+  border: 1px solid #cbd5e1;
+  background: #fff;
+  box-shadow: 0 24px 70px rgba(15,23,42,.28);
+}
+
+.dialogHeader {
+  min-height: 72px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 18px;
+  padding: 12px 16px;
+  border-bottom: 1px solid var(--ui-border);
+  background: #fff;
+}
+
+.dialogIdentity { min-width: 0; display: flex; align-items: center; gap: 12px; }
+.dialogIdentity h2 { margin: 0; color: var(--ui-text); font-size: 24px; line-height: 1; }
+.dialogIdentity p { margin: 5px 0 0; color: var(--ui-text-muted); font-size: 10px; }
+.dialogTag { display: inline-flex; align-items: center; min-height: 24px; padding: 0 8px; color: #fff; font-size: 8px; font-weight: 900; letter-spacing: .08em; }
+.dialogTagHistory { background: #475569; }
+
+.dialogActions { display: flex; align-items: center; gap: 6px; }
+.dialogActions button { min-height: 32px; display: inline-flex; align-items: center; gap: 4px; border: 1px solid var(--ui-border-strong); padding: 0 8px; color: var(--ui-text-secondary); background: #fff; cursor: pointer; font-size: 9px; font-weight: 800; }
+.dialogActions button:hover:not(:disabled) { color: #fff; border-color: #111; background: #111; }
+.dialogActions button:disabled { cursor: not-allowed; opacity: .4; }
+.dialogActions svg { width: 13px; height: 13px; fill: none; stroke: currentColor; stroke-width: 1.7; }
+.dialogActions .dialogClose { width: 32px; justify-content: center; padding: 0; color: #fff; border-color: #111; background: #111; }
+.dialogPrint { color: #fff !important; border-color: #000 !important; background: #000 !important; }
+
+.dialogBody { display: grid; grid-template-columns: minmax(0,1.35fr) minmax(300px,.85fr); gap: 12px; overflow: auto; padding: 14px; background: #f8fafc; }
+.dialogViewerPanel,
+.dialogSummaryPanel,
+.dialogEvidenceCard,
+.dialogPipeline { min-width: 0; border: 1px solid var(--ui-border); background: #fff; }
+.dialogViewerPanel { min-height: 410px; display: flex; flex-direction: column; overflow: hidden; }
+.dialogViewerPanel :global([class*="PointCloudViewer_viewer"]) { flex: 1; min-height: 350px; }
+.dialogViewerPanel :global([class*="PointCloudViewer_frame"]) { min-height: 300px; }
+.dialogSectionHead,
+.dialogSummaryHeader { min-height: 42px; display: flex; align-items: center; justify-content: space-between; gap: 8px; padding: 0 11px; border-bottom: 1px solid var(--ui-border); }
+.dialogSectionHead > span,
+.dialogSummaryHeader > span { color: var(--ui-text-muted); font-size: 8px; font-weight: 900; letter-spacing: .08em; }
+.dialogSummaryPanel { padding-bottom: 10px; }
+.dialogPlate { display: grid; gap: 3px; padding: 15px 14px 12px; border-bottom: 1px solid var(--ui-border); }
+.dialogPlate span { color: var(--ui-text-muted); font-size: 9px; }
+.dialogPlate strong { color: var(--ui-text); font-size: 30px; letter-spacing: .02em; }
+.dialogPlate small { color: var(--ui-text-secondary); font-size: 10px; }
+.dialogFacts { display: grid; grid-template-columns: 1fr 1fr; gap: 1px; margin: 12px 14px; border: 1px solid var(--ui-border); background: var(--ui-border); }
+.dialogFacts div { display: grid; gap: 3px; padding: 9px; background: #f8fafc; }
+.dialogFacts div > span { display: inline-flex; align-items: center; gap: 5px; }
+.dialogFacts div > span svg { width: 13px; height: 13px; margin: 0; }
+.dialogFacts span,
+.dialogMeasurements > span { color: var(--ui-text-muted); font-size: 8px; }
+.dialogFacts strong { color: var(--ui-text); font-size: 11px; }
+.dialogMeasurements { padding: 0 14px; }
+.dialogMeasurements > span { display: flex; align-items: center; gap: 6px; margin-bottom: 7px; font-weight: 900; letter-spacing: .08em; }
+.dialogSectionHead > span,
+.dialogSummaryHeader > span { display: inline-flex; align-items: center; gap: 6px; }
+.dialogSectionHead > span svg,
+.dialogSummaryHeader > span svg,
+.dialogMeasurements > span svg { width: 14px; height: 14px; margin-right: 0; vertical-align: 0; }
+.dialogMeasurements > div { display: grid; grid-template-columns: repeat(3,1fr); gap: 5px; }
+.dialogMeasurements > div > div { display: grid; gap: 3px; padding: 8px 6px; border: 1px solid var(--ui-border); background: var(--ui-surface-muted); }
+.dialogMeasurements small { display: inline-flex; align-items: center; gap: 4px; color: var(--ui-text-muted); font-size: 8px; }
+.dialogMeasurements small svg { width: 12px; height: 12px; margin: 0; }
+.dialogMeasurements strong { color: var(--ui-text); font-size: 13px; }
+.dialogIdentityLine { display: grid; gap: 4px; margin: 12px 14px 0; padding-top: 10px; border-top: 1px solid var(--ui-border); }
+.dialogIdentityLine span { display: inline-flex; align-items: center; gap: 5px; color: var(--ui-text-muted); font-size: 9px; font-weight: 800; letter-spacing: .06em; text-transform: uppercase; }
+.dialogIdentityLine span svg { width: 13px; height: 13px; margin: 0; }
+.dialogIdentityLine strong { overflow: hidden; color: var(--ui-text); font-size: 10px; text-overflow: ellipsis; white-space: nowrap; }
+.dialogSuccess,
+.dialogProcessing { display: inline-flex; padding: 4px 6px; font-size: 8px; font-weight: 900; }
+.dialogSuccess { color: var(--status-success); background: var(--status-success-bg); }
+.dialogProcessing { color: var(--status-processing); background: var(--status-processing-bg); }
+
+.dialogEvidence { grid-column: 1 / -1; display: grid; grid-template-columns: 1.1fr 1fr .9fr; gap: 12px; }
+.dialogEvidenceCard { min-width: 0; overflow: hidden; }
+.dialogEvidenceCard > img { width: 100%; height: 205px; display: block; object-fit: contain; background: #0f172a; }
+.dialogPrintEvidence { display: none; }
+.dialogPrintEvidenceCard { min-width: 0; overflow: hidden; border: 1px solid var(--ui-border); background: #fff; }
+.dialogPrintEvidenceCard > strong { display: block; padding: 8px 10px; border-bottom: 1px solid var(--ui-border); color: var(--ui-text); font-size: 9px; letter-spacing: .08em; }
+.dialogPrintEvidenceCard > img { width: 100%; height: 150px; display: block; object-fit: contain; background: #000; }
+.dialogPrintEvidenceCard > span { display: block; padding: 6px 10px; color: var(--ui-text-secondary); font-size: 10px; font-weight: 700; }
+.dialogOcrImage { height: 142px; display: grid; place-items: center; padding: 10px; background: #0f172a; }
+.dialogOcrImage img { width: 100%; height: 100%; object-fit: contain; }
+.dialogOcrResult { display: grid; gap: 2px; padding: 9px 11px; }
+.dialogOcrResult strong { color: var(--ui-text); font-size: 20px; }
+.dialogOcrResult span,
+.dialogOcrResult small { color: var(--ui-text-muted); font-size: 9px; }
+.dialogOcrResult .provinceText,
+.dialogPlate .provinceText { color: #1e293b !important; font-weight: 700; }
+.dialogEmpty { display: grid; place-items: center; gap: 6px; min-height: 100px; color: var(--ui-text-muted); font-size: 9px; }
+.dialogEmpty svg { width: 22px; height: 22px; fill: none; stroke: currentColor; stroke-width: 1.6; }
+
+.dialogPipeline { padding-bottom: 10px; }
+.dialogPipeline ol { display: grid; grid-template-columns: repeat(4,1fr); gap: 8px; margin: 10px 11px 11px; padding: 0; list-style: none; }
+.dialogPipeline li { min-width: 0; min-height: 48px; display: flex; justify-content: center; align-items: center; gap: 7px; padding: 8px 9px; border: 1px solid var(--ui-border); background: var(--ui-surface-muted); }
+.dialogPipeline li > span:nth-child(2) { min-width: 0; overflow: hidden; color: var(--ui-text); font-size: 8px; text-overflow: ellipsis; white-space: nowrap; }
+.dialogPipeline li small { align-self: center; padding: 3px 6px; border: 1px solid currentColor; border-radius: 999px; color: var(--ui-text-muted); font-size: 7px; font-weight: 800; text-transform: uppercase; white-space: nowrap; }
+.dialogStageIcon { display: grid; place-items: center; width: 17px; height: 17px; color: var(--ui-text-secondary); }
+.dialogStageIcon svg { width: 15px; height: 15px; fill: none; stroke: currentColor; stroke-width: 1.5; }
+
+/* The point-cloud canvas stays dark; its controls use the light reference palette. */
+.dialogViewerPanel :global([class*="PointCloudViewer_toolbar"]) {
+  border-bottom-color: #182a40;
+  background: #05080d;
+}
+.dialogViewerPanel :global([class*="PointCloudViewer_toolbar"]) button {
+  border-color: #fff;
+  border-radius: 4px;
+  color: #092348;
+  background: #fff;
+}
+.dialogViewerPanel :global([class*="PointCloudViewer_toolbar"]) button:hover:not(:disabled) {
+  border-color: #d9e3ef;
+  color: #092348;
+  background: #eaf2fb;
+}
+
+/* Accessibility and readability pass for the live vehicle detail dialog. */
+.detailDialog button:focus-visible,
+.detailDialog [tabindex]:focus-visible { outline: 3px solid #2563eb; outline-offset: 3px; }
+.dialogActions button { min-height: 40px; padding-inline: 11px; font-size: 11px; }
+.dialogActions .dialogClose { width: 40px; }
+.dialogSectionHead,
+.dialogSummaryHeader { min-height: 48px; }
+.dialogSectionHead > span,
+.dialogSummaryHeader > span { color: #475569; font-size: 10px; }
+.dialogSuccess,
+.dialogProcessing { padding: 6px 9px; font-size: 10px; }
+.dialogPlate span { font-size: 11px; }
+.dialogPlate small { font-size: 11px; }
+.dialogFacts span,
+.dialogMeasurements > span { font-size: 10px; }
+.dialogFacts strong { font-size: 13px; }
+.dialogMeasurements strong { font-size: 15px; }
+.dialogOcrResult span,
+.dialogOcrResult small { font-size: 11px; }
+.dialogEmpty { font-size: 11px; }
+.dialogPipeline li > span:nth-child(2) { font-size: 10px; }
+.dialogPipeline li small { font-size: 9px; }
+.dialogStageIcon { width: 20px; height: 20px; }
+.dialogStageIcon svg { width: 18px; height: 18px; }
+.dialogSectionHead .pipelineSummary { margin-left: auto; padding: 4px 7px; border: 1px solid #93c5fd; border-radius: 99px; color: #1d4ed8; background: #eff6ff; font-size: 9px; font-weight: 800; white-space: nowrap; }
+.dialogSectionHead .pipelineSummary[data-state="success"] { border-color: var(--status-success); color: var(--status-success); background: var(--status-success-bg); }
+.dialogSectionHead .pipelineSummary[data-state="processing"] { border-color: var(--status-processing); color: var(--status-processing); background: var(--status-processing-bg); }
+.dialogSectionHead .pipelineSummary[data-state="waiting"] { border-color: var(--ui-border-strong); color: var(--ui-text-secondary); background: var(--ui-surface-muted); }
+.dialogPipeline li[data-state="success"] { border-color: var(--ds-color-green-700); background: var(--ds-color-status-success-bg); }
+.dialogPipeline li[data-state="success"] span:nth-child(2),
+.dialogPipeline li[data-state="success"] small { color: var(--ds-color-status-success); font-weight: 800; }
+.dialogPipeline li[data-state="processing"] { border-color: var(--ds-color-blue-600); background: var(--ds-color-status-processing-bg); box-shadow: 0 0 0 2px color-mix(in srgb, var(--ds-color-status-processing) 12%, transparent); animation: pipelineFocus 1.8s ease-in-out infinite; }
+.dialogPipeline li[data-state="processing"] span:nth-child(2),
+.dialogPipeline li[data-state="processing"] small { color: var(--ds-color-status-processing); font-weight: 800; }
+.dialogPipeline li[data-state="waiting"] { border-color: var(--ds-color-border-strong); background: var(--ds-color-status-unknown-bg); }
+.dialogPipeline li[data-state="waiting"] small { color: var(--ds-color-status-unknown); font-weight: 700; }
+.dialogPipeline li[data-state="disabled"] { border-color: var(--ds-color-border-default); background: var(--ds-color-status-unknown-bg); }
+.dialogPipeline li[data-state="disabled"] span:nth-child(2),
+.dialogPipeline li[data-state="disabled"] small { color: var(--ds-color-status-unknown); font-weight: 700; }
+@keyframes pipelineFocus { 50% { box-shadow: 0 0 0 3px rgba(37,99,235,.2); } }
+@media (prefers-reduced-motion: reduce) { .dialogPipeline li[data-state="processing"] { animation: none; } }
+
+/* Desktop detail view: keep the complete vehicle record visible in one viewport. */
+@media (min-width: 901px) {
+  .dialogBackdrop { padding: 4px; }
+  .detailDialog { width: min(1360px, 100%); max-height: calc(100vh - 8px); }
+  .dialogHeader { min-height: 66px; padding: 10px 14px; }
+  .dialogBody {
+    grid-template-columns: minmax(0, 1.6fr) minmax(360px, 1fr);
+    grid-template-rows: minmax(340px, 42vh) minmax(220px, 26vh) minmax(140px, 18vh);
+    gap: 12px;
+    padding: 12px;
+  }
+  .dialogViewerPanel,
+  .dialogSummaryPanel,
+  .dialogEvidenceCard,
+  .dialogPipeline { min-height: 0; }
+  .dialogViewerPanel :global([class*="PointCloudViewer_viewer"]),
+  .dialogViewerPanel :global([class*="PointCloudViewer_frame"]) { min-height: 0; height: 100%; }
+  .dialogViewerPanel :global([class*="PointCloudViewer_toolbar"]) { min-height: 38px; padding-block: 4px; }
+  .dialogViewerPanel :global([class*="PointCloudViewer_toolbar"]) button { min-height: 34px; }
+  .dialogSectionHead,
+  .dialogSummaryHeader { min-height: 44px; }
+  .dialogEvidenceCard > img { height: min(205px, 21vh); }
+  .dialogOcrImage { height: min(142px, 15vh); }
+  .dialogPipeline { height: 100%; overflow: hidden; }
+  .dialogPipeline { grid-column: 1 / -1; }
+}
+
+@media (max-width: 800px) {
+  .dialogBackdrop { padding: 0; }
+  .detailDialog { width: 100%; max-height: 100vh; height: 100%; }
+  .dialogHeader { align-items: flex-start; }
+  .dialogActions { flex-wrap: wrap; justify-content: flex-end; }
+  .dialogBody { grid-template-columns: 1fr; }
+  .dialogEvidence { grid-column: auto; grid-template-columns: 1fr; }
+  .dialogPipeline { grid-column: auto; }
+}
+
+@media (max-width: 520px) {
+  .recentCount { width: 100%; margin-left: 0; padding-bottom: 0; }
+  .dialogIdentity h2 { font-size: 20px; }
+  .dialogIdentity p { max-width: 190px; line-height: 1.4; }
+  .dialogActions button:not(.dialogClose) { width: 32px; justify-content: center; overflow: hidden; padding: 0; font-size: 0; }
+  .dialogPipeline ol { grid-template-columns: repeat(2,1fr); }
+}
+
+.recentHeader { padding-block: 16px 14px; }
+.recentHeader h2 { font-size: 17px; }
+
+/* Keep Recent Live Vehicles visually aligned with TransactionsView. */
+.recentVehicles { border-radius: 0; box-shadow: none; }
+
+.recentHeader { padding: 16px 18px; }
+.recentHeader span { font-size: 10px; }
+.recentHeader h2 { font-size: 18px; letter-spacing: -.02em; }
+.newLiveButton { min-height: 42px; font-size: 11px; }
+
+.recentFilters { gap: 12px; padding: 18px; background: var(--ui-surface); }
+.recentSearch input,
+.recentSelect select,
+.recentToday,
+.clearFilters { min-height: 42px; border-radius: 0; font-size: 13px; }
+.recentSearch > svg { top: 50%; bottom: auto; transform: translateY(-50%); }
+.recentSearch input { padding-left: 36px; }
+.recentSelect select { min-width: 110px; padding-inline: 10px; }
+.recentToday { padding-inline: 12px; }
+.clearFilters { padding-inline: 12px; font-size: 11px; }
+.recentCount { font-size: 11px; }
+
+/* Live/recent context: compact data remains readable without creating a
+   second, unrelated type system. This block intentionally comes last so it
+   wins over legacy compatibility rules above it. */
+.recentVehicles {
+  --live-ink: var(--ds-color-ink-950);
+  --live-muted: var(--ds-color-foreground-secondary);
+  --live-border: var(--ds-color-border-default);
+  --live-surface: var(--ds-color-surface);
+  font-family: var(--font-ui);
+  border-color: var(--live-border);
+  background: var(--live-surface);
+}
+.recentHeader span, .recentCount { font-size: var(--ds-font-size-label); }
+.recentHeader h2 { font-size: var(--ds-font-size-section-title); line-height: var(--ds-line-height-tight); }
+.newLiveButton, .recentToday, .clearFilters { font-size: var(--ds-font-size-body-sm); }
+
+/* Component-owned presentation rules. */
+
+@media (min-width: 1181px) {
+  .recentVehicles { grid-area: recent; }
+}
+
+@media (max-width: 1180px) and (min-width: 801px) {
+  .recentVehicles { grid-area: recent; }
+}
+
+@media (max-width: 800px) {
+  .recentVehicles { grid-area: recent; }
+}
+
+.recentVehicles {
+  overflow: visible;
+  border: 0;
+  background: transparent;
+  box-shadow: none;
+}
+
+.recentVehicles .recentHeader {
+  min-height: 0;
+  padding: 6px 0;
+  border-bottom: 0;
+}
+
+/* The recent-vehicle controls intentionally stay in one horizontal toolbar.
+   Narrow viewports scroll this toolbar instead of wrapping it into another row. */
+.recentToolbar {
+  display: flex;
+  align-items: center;
+  gap: var(--ds-space-4);
+  min-width: max-content;
+  overflow-x: auto;
+  padding: var(--ds-space-3) var(--ds-space-4);
+  border: 1px solid var(--ds-color-border-default);
+  border-radius: var(--ds-radius-card);
+  background: var(--ds-color-surface);
+  scrollbar-width: thin;
+}
+
+.recentToolbar .recentHeader {
+  flex: 0 0 auto;
+  align-items: center;
+  flex-direction: row;
+  gap: var(--ds-space-3);
+  padding: 0;
+  border: 0;
+}
+
+.recentToolbar .recentHeader > div {
+  display: grid;
+  gap: 2px;
+}
+
+.recentToolbar .recentHeader span {
+  color: var(--ds-color-foreground-secondary);
+  font-size: var(--ds-font-size-label);
+  white-space: nowrap;
+}
+
+.recentToolbar .recentHeader h2 {
+  margin: 0;
+  color: var(--ds-color-foreground);
+  font-size: var(--ds-font-size-section-title);
+  line-height: var(--ds-line-height-tight);
+  white-space: nowrap;
+}
+
+.recentToolbar .recentFilters {
+  display: flex;
+  flex: 1 0 auto;
+  align-items: center;
+  gap: var(--ds-space-2);
+  min-width: 0;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  flex-wrap: nowrap;
+}
+
+.recentToolbar .recentSearch {
+  flex: 1 0 clamp(260px, 38vw, 620px);
+}
+
+.recentToolbar .recentSearch input,
+.recentToolbar .recentSelect select,
+.recentToolbar .recentToday,
+.recentToolbar .clearFilters {
+  min-height: var(--ds-control-height);
+  border-radius: var(--ds-radius-control);
+  font-size: var(--ds-font-size-body-sm);
+}
+
+.recentToolbar .recentSearch input {
+  padding-left: 36px;
+}
+
+.recentToolbar .recentSearch > svg {
+  top: 50%;
+  bottom: auto;
+  transform: translateY(-50%);
+}
+
+.recentToolbar .recentSelect select {
+  min-width: 112px;
+  padding-inline: var(--ds-space-3);
+}
+
+.recentToolbar .recentToday,
+.recentToolbar .clearFilters {
+  flex: 0 0 auto;
+  padding-inline: var(--ds-space-3);
+}
+
+.recentToolbar .recentCount {
+  flex: 0 0 auto;
+  width: auto;
+  margin-left: 0;
+  color: var(--ds-color-foreground-secondary);
+  font-size: var(--ds-font-size-body-sm);
+  white-space: nowrap;
+}
+
+.detailDialog {
+  --ui-text: var(--ds-color-black);
+  --ui-text-secondary: #333;
+  --ui-text-muted: #999;
+  --ui-border: #ccc;
+  --ui-border-strong: var(--ds-color-black);
+  --ui-surface-muted: #f5f5f5;
+  --ui-primary: var(--ds-color-black);
+  --ui-primary-hover: #333;
+  --status-success: var(--ds-color-status-success);
+  --status-success-bg: var(--ds-color-status-success-bg);
+  --status-processing: var(--ds-color-status-processing);
+  --status-processing-bg: var(--ds-color-status-processing-bg);
+  border: 1px solid var(--ds-color-black);
+  border-radius: 0;
+  box-shadow: none;
+  color: var(--ds-color-black);
+  background: var(--ds-color-surface);
+  font-family: inherit;
+}
+
+.dialogBackdrop { background: rgba(0, 0, 0, .45); }
+
+.dialogHeader,
+.dialogViewerPanel,
+.dialogSummaryPanel,
+.dialogEvidenceCard,
+.dialogPipeline {
+  border-color: #ccc;
+  border-radius: 0;
+  box-shadow: none;
+}
+
+.dialogBody { background: var(--ds-color-surface); }
+
+.dialogIdentity h2,
+.dialogPlate strong,
+.dialogFacts strong,
+.dialogMeasurements strong,
+.dialogOcrResult strong { color: var(--ds-color-black); }
+
+.dialogIdentity p,
+.dialogPlate span,
+.dialogPlate small,
+.dialogFacts span,
+.dialogMeasurements span,
+.dialogMeasurements small,
+.dialogOcrResult span,
+.dialogOcrResult small { color: #999; }
+
+.dialogTagHistory {
+  border-radius: 0;
+  color: var(--ds-color-surface);
+  background: var(--ds-color-black);
+}
+
+.dialogActions button {
+  min-height: 40px;
+  border: 1px solid var(--ds-color-black);
+  border-radius: 3px;
+  color: var(--ds-color-black);
+  background: var(--ds-color-surface);
+  font-family: inherit;
+}
+
+.dialogActions button:hover:not(:disabled) {
+  color: var(--ds-color-surface);
+  border-color: var(--ds-color-black);
+  background: var(--ds-color-black);
+}
+
+.dialogActions .dialogClose,
+.dialogActions .dialogClose {
+  color: var(--ds-color-surface);
+  border-color: var(--ds-color-black);
+  border-radius: 0;
+  background: var(--ds-color-black);
+}
+
+.dialogSectionHead > span,
+.dialogSummaryHeader > span,
+.dialogMeasurements > span { color: var(--ds-color-black); }
+
+.dialogFacts div,
+.dialogMeasurements > div > div,
+.dialogPipeline li {
+  border-radius: 0;
+  background: #f5f5f5;
+}
+
+.dialogSuccess,
+.dialogProcessing,
+.pipelineSummary {
+  border: 1px solid var(--ds-color-black);
+  border-radius: 0;
+  color: var(--ds-color-black);
+  background: var(--ds-color-surface);
+}
+
+.dialogPipeline li[data-state="success"],
+.dialogPipeline li[data-state="processing"],
+.dialogPipeline li[data-state="waiting"] {
+  border-color: var(--ds-color-black);
+  color: var(--ds-color-black);
+  background: #f5f5f5;
+  box-shadow: none;
+  animation: none;
+}
+
+.dialogPipeline li[data-state="success"] span,
+.dialogPipeline li[data-state="success"] small,
+.dialogPipeline li[data-state="processing"] span,
+.dialogPipeline li[data-state="processing"] small,
+.dialogPipeline li[data-state="waiting"] small { color: var(--ds-color-black); }
+
+.dialogEvidenceCard > img,
+.dialogOcrImage { background: var(--ds-color-black); }
+
+.detailDialog button:focus-visible,
+.detailDialog [tabindex]:focus-visible {
+  outline: 3px solid var(--ds-color-black);
+  outline-offset: 3px;
+}
+
+.dialogOcrImage {
+  box-sizing: border-box;
+  height: min(142px, 15vh);
+  min-height: 0;
+  max-height: min(142px, 15vh);
+  padding: 6px;
+  overflow: hidden;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.dialogOcrImage img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  min-width: 0;
+  min-height: 0;
+  max-width: 100%;
+  max-height: 100%;
+  object-fit: contain;
+}
+
+.dialogOcrResult {
+  position: relative;
+  z-index: 1;
+  min-height: 45px;
+  background: var(--ds-color-surface);
+}
+
+.dialogPrint {
+  color: var(--ds-color-surface);
+  border-color: var(--ds-color-black);
+  background: var(--ds-color-black);
+}
+
+/* The recent table header is black, so its labels must stay light. */
+
+/* Phase 3: live/recent evidence always preserves the source image ratio. */
+.dialogEvidenceCard > img,
+.dialogOcrImage img {
+  object-fit: contain;
+  object-position: center;
+}
+
+/* Phase 3: shared surface geometry for the live detail workspace. */
+.recentVehicles,
+.detailDialog,
+.dialogHeader,
+.dialogViewerPanel,
+.dialogSummaryPanel,
+.dialogEvidenceCard,
+.dialogPipeline {
+  border-radius: var(--ds-radius-card);
+}
+
+.dialogFacts,
+.dialogMeasurements > div > div,
+.dialogPipeline li,
+.dialogActions button {
+  border-radius: var(--ds-radius-card-sm);
+}
+
+.dialogSuccess,
+.dialogProcessing,
+.dialogTagHistory,
+.pipelineSummary {
+  border-radius: var(--ds-radius-pill);
+}
+
+/* Phase 4: icon slots and low-amplitude interaction feedback. */
+.recentHeader button,
+.newLiveButton,
+.clearFilters,
+.dialogActions button,
+.dialogSectionHead > span,
+.dialogSummaryHeader > span,
+.dialogMeasurements > span,
+.dialogStageIcon {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.recentHeader button svg,
+.newLiveButton svg,
+.clearFilters svg,
+.dialogActions svg,
+.dialogSectionHead svg,
+.dialogSummaryHeader svg,
+.dialogMeasurements svg,
+.dialogStageIcon svg {
+  display: block;
+  margin: 0;
+  flex: 0 0 auto;
+}
+
+.dialogActions button,
+.newLiveButton,
+.clearFilters {
+  transition: var(--ds-transition-surface), var(--ds-transition-interaction);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .dialogActions button,
+  .newLiveButton,
+  .clearFilters {
+    transition: none;
+  }
+}
+
+/* Phase 5: dialog controls remain reachable on small screens. */
+@media screen and (max-width: 520px) {
+  .dialogHeader {
+    align-items: flex-start;
+  }
+
+  .dialogActions button {
+    min-width: 40px;
+    min-height: 40px;
+  }
+
+  .dialogEvidence {
+    grid-template-columns: 1fr;
+  }
+
+  .dialogEvidenceCard > img,
+  .dialogOcrImage {
+    max-height: 220px;
+  }
+}
+
+@media screen {
+  .detailDialog {
+    border-radius: 12px;
+    overflow: hidden;
+  }
+  .dialogHeader,
+  .dialogViewerPanel,
+  .dialogSummaryPanel,
+  .dialogEvidenceCard,
+  .dialogPipeline {
+    border-radius: 8px;
+    overflow: hidden;
+  }
+  .dialogActions button,
+  .dialogFacts,
+  .dialogMeasurements > div > div,
+  .dialogPipeline li,
+  .pipelineSummary {
+    border-radius: 6px;
+  }
+}
+
+@media print {
+  @page { size: A4 portrait; margin: 10mm; }
+
+  body:has(.detailDialog) { background: var(--ds-color-surface); }
+  body:has(.detailDialog) .dialogBackdrop {
+    position: static;
+    display: block;
+    padding: 0;
+    background: var(--ds-color-surface);
+  }
+  body:has(.detailDialog) .detailDialog {
+    width: 100%;
+    max-width: none;
+    max-height: none;
+    overflow: visible;
+    border: 0;
+    box-shadow: none;
+  }
+  body:has(.detailDialog) .dialogHeader {
+    min-height: 0;
+    padding: 0 0 8px;
+    border-bottom: 2px solid var(--ds-color-black);
+  }
+  body:has(.detailDialog) .dialogIdentity > div::before {
+    content: '3D VEHICLE INSPECTION REPORT';
+    display: block;
+    margin-bottom: 3px;
+    color: var(--ds-color-black);
+    font-size: 8pt;
+    font-weight: 700;
+    letter-spacing: .08em;
+  }
+  body:has(.detailDialog) .dialogActions { display: none; }
+  body:has(.detailDialog) .dialogBody {
+    grid-template-columns: minmax(0, 1.55fr) minmax(0, .95fr);
+    gap: 8px;
+    overflow: visible;
+    padding: 10px 0 0;
+  }
+  body:has(.detailDialog) .dialogViewerPanel {
+    grid-column: 1;
+    grid-row: 1;
+    min-height: 0;
+    break-inside: avoid;
+  }
+  body:has(.detailDialog) .dialogSummaryPanel {
+    grid-column: 2;
+    grid-row: 1;
+    min-height: 0;
+    break-inside: avoid;
+  }
+  body:has(.detailDialog) .dialogEvidence {
+    display: none;
+  }
+  body:has(.detailDialog) .dialogPrintEvidence {
+    display: grid;
+    grid-column: 1 / -1;
+    grid-row: 2;
+    grid-template-columns: 1.1fr 1fr .9fr;
+    gap: 8px;
+    break-inside: avoid;
+  }
+  body:has(.detailDialog) .dialogPrintEvidenceCard {
+    min-width: 0;
+    overflow: hidden;
+    border: 1px solid var(--ds-color-black);
+    background: var(--ds-color-surface);
+  }
+  body:has(.detailDialog) .dialogPrintEvidenceCard > strong {
+    display: block;
+    padding: 5px 7px;
+    border-bottom: 1px solid var(--ds-color-black);
+    color: var(--ds-color-black);
+    font-size: 7pt;
+  }
+  body:has(.detailDialog) .dialogPrintEvidenceCard > img {
+    width: 100%;
+    height: 150px;
+    display: block;
+    object-fit: contain;
+    background: var(--ds-color-black);
+    print-color-adjust: exact;
+    -webkit-print-color-adjust: exact;
+  }
+  body:has(.detailDialog) .dialogPrintEvidenceCard > span {
+    display: block;
+    padding: 4px 7px;
+    color: var(--ds-color-black);
+    font-size: 7pt;
+  }
+  body:has(.detailDialog) .dialogPipeline {
+    grid-column: 1 / -1;
+    grid-row: 3;
+    break-inside: avoid;
+  }
+  body:has(.detailDialog) .dialogMeta {
+    grid-column: 1 / -1;
+    grid-row: 4;
+    break-inside: avoid;
+  }
+  body:has(.detailDialog) .dialogSectionHead,
+  body:has(.detailDialog) .dialogSummaryHeader { min-height: 32px; }
+  body:has(.detailDialog) .dialogEvidenceCard > img {
+    height: 150px;
+    print-color-adjust: exact;
+    -webkit-print-color-adjust: exact;
+  }
+  body:has(.detailDialog) .dialogOcrImage {
+    height: 110px;
+    max-height: 110px;
+  }
+  body:has(.detailDialog) .dialogOcrResult { min-height: 40px; }
+}
+
+.clearFilters {
+  color: var(--ds-color-foreground);
+  border: 1px solid var(--ds-color-border-emphasis);
+  background: var(--ds-color-surface);
+}
+
+.clearFilters:hover:not(:disabled) {
+  color: var(--ds-color-foreground);
+  border-color: var(--ds-color-foreground);
+  background: var(--ds-color-surface-muted);
+}
+
+.newLiveButton {
+  color: var(--ds-color-surface);
+  border-color: var(--ds-color-primary);
+  background: var(--ds-color-primary);
+}
+
+.newLiveButton:hover:not(:disabled) {
+  background: var(--ds-color-primary-hover);
+}
+
+.detailDialog button:focus-visible,
+.detailDialog [tabindex]:focus-visible {
+  outline: 3px solid var(--ds-focus-ring);
+  outline-offset: 3px;
+}
+
+/* Detail surfaces share the same component contract as workspace cards. */
+.detailDialog,
+.recentVehicles,
+.recentHeader,
+.recentFilters { font-family: var(--font-ui); }
+.recentVehicles,
+.detailDialog { color: var(--ds-color-foreground); background: var(--ds-color-surface); border-color: var(--ds-color-border-default); box-shadow: var(--ds-shadow-card); }
+.recentVehicles { border-radius: var(--ds-card-radius); }
+.recentHeader { border-bottom-color: var(--ds-color-border-default); }
+.recentHeader span,
+.recentFilters,
+.recentCount { color: var(--ds-color-foreground-secondary); font-size: var(--ds-font-size-body-sm); }
+.recentHeader h2 { color: var(--ds-color-foreground); font-size: var(--ds-font-size-section-title); }
+.recentSearch,
+.recentSelect { min-height: var(--ds-control-height); border-color: var(--ds-color-border-default); border-radius: var(--ds-radius-control); background: var(--ds-color-surface); }
+.recentSearch input,
+.recentSelect select { color: var(--ds-color-foreground); background: transparent; font-family: var(--font-ui); }
+.newLiveButton { min-height: var(--ds-control-height-primary); border-radius: var(--ds-radius-control); color: var(--ds-color-surface); background: var(--ds-color-primary); }
+.newLiveButton:hover:not(:disabled) { background: var(--ds-color-primary-hover); }
+
+/* Vehicle detail redesign: inspection workspace
+   The record identity comes first on small screens, while the point cloud is
+   the primary canvas on desktop. Existing print selectors remain unchanged. */
+.dialogBackdrop {
+  padding: clamp(8px, 1.5vw, 24px);
+  background: rgb(15 23 42 / .62);
+  backdrop-filter: blur(8px);
+  animation: detailBackdropIn var(--ds-duration-normal) var(--ds-ease-standard);
+}
+
+.detailDialog {
+  width: min(1440px, 100%);
+  max-height: min(96dvh, 1020px);
+  border: var(--ds-border-width-default) solid var(--ds-color-border-default);
+  border-radius: var(--ds-radius-dialog);
+  color: var(--ds-color-foreground);
+  background: var(--ds-color-surface);
+  box-shadow: var(--ds-shadow-dialog);
+  animation: detailDialogIn var(--ds-duration-slow) var(--ds-ease-emphasis);
+}
+
+.dialogHeader {
+  min-height: 76px;
+  gap: var(--ds-space-6);
+  padding: var(--ds-space-3) var(--ds-space-4) var(--ds-space-3) var(--ds-space-5);
+  border-bottom: var(--ds-border-width-default) solid var(--ds-color-border-default);
+  background: var(--ds-color-surface);
+}
+
+.dialogIdentity {
+  flex: 1 1 auto;
+  gap: var(--ds-space-3);
+}
+
+.dialogHeaderCopy {
+  min-width: 0;
+}
+
+.dialogIdentity h2 {
+  margin: 0;
+  color: var(--ds-color-foreground);
+  font-size: clamp(1.6rem, 2.6vw, 2.15rem);
+  font-weight: var(--ds-font-weight-value);
+  line-height: 1;
+  letter-spacing: -.035em;
+  font-variant-numeric: tabular-nums;
+}
+
+.dialogIdentity p {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: var(--ds-space-2);
+  margin: 7px 0 0;
+  color: var(--ds-color-foreground-secondary);
+  font-size: var(--ds-font-size-body-sm);
+  line-height: var(--ds-line-height-body);
+}
+
+.dialogIdentity p span {
+  display: inline-flex;
+  align-items: center;
+  white-space: nowrap;
+}
+
+.dialogIdentity p span + span::before {
+  width: 3px;
+  height: 3px;
+  margin-right: var(--ds-space-2);
+  border-radius: 50%;
+  background: var(--ds-color-border-emphasis);
+  content: '';
+}
+
+.dialogTag {
+  min-height: 28px;
+  gap: 6px;
+  border: 0;
+  border-radius: var(--ds-radius-pill);
+  padding: 0 10px;
+  color: var(--ds-color-surface);
+  font-size: var(--ds-font-size-label);
+  font-weight: var(--ds-font-weight-value);
+  letter-spacing: .06em;
+}
+
+.dialogTag svg {
+  width: 14px;
+  height: 14px;
+  margin: 0;
+}
+
+.dialogTagHistory { background: var(--ds-color-status-unknown); }
+
+.dialogActions {
+  flex: 0 0 auto;
+  gap: var(--ds-space-2);
+}
+
+.dialogActions button {
+  min-height: 44px;
+  gap: 7px;
+  border-color: var(--ds-color-border-emphasis);
+  border-radius: var(--ds-radius-card-sm);
+  padding-inline: var(--ds-space-3);
+  color: var(--ds-color-foreground);
+  background: var(--ds-color-surface);
+  font-size: var(--ds-font-size-body-sm);
+  transition: var(--ds-transition-color);
+}
+
+.dialogActions button:hover:not(:disabled) {
+  color: var(--ds-color-foreground);
+  border-color: var(--ds-color-foreground);
+  background: var(--ds-color-surface-muted);
+}
+
+.dialogActions button:disabled {
+  color: var(--ds-color-foreground-muted);
+  border-color: var(--ds-color-border-default);
+  background: var(--ds-color-surface-muted);
+  opacity: .56;
+}
+
+.dialogNavGroup {
+  display: inline-flex;
+}
+
+.dialogNavGroup button {
+  border-radius: 0;
+}
+
+.dialogNavGroup button:first-child {
+  border-radius: var(--ds-radius-card-sm) 0 0 var(--ds-radius-card-sm);
+}
+
+.dialogNavGroup button:last-child {
+  margin-left: -1px;
+  border-radius: 0 var(--ds-radius-card-sm) var(--ds-radius-card-sm) 0;
+}
+
+.dialogActions .dialogPrint {
+  color: var(--ds-color-surface) !important;
+  border-color: var(--ds-color-primary) !important;
+  background: var(--ds-color-primary) !important;
+}
+
+.dialogActions .dialogPrint:hover:not(:disabled) {
+  border-color: var(--ds-color-primary-hover) !important;
+  background: var(--ds-color-primary-hover) !important;
+}
+
+.dialogActions .dialogClose {
+  width: 44px;
+  min-width: 44px;
+  padding: 0;
+  color: var(--ds-color-foreground);
+  border-color: var(--ds-color-border-default);
+  border-radius: var(--ds-radius-card-sm);
+  background: var(--ds-color-surface-muted);
+}
+
+.dialogBody {
+  grid-template-columns: minmax(0, 1.75fr) minmax(340px, .75fr);
+  grid-template-areas:
+    "viewer summary"
+    "evidence evidence"
+    "pipeline pipeline";
+  grid-template-rows: auto auto auto;
+  align-items: stretch;
+  gap: var(--ds-space-3);
+  padding: var(--ds-space-4);
+  background: var(--ds-color-background);
+  scrollbar-gutter: stable;
+}
+
+.dialogViewerPanel,
+.dialogSummaryPanel,
+.dialogEvidenceCard,
+.dialogPipeline {
+  border: var(--ds-border-width-default) solid var(--ds-color-border-default);
+  border-radius: var(--ds-radius-card);
+  background: var(--ds-color-surface);
+  box-shadow: var(--ds-shadow-card);
+}
+
+.dialogViewerPanel {
+  grid-area: viewer;
+  min-height: clamp(430px, 52vh, 560px);
+}
+
+.dialogSummaryPanel {
+  grid-area: summary;
+  min-height: 0;
+  padding: 0;
+}
+
+.dialogSectionHead,
+.dialogSummaryHeader {
+  min-height: 52px;
+  padding: 0 var(--ds-space-4);
+  border-bottom-color: var(--ds-color-border-default);
+}
+
+.dialogSectionHead > span,
+.dialogSummaryHeader > span,
+.dialogMeasurements > span {
+  gap: var(--ds-space-2);
+  color: var(--ds-color-foreground-secondary);
+  font-size: var(--ds-font-size-label);
+  font-weight: var(--ds-font-weight-value);
+  letter-spacing: .08em;
+  text-transform: uppercase;
+}
+
+.dialogSectionHead > span svg,
+.dialogSummaryHeader > span svg,
+.dialogMeasurements > span svg {
+  width: 17px;
+  height: 17px;
+  color: var(--ds-color-foreground);
+}
+
+.dialogSuccess,
+.dialogProcessing,
+.dialogSectionHead .pipelineSummary {
+  min-height: 28px;
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  border: var(--ds-border-width-default) solid currentColor;
+  border-radius: var(--ds-radius-pill);
+  padding: 0 9px;
+  font-size: var(--ds-font-size-label);
+  font-weight: var(--ds-font-weight-value);
+  line-height: 1;
+}
+
+.dialogSuccess {
+  color: var(--ds-color-status-success);
+  background: var(--ds-color-status-success-bg);
+}
+
+.dialogProcessing {
+  color: var(--ds-color-status-processing);
+  background: var(--ds-color-status-processing-bg);
+}
+
+.dialogSuccess svg,
+.dialogProcessing svg {
+  width: 14px;
+  height: 14px;
+  margin: 0;
+}
+
+.dialogPlate {
+  gap: var(--ds-space-1);
+  padding: var(--ds-space-5) var(--ds-space-5) var(--ds-space-4);
+  border-bottom: 0;
+}
+
+.dialogPlate span {
+  color: var(--ds-color-foreground-secondary);
+  font-size: var(--ds-font-size-body-sm);
+  font-weight: var(--ds-font-weight-label);
+}
+
+.dialogPlate strong {
+  color: var(--ds-color-foreground);
+  font-size: clamp(2rem, 3.5vw, 2.8rem);
+  font-weight: var(--ds-font-weight-value);
+  line-height: 1;
+  letter-spacing: -.04em;
+  font-variant-numeric: tabular-nums;
+}
+
+.dialogPlate small {
+  color: var(--ds-color-foreground-secondary) !important;
+  font-size: var(--ds-font-size-body);
+  font-weight: var(--ds-font-weight-heading);
+}
+
+.dialogFacts {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 0 var(--ds-space-4);
+  margin: 0 var(--ds-space-5);
+  border: 0;
+  border-top: var(--ds-border-width-default) solid var(--ds-color-border-default);
+  border-bottom: var(--ds-border-width-default) solid var(--ds-color-border-default);
+  background: transparent;
+}
+
+.dialogFacts div {
+  min-width: 0;
+  gap: 5px;
+  padding: var(--ds-space-3) 0;
+  border-bottom: var(--ds-border-width-default) solid var(--ds-color-border-default);
+  background: transparent;
+}
+
+.dialogFacts div:nth-last-child(-n + 2) {
+  border-bottom: 0;
+}
+
+.dialogFacts .dialogFactPrimary,
+.dialogFacts .dialogFactWide {
+  grid-column: 1 / -1;
+}
+
+.dialogFacts .dialogFactPrimary {
+  padding-top: var(--ds-space-4);
+}
+
+.dialogFacts div > span {
+  gap: 6px;
+  color: var(--ds-color-foreground-secondary);
+  font-size: var(--ds-font-size-label);
+  font-weight: var(--ds-font-weight-label);
+}
+
+.dialogFacts div > span svg {
+  width: 15px;
+  height: 15px;
+  color: var(--ds-color-foreground-muted);
+}
+
+.dialogFacts strong {
+  overflow-wrap: anywhere;
+  color: var(--ds-color-foreground);
+  font-size: var(--ds-font-size-body);
+  font-weight: var(--ds-font-weight-heading);
+  line-height: var(--ds-line-height-body);
+}
+
+.dialogMeasurements {
+  padding: var(--ds-space-4) var(--ds-space-5) 0;
+}
+
+.dialogMeasurements > span {
+  margin-bottom: var(--ds-space-2);
+}
+
+.dialogMeasurements > div {
+  gap: var(--ds-space-2);
+}
+
+.dialogMeasurements > div > div {
+  gap: 7px;
+  min-width: 0;
+  padding: var(--ds-space-3);
+  border-color: var(--ds-color-border-default);
+  border-radius: var(--ds-radius-card-sm);
+  background: var(--ds-color-surface-muted);
+}
+
+.dialogMeasurements small {
+  gap: 5px;
+  color: var(--ds-color-foreground-secondary);
+  font-size: var(--ds-font-size-label);
+  font-weight: var(--ds-font-weight-label);
+}
+
+.dialogMeasurements small svg {
+  width: 14px;
+  height: 14px;
+}
+
+.dialogMeasurements strong {
+  color: var(--ds-color-foreground);
+  font-size: var(--ds-font-size-detail-value);
+  font-weight: var(--ds-font-weight-value);
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+
+.dialogMeasurements strong em {
+  color: var(--ds-color-foreground-muted);
+  font-size: var(--ds-font-size-label);
+  font-style: normal;
+  font-weight: var(--ds-font-weight-label);
+}
+
+.dialogIdentityLine {
+  gap: 5px;
+  margin: var(--ds-space-4) var(--ds-space-5) 0;
+  padding: var(--ds-space-3) 0 var(--ds-space-4);
+  border-top: var(--ds-border-width-default) solid var(--ds-color-border-default);
+}
+
+.dialogIdentityLine span {
+  color: var(--ds-color-foreground-secondary);
+  font-size: var(--ds-font-size-label);
+}
+
+.dialogIdentityLine strong {
+  color: var(--ds-color-foreground);
+  font-family: ui-monospace, SFMono-Regular, Consolas, monospace;
+  font-size: var(--ds-font-size-label);
+  font-weight: var(--ds-font-weight-label);
+}
+
+.dialogEvidence {
+  grid-area: evidence;
+  grid-template-columns: minmax(0, 1.35fr) minmax(0, 1fr) minmax(240px, .72fr);
+  gap: var(--ds-space-3);
+}
+
+.dialogEvidenceCard {
+  min-height: 264px;
+  display: flex;
+  flex-direction: column;
+  margin: 0;
+}
+
+.dialogEvidenceMedia,
+.dialogOcrImage {
+  min-height: 190px;
+  flex: 1 1 auto;
+  display: grid;
+  place-items: center;
+  overflow: hidden;
+  padding: var(--ds-space-2);
+  background: var(--ds-color-tech-background);
+}
+
+.dialogEvidenceMedia img,
+.dialogOcrImage img {
+  width: 100%;
+  height: 100%;
+  min-height: 0;
+  display: block;
+  object-fit: contain;
+  object-position: center;
+}
+
+.dialogOcrImage {
+  height: auto;
+  max-height: none;
+}
+
+.dialogOcrResult {
+  grid-template-columns: 1fr auto;
+  grid-template-areas:
+    "label province"
+    "plate province";
+  align-items: center;
+  gap: 2px var(--ds-space-3);
+  min-height: 66px;
+  padding: var(--ds-space-2) var(--ds-space-3);
+  border-top: var(--ds-border-width-default) solid var(--ds-color-border-default);
+  background: var(--ds-color-surface);
+}
+
+.dialogOcrResult > span {
+  grid-area: label;
+  color: var(--ds-color-foreground-secondary);
+  font-size: var(--ds-font-size-label);
+  font-weight: var(--ds-font-weight-label);
+}
+
+.dialogOcrResult strong {
+  grid-area: plate;
+  color: var(--ds-color-foreground);
+  font-size: var(--ds-font-size-detail-title);
+  font-weight: var(--ds-font-weight-value);
+  line-height: 1;
+  font-variant-numeric: tabular-nums;
+}
+
+.dialogOcrResult small {
+  grid-area: province;
+  color: var(--ds-color-foreground-secondary) !important;
+  font-size: var(--ds-font-size-body-sm);
+  font-weight: var(--ds-font-weight-heading);
+}
+
+.dialogEmpty {
+  min-height: 100%;
+  color: var(--ds-color-tech-muted);
+  font-size: var(--ds-font-size-body-sm);
+}
+
+.dialogPipeline {
+  grid-area: pipeline;
+  height: auto;
+  min-height: 0;
+  overflow: hidden;
+  padding-bottom: 0;
+}
+
+.dialogPipeline ol {
+  display: grid;
+  grid-template-columns: repeat(8, minmax(132px, 1fr));
+  gap: 0;
+  margin: 0;
+  overflow-x: auto;
+  padding: var(--ds-space-4);
+  scrollbar-width: thin;
+}
+
+.dialogPipeline li {
+  position: relative;
+  min-width: 0;
+  min-height: 76px;
+  display: grid;
+  grid-template-columns: 34px minmax(0, 1fr);
+  align-items: center;
+  justify-content: stretch;
+  gap: var(--ds-space-2);
+  padding: var(--ds-space-3);
+  border: 0;
+  border-top: 3px solid var(--ds-color-border-emphasis);
+  border-radius: 0;
+  color: var(--ds-color-foreground);
+  background: var(--ds-color-surface-muted);
+  box-shadow: none;
+}
+
+.dialogPipeline li + li {
+  border-left: var(--ds-border-width-default) solid var(--ds-color-surface);
+}
+
+.dialogPipeline li[data-state="success"] {
+  border-color: var(--ds-color-status-success);
+  background: var(--ds-color-status-success-bg);
+}
+
+.dialogPipeline li[data-state="processing"] {
+  border-color: var(--ds-color-status-processing);
+  background: var(--ds-color-status-processing-bg);
+  box-shadow: none;
+}
+
+.dialogPipeline li[data-state="waiting"] {
+  border-color: var(--ds-color-status-unknown);
+  background: var(--ds-color-status-unknown-bg);
+}
+
+.dialogStageIndex {
+  position: absolute;
+  top: 5px;
+  right: 7px;
+  color: currentColor;
+  font-size: 9px;
+  font-weight: var(--ds-font-weight-value);
+  opacity: .58;
+}
+
+.dialogStageIcon {
+  width: 34px;
+  height: 34px;
+  border: var(--ds-border-width-default) solid currentColor;
+  border-radius: var(--ds-radius-pill);
+  color: currentColor;
+  background: rgb(255 255 255 / .72);
+}
+
+.dialogStageIcon svg {
+  width: 17px;
+  height: 17px;
+  margin: 0;
+}
+
+.dialogStageCopy {
+  min-width: 0;
+  display: grid;
+  gap: 4px;
+}
+
+.dialogStageCopy strong {
+  overflow: hidden;
+  color: currentColor;
+  font-size: var(--ds-font-size-body-sm);
+  font-weight: var(--ds-font-weight-heading);
+  line-height: 1.2;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.dialogPipeline .dialogStageCopy small {
+  justify-self: start;
+  padding: 0;
+  border: 0;
+  color: currentColor;
+  font-size: var(--ds-font-size-label);
+  font-weight: var(--ds-font-weight-label);
+  line-height: 1;
+  text-transform: none;
+  opacity: .78;
+}
+
+.dialogPipeline li[data-state="success"] .dialogStageCopy strong,
+.dialogPipeline li[data-state="success"] .dialogStageCopy small {
+  color: var(--ds-color-status-success);
+}
+
+.dialogPipeline li[data-state="processing"] .dialogStageCopy strong,
+.dialogPipeline li[data-state="processing"] .dialogStageCopy small {
+  color: var(--ds-color-status-processing);
+}
+
+.dialogPipeline li[data-state="waiting"] .dialogStageCopy strong,
+.dialogPipeline li[data-state="waiting"] .dialogStageCopy small {
+  color: var(--ds-color-status-unknown);
+}
+
+.dialogViewerPanel :global([class*="PointCloudViewer_toolbar"]) {
+  border-bottom-color: var(--ds-color-tech-border);
+  background: var(--ds-color-tech-background);
+}
+
+.dialogViewerPanel :global([class*="PointCloudViewer_toolbar"]) button {
+  min-height: 36px;
+  border-color: var(--ds-color-tech-border);
+  color: var(--ds-color-tech-foreground);
+  background: var(--ds-color-tech-surface);
+}
+
+.dialogViewerPanel :global([class*="PointCloudViewer_toolbar"]) button:hover:not(:disabled) {
+  border-color: var(--ds-color-brand-cyan-muted);
+  color: var(--ds-color-tech-foreground);
+  background: var(--ds-color-tech-surface-muted);
+}
+
+@keyframes detailBackdropIn {
+  from { opacity: 0; }
+  to { opacity: 1; }
+}
+
+@keyframes detailDialogIn {
+  from { opacity: 0; transform: translateY(12px) scale(.99); }
+  to { opacity: 1; transform: translateY(0) scale(1); }
+}
+
+@media screen and (max-width: 1100px) {
+  .dialogBody {
+    grid-template-columns: minmax(0, 1.35fr) minmax(320px, .8fr);
+  }
+
+  .dialogEvidence {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .dialogEvidenceCard:last-child {
+    grid-column: 1 / -1;
+    min-height: 230px;
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) minmax(220px, .45fr);
+    grid-template-rows: 52px 1fr;
+  }
+
+  .dialogEvidenceCard:last-child .dialogSectionHead {
+    grid-column: 1 / -1;
+  }
+
+  .dialogEvidenceCard:last-child .dialogOcrResult {
+    min-height: 0;
+    border-top: 0;
+    border-left: var(--ds-border-width-default) solid var(--ds-color-border-default);
+  }
+}
+
+@media screen and (max-width: 900px) {
+  .dialogBackdrop {
+    padding: 0;
+    backdrop-filter: none;
+  }
+
+  .detailDialog {
+    width: 100%;
+    height: 100dvh;
+    max-height: 100dvh;
+    border: 0;
+    border-radius: 0;
+  }
+
+  .dialogHeader {
+    flex: 0 0 auto;
+  }
+
+  .dialogBody {
+    grid-template-columns: minmax(0, 1fr);
+    grid-template-areas:
+      "summary"
+      "viewer"
+      "evidence"
+      "pipeline";
+  }
+
+  .dialogViewerPanel {
+    min-height: min(560px, 62dvh);
+  }
+
+  .dialogSummaryPanel {
+    display: grid;
+    grid-template-columns: minmax(190px, .8fr) minmax(0, 1.2fr);
+    grid-template-rows: auto auto auto;
+  }
+
+  .dialogSummaryHeader {
+    grid-column: 1 / -1;
+  }
+
+  .dialogPlate {
+    grid-row: 2 / 4;
+    border-right: var(--ds-border-width-default) solid var(--ds-color-border-default);
+  }
+
+  .dialogFacts {
+    margin-top: var(--ds-space-3);
+  }
+
+  .dialogMeasurements {
+    padding-bottom: var(--ds-space-3);
+  }
+
+  .dialogIdentityLine {
+    grid-column: 1 / -1;
+    margin-top: 0;
+  }
+}
+
+@media screen and (max-width: 680px) {
+  .dialogHeader {
+    align-items: stretch;
+    flex-direction: column;
+    gap: var(--ds-space-3);
+    padding: var(--ds-space-3);
+  }
+
+  .dialogIdentity {
+    padding-right: 52px;
+  }
+
+  .dialogActions {
+    width: 100%;
+  }
+
+  .dialogNavGroup {
+    flex: 1 1 auto;
+  }
+
+  .dialogNavGroup button {
+    flex: 1 1 50%;
+  }
+
+  .dialogActions .dialogClose {
+    position: absolute;
+    top: var(--ds-space-3);
+    right: var(--ds-space-3);
+  }
+
+  .dialogBody {
+    gap: var(--ds-space-2);
+    padding: var(--ds-space-2);
+  }
+
+  .dialogSummaryPanel {
+    display: block;
+  }
+
+  .dialogPlate {
+    border-right: 0;
+  }
+
+  .dialogFacts {
+    margin-inline: var(--ds-space-4);
+  }
+
+  .dialogMeasurements {
+    padding-inline: var(--ds-space-4);
+  }
+
+  .dialogIdentityLine {
+    margin-inline: var(--ds-space-4);
+  }
+
+  .dialogEvidence {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .dialogEvidenceCard:last-child {
+    grid-column: auto;
+    display: flex;
+  }
+
+  .dialogEvidenceCard:last-child .dialogOcrResult {
+    min-height: 66px;
+    border-top: var(--ds-border-width-default) solid var(--ds-color-border-default);
+    border-left: 0;
+  }
+}
+
+@media screen and (max-width: 520px) {
+  .dialogIdentity h2 {
+    font-size: 1.75rem;
+  }
+
+  .dialogIdentity p {
+    gap: var(--ds-space-1) var(--ds-space-2);
+  }
+
+  .dialogActions button:not(.dialogClose) {
+    width: 44px;
+    min-width: 44px;
+    justify-content: center;
+    padding: 0;
+    font-size: 0;
+  }
+
+  .dialogNavGroup button {
+    width: auto;
+  }
+
+  .dialogMeasurements > div {
+    grid-template-columns: repeat(3, minmax(92px, 1fr));
+    overflow-x: auto;
+    padding-bottom: 2px;
+  }
+
+  .dialogPipeline ol {
+    grid-template-columns: repeat(8, minmax(148px, 1fr));
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .dialogBackdrop,
+  .detailDialog {
+    animation: none;
+  }
+}
+
+/* Print is a deliberately compact report composition. Keep it isolated from
+   the viewport layout above so a large 3D preview cannot create a second page. */
+@media print {
+  @page { size: A4 portrait; margin: 8mm; }
+
+  body:has(.detailDialog) .detailDialog {
+    width: 100%;
+    max-width: none;
+    font-size: 8pt;
+  }
+
+  body:has(.detailDialog) .dialogHeader {
+    height: 42px;
+    min-height: 42px;
+    padding: 4px 0 6px;
+  }
+
+  body:has(.detailDialog) .dialogIdentity h2 {
+    font-size: 18pt;
+  }
+
+  body:has(.detailDialog) .dialogIdentity p {
+    gap: 4px;
+    margin-top: 2px;
+    font-size: 7pt;
+  }
+
+  body:has(.detailDialog) .dialogTag {
+    min-height: 20px;
+    padding-inline: 6px;
+    font-size: 6pt;
+  }
+
+  body:has(.detailDialog) .dialogBody {
+    display: grid;
+    grid-template-columns: minmax(0, 1.55fr) minmax(220px, .95fr);
+    grid-template-rows: 300px 136px 64px;
+    gap: 6px;
+    height: 518px;
+    overflow: hidden;
+    padding: 6px 0 0;
+  }
+
+  body:has(.detailDialog) .dialogViewerPanel,
+  body:has(.detailDialog) .dialogSummaryPanel {
+    height: 300px;
+    min-height: 0;
+    overflow: hidden;
+  }
+
+  body:has(.detailDialog) .dialogViewerPanel :global([class*="PointCloudViewer_viewer"]),
+  body:has(.detailDialog) .dialogViewerPanel :global([class*="PointCloudViewer_frame"]) {
+    height: 268px;
+    min-height: 0;
+  }
+
+  body:has(.detailDialog) .dialogViewerPanel :global([class*="PointCloudViewer_toolbar"]) {
+    min-height: 30px;
+    height: 30px;
+    padding-block: 2px;
+  }
+
+  body:has(.detailDialog) .dialogViewerPanel :global([class*="PointCloudViewer_toolbar"]) button {
+    min-height: 25px;
+    font-size: 6pt;
+  }
+
+  body:has(.detailDialog) .dialogSectionHead,
+  body:has(.detailDialog) .dialogSummaryHeader {
+    min-height: 30px;
+    height: 30px;
+    padding-inline: 8px;
+  }
+
+  body:has(.detailDialog) .dialogSectionHead > span,
+  body:has(.detailDialog) .dialogSummaryHeader > span {
+    font-size: 6pt;
+  }
+
+  body:has(.detailDialog) .dialogSuccess,
+  body:has(.detailDialog) .dialogProcessing {
+    min-height: 18px;
+    padding-inline: 5px;
+    font-size: 6pt;
+  }
+
+  body:has(.detailDialog) .dialogPlate {
+    gap: 1px;
+    padding: 7px 8px 5px;
+  }
+
+  body:has(.detailDialog) .dialogPlate span,
+  body:has(.detailDialog) .dialogPlate small {
+    font-size: 7pt;
+  }
+
+  body:has(.detailDialog) .dialogPlate strong {
+    font-size: 18pt;
+  }
+
+  body:has(.detailDialog) .dialogFacts {
+    gap: 0 8px;
+    margin: 0 8px;
+  }
+
+  body:has(.detailDialog) .dialogFacts div {
+    gap: 1px;
+    padding: 4px 0;
+  }
+
+  body:has(.detailDialog) .dialogFacts div > span,
+  body:has(.detailDialog) .dialogFacts strong,
+  body:has(.detailDialog) .dialogIdentityLine span,
+  body:has(.detailDialog) .dialogIdentityLine strong {
+    font-size: 7pt;
+    line-height: 1.15;
+  }
+
+  body:has(.detailDialog) .dialogMeasurements {
+    padding: 5px 8px 0;
+  }
+
+  body:has(.detailDialog) .dialogMeasurements > span {
+    margin-bottom: 3px;
+    font-size: 6pt;
+  }
+
+  body:has(.detailDialog) .dialogMeasurements > div {
+    gap: 3px;
+  }
+
+  body:has(.detailDialog) .dialogMeasurements > div > div {
+    gap: 2px;
+    padding: 4px;
+  }
+
+  body:has(.detailDialog) .dialogMeasurements small,
+  body:has(.detailDialog) .dialogMeasurements strong {
+    font-size: 7pt;
+  }
+
+  body:has(.detailDialog) .dialogIdentityLine {
+    gap: 2px;
+    margin: 5px 8px 0;
+    padding: 4px 0 0;
+  }
+
+  body:has(.detailDialog) .dialogPrintEvidence {
+    grid-column: 1 / -1;
+    grid-row: 2;
+    height: 136px;
+    gap: 6px;
+  }
+
+  body:has(.detailDialog) .dialogPrintEvidenceCard > strong {
+    padding: 3px 5px;
+    font-size: 6pt;
+  }
+
+  body:has(.detailDialog) .dialogPrintEvidenceCard > img {
+    height: 105px;
+  }
+
+  body:has(.detailDialog) .dialogPrintEvidenceCard > span {
+    padding: 3px 5px;
+    font-size: 6pt;
+  }
+
+  body:has(.detailDialog) .dialogPipeline {
+    grid-column: 1 / -1;
+    grid-row: 3;
+    height: 64px;
+    min-height: 0;
+    overflow: hidden;
+  }
+
+  body:has(.detailDialog) .dialogPipeline ol {
+    grid-template-columns: repeat(8, minmax(0, 1fr));
+    gap: 2px;
+    margin: 4px 6px 5px;
+    overflow: hidden;
+    padding: 0;
+  }
+
+  body:has(.detailDialog) .dialogPipeline li {
+    min-height: 40px;
+    grid-template-columns: 18px minmax(0, 1fr);
+    gap: 3px;
+    padding: 3px;
+    border-top-width: 2px;
+  }
+
+  body:has(.detailDialog) .dialogStageIndex {
+    display: none;
+  }
+
+  body:has(.detailDialog) .dialogStageIcon {
+    width: 18px;
+    height: 18px;
+  }
+
+  body:has(.detailDialog) .dialogStageIcon svg {
+    width: 11px;
+    height: 11px;
+  }
+
+  body:has(.detailDialog) .dialogStageCopy {
+    gap: 1px;
+  }
+
+  body:has(.detailDialog) .dialogStageCopy strong {
+    font-size: 6pt;
+  }
+
+  body:has(.detailDialog) .dialogPipeline .dialogStageCopy small {
+    font-size: 5pt;
+  }
+}
+
+/* Desktop viewport-fit pass: keep the inspection record visible without a
+   page scrollbar. Mobile intentionally remains scrollable for readability. */
+@media screen and (min-width: 901px) {
+  .detailDialog {
+    height: calc(100dvh - 16px);
+    max-height: calc(100dvh - 16px);
+  }
+
+  .dialogHeader {
+    flex: 0 0 72px;
+    height: 72px;
+    min-height: 72px;
+  }
+
+  .dialogBody {
+    flex: 1 1 auto;
+    min-height: 0;
+    overflow: hidden;
+    grid-template-rows: minmax(400px, 1fr) minmax(160px, .4fr) minmax(82px, .2fr);
+  }
+
+  .dialogViewerPanel,
+  .dialogSummaryPanel,
+  .dialogEvidenceCard,
+  .dialogEvidenceCard:last-child,
+  .dialogPipeline {
+    min-height: 0;
+  }
+
+  .dialogSummaryPanel {
+    overflow: hidden;
+  }
+
+  .dialogEvidenceCard {
+    height: 100%;
+  }
+
+  .dialogEvidenceMedia,
+  .dialogOcrImage {
+    min-height: 0;
+  }
+
+  .dialogSummaryHeader {
+    min-height: 38px;
+    height: 38px;
+  }
+
+  .dialogPlate {
+    padding: 8px var(--ds-space-4) 5px;
+  }
+
+  .dialogPlate strong {
+    font-size: 1.75rem;
+  }
+
+  .dialogFacts {
+    margin-inline: var(--ds-space-4);
+  }
+
+  .dialogFacts div {
+    gap: 2px;
+    padding-block: 5px;
+  }
+
+  .dialogFacts div > span {
+    font-size: 8px;
+  }
+
+  .dialogFacts strong {
+    font-size: 11px;
+    line-height: 1.15;
+  }
+
+  .dialogFacts .dialogFactPrimary strong {
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+
+  .dialogMeasurements {
+    padding: 7px var(--ds-space-4) 0;
+  }
+
+  .dialogMeasurements > span {
+    margin-bottom: 3px;
+    font-size: 8px;
+  }
+
+  .dialogMeasurements > div > div {
+    gap: 3px;
+    padding: 5px;
+  }
+
+  .dialogMeasurements small {
+    font-size: 8px;
+  }
+
+  .dialogMeasurements strong {
+    font-size: 14px;
+  }
+
+  .dialogIdentityLine {
+    margin: 5px var(--ds-space-4) 0;
+    padding: 5px 0 6px;
+  }
+
+  .dialogEvidence .dialogSectionHead,
+  .dialogPipeline .dialogSectionHead {
+    min-height: 30px;
+    height: 30px;
+    padding-inline: 10px;
+  }
+
+  .dialogEvidence .dialogEvidenceMedia {
+    padding: 4px;
+  }
+
+  .dialogOcrResult {
+    min-height: 50px;
+    padding: 5px 8px;
+  }
+
+  .dialogPipeline ol {
+    padding-block: 5px;
+  }
+
+  .dialogPipeline li {
+    min-height: 42px;
+    padding: 4px;
+  }
+
+  .dialogStageIcon {
+    width: 24px;
+    height: 24px;
+  }
+
+  .dialogStageIcon svg {
+    width: 15px;
+    height: 15px;
+  }
+
+  .dialogStageCopy strong {
+    font-size: 9px;
+  }
+
+  .dialogPipeline .dialogStageCopy small {
+    font-size: 7px;
+  }
+}
+
+/* Print isolation: the detail dialog is a sibling of the live workspace
+   panels. Hide those siblings so the transaction table cannot be printed as
+   extra vehicle records behind the selected detail. */
+@media print {
+  body:has(.detailDialog) :global([class*="OperationsDashboard_workspace"]) > :not([role="presentation"]) {
+    display: none !important;
+  }
+
+  body:has(.detailDialog) :global([class*="OperationsDashboard_workspace"]) > [role="presentation"] {
+    display: block !important;
+  }
+}
+
+/* Use the available A4 canvas for the report instead of leaving a large
+   empty lower half after the single-page isolation pass. */
+@media print {
+  body:has(.detailDialog) .dialogHeader {
+    height: 60px;
+    min-height: 60px;
+    padding: 6px 0 8px;
+  }
+
+  body:has(.detailDialog) .dialogIdentity h2 {
+    font-size: 24pt;
+  }
+
+  body:has(.detailDialog) .dialogIdentity p {
+    margin-top: 4px;
+    font-size: 8pt;
+  }
+
+  body:has(.detailDialog) .dialogTag {
+    min-height: 24px;
+    padding-inline: 8px;
+    font-size: 7pt;
+  }
+
+  body:has(.detailDialog) .dialogBody {
+    height: 850px;
+    grid-template-rows: 470px 230px 120px;
+    gap: 10px;
+    padding-top: 8px;
+  }
+
+  body:has(.detailDialog) .dialogViewerPanel,
+  body:has(.detailDialog) .dialogSummaryPanel {
+    height: 470px;
+  }
+
+  body:has(.detailDialog) .dialogViewerPanel :global([class*="PointCloudViewer_viewer"]),
+  body:has(.detailDialog) .dialogViewerPanel :global([class*="PointCloudViewer_frame"]) {
+    height: 430px;
+  }
+
+  body:has(.detailDialog) .dialogViewerPanel :global([class*="PointCloudViewer_toolbar"]) {
+    height: 40px;
+    min-height: 40px;
+  }
+
+  body:has(.detailDialog) .dialogViewerPanel :global([class*="PointCloudViewer_toolbar"]) button {
+    min-height: 32px;
+    font-size: 7pt;
+  }
+
+  body:has(.detailDialog) .dialogSectionHead,
+  body:has(.detailDialog) .dialogSummaryHeader {
+    height: 38px;
+    min-height: 38px;
+    padding-inline: 10px;
+  }
+
+  body:has(.detailDialog) .dialogSectionHead > span,
+  body:has(.detailDialog) .dialogSummaryHeader > span {
+    font-size: 7pt;
+  }
+
+  body:has(.detailDialog) .dialogPlate {
+    padding: 12px 12px 8px;
+  }
+
+  body:has(.detailDialog) .dialogPlate span,
+  body:has(.detailDialog) .dialogPlate small {
+    font-size: 8pt;
+  }
+
+  body:has(.detailDialog) .dialogPlate strong {
+    font-size: 25pt;
+  }
+
+  body:has(.detailDialog) .dialogFacts {
+    margin-inline: 12px;
+  }
+
+  body:has(.detailDialog) .dialogFacts div {
+    padding-block: 7px;
+  }
+
+  body:has(.detailDialog) .dialogFacts div > span,
+  body:has(.detailDialog) .dialogFacts strong {
+    font-size: 8pt;
+  }
+
+  body:has(.detailDialog) .dialogMeasurements {
+    padding: 10px 12px 0;
+  }
+
+  body:has(.detailDialog) .dialogMeasurements > span {
+    font-size: 7pt;
+  }
+
+  body:has(.detailDialog) .dialogMeasurements > div > div {
+    padding: 7px;
+  }
+
+  body:has(.detailDialog) .dialogMeasurements small,
+  body:has(.detailDialog) .dialogMeasurements strong {
+    font-size: 8pt;
+  }
+
+  body:has(.detailDialog) .dialogIdentityLine {
+    margin: 9px 12px 0;
+    padding: 8px 0 10px;
+  }
+
+  body:has(.detailDialog) .dialogIdentityLine span,
+  body:has(.detailDialog) .dialogIdentityLine strong {
+    font-size: 8pt;
+  }
+
+  body:has(.detailDialog) .dialogPrintEvidence {
+    height: 230px;
+  }
+
+  body:has(.detailDialog) .dialogPrintEvidenceCard > strong {
+    padding: 5px 7px;
+    font-size: 7pt;
+  }
+
+  body:has(.detailDialog) .dialogPrintEvidenceCard > img {
+    height: 190px;
+  }
+
+  body:has(.detailDialog) .dialogPrintEvidenceCard > span {
+    padding: 5px 7px;
+    font-size: 7pt;
+  }
+
+  body:has(.detailDialog) .dialogPipeline {
+    height: 120px;
+  }
+
+  body:has(.detailDialog) .dialogPipeline ol {
+    margin: 7px 8px 8px;
+    padding: 0;
+  }
+
+  body:has(.detailDialog) .dialogPipeline li {
+    min-height: 88px;
+    grid-template-columns: 28px minmax(0, 1fr);
+    gap: 5px;
+    padding: 7px;
+  }
+
+  body:has(.detailDialog) .dialogStageIcon {
+    width: 28px;
+    height: 28px;
+  }
+
+  body:has(.detailDialog) .dialogStageIcon svg {
+    width: 15px;
+    height: 15px;
+  }
+
+  body:has(.detailDialog) .dialogStageCopy strong {
+    font-size: 8pt;
+  }
+
+  body:has(.detailDialog) .dialogPipeline .dialogStageCopy small {
+    font-size: 7pt;
+  }
+}
+
+/* Final screen-only typography pass. Print-specific sizing above remains unchanged. */
+@media screen {
+  .recentSearch input,
+  .recentSelect select,
+  .recentToday,
+  .clearFilters,
+  .dialogActions button,
+  .dialogIdentity p,
+  .dialogPlate small,
+  .dialogFacts strong,
+  .dialogMeasurements strong,
+  .dialogPrintEvidenceCard > span,
+  .dialogPipeline li > span:nth-child(2),
+  .dialogEmpty { font-size: var(--ds-font-size-body-sm); }
+  .recentHeader span,
+  .recentCount,
+  .dialogTag,
+  .dialogSummaryHeader > span,
+  .dialogPlate span,
+  .dialogMeasurements > span,
+  .dialogMeasurements small,
+  .dialogIdentityLine span,
+  .dialogProcessing,
+  .dialogPrintEvidenceCard > strong,
+  .dialogOcrResult small,
+  .dialogPipeline li small,
+  .dialogSectionHead .pipelineSummary { font-size: var(--ds-font-size-label); }
+  .recentHeader h2 { font-size: var(--ds-font-size-section-title); }
+  .dialogIdentity h2 { font-size: var(--ds-font-size-detail-title); }
+  .dialogPlate strong,
+  .dialogOcrResult strong { font-size: var(--ds-font-size-detail-title); }
+}

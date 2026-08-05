@@ -1,0 +1,21 @@
+.toggleField{display:grid;gap:7px;padding:11px;border:1px solid var(--ds-color-border-default);border-radius:8px;background:#0d141d}.toggleField>span{display:flex;align-items:center;gap:8px;color:var(--ds-color-foreground);font-size:.72rem;font-weight:800}.toggleField input{width:16px;height:16px}.toggleField small{color:var(--ds-color-foreground-muted);font-size:.64rem;line-height:1.45}
+
+.toggleField { font-family: var(--font-ui); border-color: var(--ds-color-border-default); background: var(--ds-color-surface-muted); }
+.toggleField > span { color: var(--ds-color-foreground); font-size: var(--ds-font-size-body-sm); }
+.toggleField small { color: var(--ds-color-foreground-secondary); font-size: var(--ds-font-size-label); }
+
+/* Component-owned presentation rules. */
+
+
+.toggleField {
+  color: var(--ds-color-foreground);
+  border-color: var(--ds-color-border-default);
+  background: var(--ds-color-surface);
+  box-shadow: none;
+}
+
+.toggleField input {
+  color: var(--ds-color-foreground);
+  border-color: var(--ds-color-border-emphasis);
+  background: var(--ds-color-surface);
+}

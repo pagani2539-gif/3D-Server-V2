@@ -1,0 +1,330 @@
+.loginCard {
+  --login-ink: var(--ds-color-foreground);
+  --login-muted: var(--ds-color-foreground-muted);
+  --login-muted-strong: var(--ds-color-foreground-secondary);
+  --login-surface: var(--ds-color-surface);
+  --login-surface-muted: var(--ds-color-auth-surface-muted);
+  --login-border: var(--ds-color-border-default);
+  --login-border-strong: var(--ds-color-border-emphasis);
+  --login-focus: var(--ds-color-blue-600);
+  --login-primary: var(--ds-color-black);
+  --login-primary-hover: var(--ds-color-primary-hover);
+  width: 100%;
+  padding: 0;
+  color: var(--login-ink);
+  background: transparent;
+  font-family: var(--font-ui);
+}
+
+.loginHeader {
+  display: grid;
+  gap: 18px;
+  margin-bottom: 28px;
+}
+
+.loginMark {
+  width: 56px;
+  height: 56px;
+  display: grid;
+  place-items: center;
+  margin: 0;
+  border: 1px solid var(--login-border);
+  border-radius: 16px;
+  background: var(--login-surface);
+  object-fit: contain;
+  box-shadow: var(--ds-shadow-card);
+}
+
+.loginHeader > div {
+  display: grid;
+  gap: 7px;
+}
+
+.eyebrow {
+  margin: 0;
+  color: var(--ds-color-foreground-secondary);
+  font-size: var(--ds-font-size-label);
+  font-weight: 800;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+}
+
+.loginHeader h1 {
+  margin: 0;
+  color: var(--login-ink);
+  font-size: var(--ds-font-size-detail-title);
+  line-height: var(--ds-line-height-tight);
+  letter-spacing: -0.035em;
+}
+
+.loginHeader p:last-child {
+  margin: 0;
+  color: var(--login-muted-strong);
+  font-size: var(--ds-font-size-body-sm);
+  line-height: var(--ds-line-height-body);
+}
+
+.form {
+  display: grid;
+  gap: 16px;
+}
+
+.field {
+  display: grid;
+  gap: 7px;
+  min-width: 0;
+}
+
+.field label {
+  color: var(--login-muted-strong);
+  font-size: var(--ds-font-size-label);
+  font-weight: 700;
+  line-height: 1.3;
+}
+
+.field input {
+  width: 100%;
+  min-height: var(--ds-control-height-primary);
+  box-sizing: border-box;
+  padding: 0 14px;
+  border: 1px solid var(--login-border);
+  border-radius: var(--ds-radius-control);
+  color: var(--login-ink);
+  background: var(--login-surface-muted);
+  font: inherit;
+  font-size: var(--ds-font-size-body-sm);
+  transition:
+    border-color var(--ds-duration-fast) var(--ds-ease-standard),
+    box-shadow var(--ds-duration-fast) var(--ds-ease-standard),
+    background-color var(--ds-duration-fast) var(--ds-ease-standard);
+}
+
+.field input::placeholder {
+  color: var(--login-muted);
+}
+
+.field input:hover:not(:focus) {
+  border-color: var(--login-border-strong);
+}
+
+.field input:focus {
+  border-color: var(--login-focus);
+  background: var(--login-surface);
+  box-shadow: 0 0 0 3px color-mix(in srgb, var(--login-focus) 16%, transparent);
+  outline: 0;
+}
+
+.passwordField {
+  position: relative;
+  min-width: 0;
+}
+
+.passwordField input {
+  padding-right: 118px;
+}
+
+.passwordToggle {
+  position: absolute;
+  top: 50%;
+  right: 10px;
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  min-height: 32px;
+  padding: 0 7px;
+  border: 0;
+  border-radius: var(--ds-radius-card-sm);
+  color: var(--login-muted-strong);
+  background: transparent;
+  cursor: pointer;
+  font: inherit;
+  font-size: var(--ds-font-size-label);
+  transform: translateY(-50%);
+}
+
+.passwordToggle:hover {
+  color: var(--login-ink);
+  background: var(--ds-color-neutral-100);
+}
+
+.passwordToggle:focus-visible,
+.forgot:focus-visible {
+  outline: 2px solid var(--login-focus);
+  outline-offset: 2px;
+}
+
+.formMeta {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  margin-top: -2px;
+}
+
+.remember {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  color: var(--login-muted-strong);
+  cursor: pointer;
+  font-size: var(--ds-font-size-label);
+}
+
+.remember input {
+  width: 18px;
+  height: 18px;
+  margin: 0;
+  accent-color: var(--login-primary);
+  cursor: pointer;
+}
+
+.forgot {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  padding: 0;
+  border: 0;
+  color: var(--login-muted-strong);
+  background: transparent;
+  cursor: pointer;
+  font: inherit;
+  font-size: var(--ds-font-size-label);
+  font-weight: 700;
+}
+
+.forgot:hover {
+  color: var(--login-ink);
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+
+.error {
+  display: flex;
+  align-items: flex-start;
+  gap: 8px;
+  width: 100%;
+  box-sizing: border-box;
+  padding: 10px 12px;
+  border: 1px solid var(--ds-color-status-error);
+  border-radius: var(--ds-radius-control);
+  color: var(--ds-color-status-error);
+  background: var(--ds-color-status-error-bg);
+  font-size: var(--ds-font-size-body-sm);
+  line-height: var(--ds-line-height-body);
+}
+
+.error svg {
+  flex: 0 0 auto;
+  margin-top: 2px;
+}
+
+.submit {
+  min-height: var(--ds-control-height-primary);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  width: 100%;
+  margin-top: 4px;
+  padding: 0 18px;
+  border: 1px solid var(--login-primary);
+  border-radius: var(--ds-radius-control);
+  color: var(--ds-color-surface);
+  background: var(--login-primary);
+  cursor: pointer;
+  font: inherit;
+  font-size: var(--ds-font-size-body-sm);
+  font-weight: 800;
+  letter-spacing: 0.02em;
+  transition:
+    background-color var(--ds-duration-fast) var(--ds-ease-standard),
+    border-color var(--ds-duration-fast) var(--ds-ease-standard),
+    transform var(--ds-duration-fast) var(--ds-ease-standard);
+}
+
+.submit:hover:not(:disabled) {
+  border-color: var(--login-primary-hover);
+  background: var(--login-primary-hover);
+}
+
+.submit:active:not(:disabled) {
+  transform: translateY(1px);
+}
+
+.submit:focus-visible {
+  outline: 3px solid color-mix(in srgb, var(--login-focus) 30%, transparent);
+  outline-offset: 3px;
+}
+
+.submit:disabled,
+.submit[aria-busy='true'] {
+  cursor: wait;
+  opacity: 0.58;
+}
+
+.submit svg {
+  flex: 0 0 auto;
+}
+
+.secureNote {
+  display: flex;
+  align-items: flex-start;
+  justify-content: center;
+  gap: 7px;
+  margin: 20px 0 0;
+  color: var(--login-muted);
+  text-align: center;
+  font-size: var(--ds-font-size-label);
+  line-height: var(--ds-line-height-body);
+}
+
+.secureNote svg {
+  flex: 0 0 auto;
+  margin-top: 2px;
+  color: var(--ds-color-status-success);
+}
+
+@media (max-width: 520px) {
+  .loginHeader {
+    gap: 14px;
+    margin-bottom: 24px;
+  }
+
+  .loginMark {
+    width: 52px;
+    height: 52px;
+    border-radius: 14px;
+  }
+
+  .loginHeader h1 {
+    font-size: 1.75rem;
+  }
+
+  .form {
+    gap: 14px;
+  }
+
+  .field input {
+    min-height: var(--ds-control-height);
+  }
+
+  .passwordField input {
+    padding-right: 108px;
+  }
+
+  .passwordToggle span {
+    max-width: 72px;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+
+  .formMeta {
+    align-items: flex-start;
+  }
+
+  .remember,
+  .forgot {
+    font-size: var(--ds-font-size-body-sm);
+  }
+}

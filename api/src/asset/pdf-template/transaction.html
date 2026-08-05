@@ -1,0 +1,173 @@
+<!DOCTYPE html>
+<html>
+
+<head>
+    <title>{{ title }}</title>
+    <style>
+        table.minimalistBlack {
+            border: 3px solid #000000;
+            width: 100%;
+            /* text-align: left; */
+            border-collapse: collapse;
+            overflow: hidden;
+            /* margin-top: 3rem;
+            margin-bottom: 3rem; */
+            /* margin-left: 2rem; */
+            /* margin-right: 2rem; */
+        }
+        
+        table.minimalistBlack td,
+        table.minimalistBlack th {
+            border: 1px solid #000000;
+            /* padding: 5px 4px; */
+        }
+        
+        table.minimalistBlack tbody td {
+            font-size: 13px;
+            white-space: unset;
+        }
+        
+        table.minimalistBlack tr:nth-child(even) {
+            background: #F5F5F5;
+        }
+        
+        table.minimalistBlack thead {
+            background: #CFCFCF;
+            border-bottom: 3px solid #000000;
+        }
+        
+        table.minimalistBlack thead th {
+            font-size: 15px;
+            font-weight: bold;
+            color: #000000;
+            /* text-align: left; */
+        }
+        
+        table.minimalistBlack tfoot {
+            font-size: 14px;
+            font-weight: bold;
+            color: #000000;
+            background: #CFCFCF;
+            border-top: 3px solid #000000;
+        }
+        
+        table.minimalistBlack tfoot td {
+            font-size: 14px;
+        }
+        
+        table.minimalistBlack th.center {
+            text-align: center;
+        }
+        
+        table.minimalistBlack td.center {
+            text-align: center;
+        }
+        
+        table.minimalistBlack th.title {
+            font-size: 22px;
+        }
+        /* p {
+            display: block;
+            margin-block-start: 0px;
+            margin-block-end: 0px;
+            margin-inline-start: 0px;
+            margin-inline-end: 0px;
+        } */
+        
+        .paper-a4 {
+            height: 29.7cm;
+            display: block;
+        }
+        
+        .logo {
+            display: block;
+            margin-left: auto;
+            margin-right: auto;
+            height: 2.5cm;
+            margin-top: 0.3cm;
+        }
+        
+        .lpr {
+            display: block;
+            margin: auto;
+            height: 2cm;
+        }
+        
+        .header {
+            text-align: center;
+        }
+    </style>
+</head>
+
+<body>
+    <!-- A4 height: 29.7cm  width: 21cm; -->
+    {{#data }}
+    <div class="paper-a4">
+        <img src="data:image/jpg;base64,{{logo}}" class="logo">
+        <div class="header">
+            <h1>กรมทางหลวง</h1>
+            <h2>สำนักงานควบคุมน้ำหนักยานพาหนะ</h2>
+            <p>วันเวลาเริ่ม {{startDate}} - วันเวลาสิ้นสุด {{stopDate}} จำนวนการใช้งานทั้งหมด {{allTransaction}} ครั้ง
+            </p>
+        </div>
+        <table class="minimalistBlack">
+            <thead>
+                <tr>
+                    <th class="center">ลำดับ</th>
+                    <th class="center">รูปภาพ</th>
+                    <th class="center">ข้อมูลรถ</th>
+                    <th class="center">ประเภทรถ</th>
+                    <th class="center">วันที่/เวลา</th>
+                    <th class="center">สถานี</th>
+                    <th class="center">ช่อง</th>
+                    <th class="center">กว้าง (m)</th>
+                    <th class="center">ยาว (m)</th>
+                    <th class="center">สูง (m)</th>
+                </tr>
+            </thead>
+
+            <tbody>
+                {{#table }}
+                <tr>
+                    <td class="center">
+                        <p>{{ no }}</p>
+                    </td>
+                    <td class="center">
+                        <img src="data:image/jpg;base64,{{pathImage}}" width="100px" class="logo">
+                    </td>
+                    <td class="center">
+                        <p>{{ license_plate }}</p>
+                        <p>{{province}}</p>
+                    </td>
+                    <td class="center">
+                        <p>{{typeCar}}</p>
+                    </td>
+                    <td class="center">
+                        <p>{{ date }}</p>
+                        <p>{{ time }}</p>
+                    </td>
+                    <td class="center">
+                        <p>{{station}}</p>
+                    </td>
+                    <td class="center">
+                        <p>{{ lane }}</p>
+                    </td>
+                    <td class="center">
+                        <p>{{ width }}</p>
+                    </td>
+                    <td class="center">
+                        <p>{{ long }}</p>
+                    </td>
+                    <td class="center">
+                        <p>{{ hight }}</p>
+                    </td>
+
+                </tr>
+                {{/table}}
+            </tbody>
+        </table>
+    </div>
+    {{/data }}
+</body>
+
+</html>

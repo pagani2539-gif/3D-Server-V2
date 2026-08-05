@@ -1,0 +1,245 @@
+@import url('https://cdn.jsdelivr.net/gh/lazywasabi/thai-web-fonts@7/fonts/LINESeedSansTH/LINESeedSansTH.css');
+
+:root {
+  /* Primitive tokens: stable values shared by every workspace view. */
+  --ds-color-black: #000000;
+  --ds-color-ink-950: #111111;
+  --ds-color-ink-700: #35463f;
+  --ds-color-ink-600: #53625c;
+  --ds-color-ink-500: #718079;
+  --ds-color-border-strong: #9aa69f;
+  --ds-color-border: #d9dfda;
+  --ds-color-surface-50: #f3f5f2;
+  --ds-color-surface-100: #f8fafc;
+  --ds-color-surface-0: #ffffff;
+  --ds-color-media-950: #0f172a;
+  --ds-color-blue-600: #2563eb;
+  --ds-color-blue-100: #dbeafe;
+  --ds-color-amber-700: #b45309;
+  --ds-color-amber-100: #fef3c7;
+  --ds-color-green-700: #15803d;
+  --ds-color-green-100: #dcfce7;
+  --ds-color-red-700: #b91c1c;
+  --ds-color-red-100: #fee2e2;
+  --ds-color-neutral-700: #475569;
+  --ds-color-neutral-100: #f1f5f9;
+  --ds-space-1: 4px;
+  --ds-space-2: 8px;
+  --ds-space-3: 12px;
+  --ds-space-4: 16px;
+  --ds-space-5: 20px;
+  --ds-space-6: 24px;
+  --ds-space-8: 32px;
+  --ds-space-10: 40px;
+  --ds-radius-control: 3px;
+  --ds-radius-surface: 0px;
+  --ds-radius-card-sm: 8px;
+  --ds-radius-card: 12px;
+  --ds-radius-dialog: 16px;
+  --ds-radius-pill: 999px;
+  --ds-duration-instant: 100ms;
+  --ds-duration-fast: 120ms;
+  --ds-duration-normal: 180ms;
+  --ds-duration-slow: 300ms;
+  --ds-duration-emphasis: 360ms;
+  --ds-ease-standard: cubic-bezier(.2, .8, .2, 1);
+  --ds-ease-emphasis: cubic-bezier(.2, 1, .3, 1);
+  --ds-ease-linear: linear;
+  --ds-focus-ring: var(--ds-color-blue-600);
+
+  /* Semantic tokens: describe intent, not the raw color value. */
+  --ds-color-background: var(--ds-color-surface-50);
+  --ds-color-surface: var(--ds-color-surface-0);
+  --ds-color-surface-muted: var(--ds-color-surface-100);
+  --ds-color-foreground: var(--ds-color-ink-950);
+  --ds-color-foreground-secondary: var(--ds-color-ink-600);
+  --ds-color-foreground-muted: var(--ds-color-ink-500);
+  --ds-color-border-default: var(--ds-color-border);
+  --ds-color-border-emphasis: var(--ds-color-border-strong);
+  --ds-color-primary: var(--ds-color-ink-950);
+  --ds-color-primary-hover: #27272a;
+  --ds-color-status-success: var(--ds-color-green-700);
+  --ds-color-status-success-bg: var(--ds-color-green-100);
+  --ds-color-status-warning: var(--ds-color-amber-700);
+  --ds-color-status-warning-bg: var(--ds-color-amber-100);
+  --ds-color-status-processing: var(--ds-color-blue-600);
+  --ds-color-status-processing-bg: var(--ds-color-blue-100);
+  --ds-color-status-error: var(--ds-color-red-700);
+  --ds-color-status-error-bg: var(--ds-color-red-100);
+  --ds-color-status-unknown: var(--ds-color-neutral-700);
+  --ds-color-status-unknown-bg: var(--ds-color-neutral-100);
+  /* Contextual status ramps: use these for charts and emphasis states,
+     while the base status tokens above remain the canonical text colors. */
+  --ds-color-status-success-strong: #16a34a;
+  --ds-color-status-success-bright: #22c55e;
+  --ds-color-status-warning-strong: #d97706;
+  --ds-color-status-warning-bright: #f59e0b;
+  --ds-color-status-error-strong: #dc2626;
+  --ds-color-status-error-bright: #ef4444;
+
+  /* Component tokens: the first migration target for panels and controls. */
+  --ds-control-min-height: 44px;
+  --ds-control-radius: var(--ds-radius-control);
+  --ds-panel-border: var(--ds-color-border-default);
+  --ds-panel-background: var(--ds-color-surface);
+  --ds-panel-padding: var(--ds-space-6);
+  --ds-panel-radius: var(--ds-radius-surface);
+  --ds-border-width-default: 1px;
+  --ds-border-width-emphasis: 2px;
+  --ds-card-border: var(--ds-border-width-default) solid var(--ds-color-border-default);
+  --ds-card-radius: var(--ds-radius-card);
+  --ds-card-padding: var(--ds-space-4);
+  --ds-card-gap: var(--ds-space-3);
+  --ds-control-height: 40px;
+  --ds-control-height-primary: 44px;
+  --ds-control-padding-inline: 13px;
+  --ds-kpi-min-height: 96px;
+  --ds-kpi-value-size: 23px;
+  --ds-table-header-background: var(--ds-color-primary);
+  --ds-table-header-foreground: var(--ds-color-surface);
+  --ds-table-font-size-header: 12px;
+  --ds-table-font-size-body: 13px;
+  --ds-table-font-size-label: 11px;
+  --ds-table-font-size-value: 14px;
+  --ds-table-font-size-meta: 11px;
+  --ds-table-font-weight-value: 700;
+  --ds-table-line-height-value: 1.15;
+  --ds-font-size-page-title: clamp(1.55rem, 2.4vw, 2.15rem);
+  --ds-font-size-section-title: 1rem;
+  --ds-font-size-body: .875rem;
+  --ds-font-size-body-sm: .8125rem;
+  --ds-font-size-label: .6875rem;
+  --ds-font-size-caption: .75rem;
+  --ds-font-size-detail-title: 1.25rem;
+  --ds-font-size-detail-value: 1.125rem;
+  --ds-font-weight-body: 400;
+  --ds-font-weight-label: 600;
+  --ds-font-weight-heading: 700;
+  --ds-font-weight-value: 800;
+  --ds-line-height-tight: 1.15;
+  --ds-line-height-body: 1.4;
+
+  /* Context tokens: the same system stays legible across light workspace,
+     dark authentication and technical visualization surfaces. */
+  --ds-color-brand-yellow: #f8ba2a;
+  --ds-color-brand-yellow-hover: #ffd15c;
+  --ds-color-brand-cyan: #0ed8f5;
+  --ds-color-brand-cyan-muted: #67c3e7;
+  --ds-color-shell-surface: #ffffff;
+  --ds-color-shell-ink: #111111;
+  --ds-color-shell-ink-muted: #475569;
+  --ds-color-shell-border: #e2e8f0;
+  --ds-color-shell-active: #f1f5f9;
+  --ds-color-auth-background: #ffffff;
+  --ds-color-auth-surface: #ffffff;
+  --ds-color-auth-surface-muted: #f8fafc;
+  --ds-color-auth-border: #cbd5e1;
+  --ds-color-auth-foreground: #111111;
+  --ds-color-auth-muted: #64748b;
+  --ds-color-tech-background: #061426;
+  --ds-color-tech-surface: #0a203c;
+  --ds-color-tech-surface-muted: #102c49;
+  --ds-color-tech-border: #294761;
+  --ds-color-tech-foreground: #dce7ef;
+  --ds-color-tech-muted: #8295a5;
+  --ds-color-tech-grid: #20364e;
+  --ds-shadow-overlay: 0 24px 70px rgb(15 23 42 / .28);
+  /* Shared component geometry. Keep these values identical across every
+     workspace view; context-specific media surfaces are defined separately. */
+  --ds-shadow-card: none;
+  --ds-shadow-panel: none;
+  --ds-shadow-dialog: var(--ds-shadow-overlay);
+  --ds-kpi-label-size: var(--ds-font-size-label);
+  --ds-table-row-padding-block: 9px;
+  --ds-table-row-padding-inline: 13px;
+  --ds-table-header-size: 12px;
+  --ds-table-body-size: 13px;
+  --ds-font-size-shell: .8125rem;
+  --ds-font-size-auth-body: .875rem;
+  --ds-font-size-tech-label: .6875rem;
+  --ds-font-size-tech-body: .8125rem;
+  --ds-font-size-tech-title: 1.125rem;
+  --ds-font-weight-strong: 800;
+
+  /* Media component tokens: preserve the current realtime and table geometry
+     while component ownership moves out of the legacy override layer. */
+  --ds-realtime-gap: 14px;
+  --ds-realtime-point-cloud-height: 492px;
+  --ds-camera-card-height: 239px;
+  --ds-camera-header-height: 42px;
+  --ds-camera-view-height: 195px;
+  --ds-camera-object-fit: cover;
+  --ds-camera-object-position: center;
+  --ds-realtime-chrome: #050505;
+  --ds-realtime-border: #1f2937;
+  --ds-realtime-header-foreground: #f8fafc;
+  --ds-realtime-media-surface: #020b14;
+  --ds-realtime-point-cloud-surface: #e8eff3;
+  --ds-table-media-width: 152px;
+  --ds-table-media-height: 86px;
+  --ds-table-media-object-fit: cover;
+  --ds-table-ocr-width: 104px;
+  --ds-table-ocr-height: 68px;
+
+  /* Motion tokens: keep interaction feedback short and predictable. */
+  --ds-transition-color: color var(--ds-duration-fast) var(--ds-ease-standard), background-color var(--ds-duration-fast) var(--ds-ease-standard), border-color var(--ds-duration-fast) var(--ds-ease-standard);
+  --ds-transition-interaction: transform var(--ds-duration-fast) var(--ds-ease-standard), opacity var(--ds-duration-fast) var(--ds-ease-standard), filter var(--ds-duration-fast) var(--ds-ease-standard);
+  --ds-transition-surface: box-shadow var(--ds-duration-normal) var(--ds-ease-standard), border-color var(--ds-duration-fast) var(--ds-ease-standard), background-color var(--ds-duration-fast) var(--ds-ease-standard);
+
+  --font-ui: 'LINE Seed Sans TH', 'Segoe UI', sans-serif;
+  --color-ink: var(--ds-color-foreground); --color-canvas: var(--ds-color-background); --color-surface: var(--ds-color-surface);
+  --color-muted: var(--ds-color-foreground-muted); --color-hairline: var(--ds-color-border-emphasis); --color-line: var(--ds-color-border-default);
+  --color-success: var(--ds-color-status-success); --color-warning: var(--ds-color-status-warning); --color-danger: var(--ds-color-status-error);
+  --ui-canvas: var(--ds-color-background); --ui-surface: var(--ds-color-surface); --ui-surface-muted: var(--ds-color-surface-muted);
+  --ui-text: var(--ds-color-foreground); --ui-text-secondary: var(--ds-color-foreground-secondary); --ui-text-muted: var(--ds-color-foreground-muted);
+  --ui-border: var(--ds-color-border-default); --ui-border-strong: var(--ds-color-border-emphasis); --ui-primary: var(--ds-color-primary); --ui-primary-hover: var(--ds-color-primary-hover);
+  --status-success: var(--ds-color-status-success); --status-success-bg: var(--ds-color-status-success-bg);
+  --status-warning: var(--ds-color-status-warning); --status-warning-bg: var(--ds-color-status-warning-bg);
+  --status-processing: var(--ds-color-status-processing); --status-processing-bg: var(--ds-color-status-processing-bg);
+  --status-error: var(--ds-color-status-error); --status-error-bg: var(--ds-color-status-error-bg);
+  --status-unknown: var(--ds-color-status-unknown); --status-unknown-bg: var(--ds-color-status-unknown-bg);
+  --status-info: var(--ds-color-status-processing); --status-info-bg: var(--ds-color-status-processing-bg);
+  --media-surface: var(--ds-color-media-950);
+  --radius-control: var(--ds-radius-control); --radius-surface: var(--ds-radius-surface);
+  --space-xs: var(--ds-space-2); --space-sm: 14px; --space-md: var(--ds-space-5); --space-lg: 30px; --space-xl: var(--ds-space-10);
+  /* Compatibility aliases while legacy modules migrate to semantic tokens. */
+  --navy-950: var(--ui-text); --navy-900: var(--ui-primary); --navy-800: #334155; --navy-700: #475569;
+  --navy-600: var(--ui-text-muted); --navy-400: #94a3b8; --navy-300: #cbd5e1; --navy-100: #f1f5f9; --blue: #2563eb;
+  --amber: var(--ds-color-amber-700); --green: var(--ds-color-green-700); --green-strong: var(--status-success); --green-soft: var(--status-success-bg);
+  --surface-0: var(--ui-canvas); --surface-1: var(--ui-surface); --surface-2: var(--ui-surface-muted);
+  --ink-strong: var(--ui-text); --ink-muted: var(--ui-text-muted);
+  --line: var(--ui-border); --line-strong: var(--ui-border-strong); --shadow-xs: var(--ds-shadow-card);
+  color-scheme: light;
+}
+* { box-sizing: border-box; }
+html, body { margin: 0; min-height: 100%; width: 100%; background: var(--ds-color-background); color: var(--ds-color-foreground); font-family: var(--font-ui); }
+body { -webkit-font-smoothing: antialiased; -moz-osx-font-smoothing: grayscale; }
+button, input, textarea, select { font: inherit; }
+button > svg { vertical-align: middle; flex: 0 0 auto; }
+button:not(:disabled) { transition: var(--ds-transition-interaction), var(--ds-transition-color); }
+button:active:not(:disabled) { transform: translateY(1px); }
+button[aria-busy="true"] { cursor: wait !important; opacity: .72; }
+button[aria-busy="true"]::before { content: ''; display: inline-block; width: .85em; height: .85em; margin-right: .5em; border: 2px solid currentColor; border-right-color: transparent; border-radius: 50%; animation: uiButtonSpin .7s linear infinite; vertical-align: -.12em; }
+@keyframes uiButtonSpin { to { transform: rotate(360deg); } }
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after {
+    animation-duration: 1ms !important;
+    animation-iteration-count: 1 !important;
+    scroll-behavior: auto !important;
+    transition-duration: 1ms !important;
+  }
+  button:not(:disabled) { transition: none; }
+  button[aria-busy="true"]::before { animation: none; }
+}
+button:focus-visible, input:focus-visible, select:focus-visible, textarea:focus-visible, a:focus-visible { outline: 3px solid var(--ds-focus-ring); outline-offset: 3px; }
+a { color: inherit; text-decoration: none; }
+
+.language-switch { display: inline-grid; grid-template-columns: 32px repeat(2, 42px); align-items: stretch; gap: 2px; padding: 3px; border: 1px solid var(--ds-color-border-default); border-radius: var(--ds-radius-pill); background: var(--ds-color-surface-muted); isolation: isolate; }
+.language-switch__icon { display: grid; min-width: 0; place-items: center; color: var(--color-muted); }
+.language-switch__icon > svg { display: block; flex: 0 0 auto; }
+.language-switch button { display: grid; min-width: 0; min-height: 32px; place-items: center; padding: 7px 8px; border: 0; border-radius: var(--ds-radius-pill); color: var(--color-muted); background: transparent; cursor: pointer; font-family: inherit; font-size: var(--ds-font-size-body-sm); font-weight: 700; line-height: 1; }
+.language-switch button:hover { color: var(--color-ink); background: var(--ds-color-surface); }
+.language-switch button.is-active { color: var(--ds-color-surface); background: var(--color-ink); box-shadow: none; }
+.language-switch button:focus-visible { position: relative; z-index: 1; outline: 2px solid var(--ds-focus-ring); outline-offset: -2px; }
+@page { size: A4 landscape; margin: 12mm; }
+@media print { html, body { background: #fff; print-color-adjust: exact; -webkit-print-color-adjust: exact; } }

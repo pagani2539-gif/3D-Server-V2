@@ -11,7 +11,9 @@
 - หาจุดที่ช้าจากหลักฐาน timing log ไม่ใช้การคาดเดา
 - คง TCP/XML, FTP, HTTP, Socket.IO และ WIM contract เดิม
 - คงชื่อไฟล์ PCD, directory และลำดับการประมวลผลเดิม
-- ไม่เปลี่ยน dependency หรือ Node.js runtime โดยไม่จำเป็น
+- ไม่เปลี่ยน dependency หรือช่วง Node.js runtime โดยไม่จำเป็น โดย runtime เป้าหมาย
+  ปัจจุบันคือ Node.js 24 (`>=24 <25`) ตามการตัดสินใจที่บันทึกใน
+  `docs/NODE24_RUNTIME.md`
 
 ## 2. Flow การทำงานเดิมที่ตรวจพบ
 
@@ -335,6 +337,12 @@ stage:"failed" reason:"pcd_record_not_found"
 
 ## 11. ข้อสรุปเกี่ยวกับ Nginx และ PM2
 
+> หมายเหตุสถานะปัจจุบัน: ข้อมูล Nginx ด้านล่างเป็นสภาพที่ตรวจพบในเหตุการณ์เดิม
+> ก่อนเปลี่ยน frontend ปัจจุบัน port `3220` ใช้ Next.js จากโฟลเดอร์ `client/`
+> ภายใต้ PM2 process ชื่อ `3d-web` โดยตรง ส่วน Nginx static website เดิมถูกเลิกใช้
+> Backend `3d-api` (ชื่อเดิม `3D-system`) ยังคงอยู่ที่ port `3210` และรักษา external integration
+> contracts เดิมทั้งหมด
+
 จากการตรวจเครื่องหน้างาน:
 
 - Nginx รันจาก `C:\3D\nginx\nginx.exe`
@@ -343,7 +351,8 @@ stage:"failed" reason:"pcd_record_not_found"
 - frontend เรียก API โดยตรงที่ `http://<host>:3210/sensor-3d/pcd`
 - Nginx จึงไม่ใช่ bottleneck ของ API PCD ในเหตุการณ์ที่ตรวจครั้งนี้
 
-PM2 console ที่เห็นคือ output log ของ process `3D-system` โดยไฟล์ log ปกติอยู่ใต้:
+PM2 console ที่เห็นในเหตุการณ์เดิมคือ output log ของ process ชื่อเดิม
+`3D-system` ซึ่งปัจจุบันเปลี่ยนเป็น `3d-api` โดยไฟล์ log ปกติอยู่ใต้:
 
 ```text
 %USERPROFILE%\.pm2\logs
@@ -352,7 +361,7 @@ PM2 console ที่เห็นคือ output log ของ process `3D-syst
 ตรวจตำแหน่งจริงได้ด้วย:
 
 ```bat
-pm2 show 3D-system
+pm2 show 3d-api
 ```
 
 ข้อความ `Error: Not Found` เป็น 404 จาก Express/static file request และไม่ใช่หลักฐานว่าการคำนวณ PCD ล้ม ต้องดู URL/request ที่ทำให้เกิด 404 แยกต่างหาก
@@ -398,8 +407,8 @@ npm.cmd run postinstall
 ถ้า compile สำเร็จจึง restart:
 
 ```bat
-pm2 restart 3D-system
-pm2 logs 3D-system
+pm2 restart 3d-api
+pm2 logs 3d-api
 ```
 
 ไม่ควร restart หาก TypeScript compile ไม่ผ่าน
@@ -439,4 +448,47 @@ pm2 logs 3D-system
 6. วิเคราะห์ OCR และ chart rendering เพิ่ม หากยังต้องการลดต่ำกว่า 700 ms
 
 ไม่แนะนำให้เพิ่มจำนวน PM2 instances หรือเปิด cluster โดยตรง เนื่องจากอาจสร้าง Sensor connection, MongoDB change stream หรือการส่ง WIM ซ้ำ
+
+## 17. ผลวัดหน้างานจาก PM2 log วันที่ 17 กรกฎาคม 2026
+
+วิเคราะห์ structured log ของ process `3D-system` จำนวน 492 transaction จาก Lane 1 และ Lane 2 ได้ผลดังนี้:
+
+| Stage | Samples | Median | p95 | Max |
+| --- | ---: | ---: | ---: | ---: |
+| `pcd_file_wait` | 492 | 604 ms | 904 ms | 3,998 ms |
+| `pcd_lookup` | 492 | 3 ms | 4 ms | 47 ms |
+| `pcd_read` | 491 | 18 ms | 36 ms | 245 ms |
+| `chart_render` | 491 | 88 ms | 130 ms | 378 ms |
+| `counter` | 492 | 2 ms | 5 ms | 57 ms |
+| `ocr` | 492 | 462 ms | 975 ms | 11,290 ms |
+| `mongo_save` | 492 | 2 ms | 4 ms | 15 ms |
+| `completed` | 492 | 1,255 ms | 1,950 ms | 12,696 ms |
+
+PCD readiness สำเร็จ 491 จาก 492 รายการ: Lane 1 จำนวน 303 รายการและ Lane 2 จำนวน 188 รายการ มี Lane 2 timeout หนึ่งรายการที่ 3,998 ms และบันทึก `pcd_file_missing` 4,000 ms ตาม failure path เดิม
+
+ผลนี้ยืนยันว่า fixed delay 4,000 ms ถูกนำออกจากเส้นทางปกติแล้ว แต่ p95 ของเวลารวมยังสูงกว่าเป้าหมาย 1.5 วินาที โดย OCR เป็น bottleneck หลักและมี outlier สูงสุด 11.29 วินาที
+
+PM2 log รุ่นที่ใช้วัดไม่มี `saveDatatoMainServer` entry จึงยังใช้ยืนยัน WIM exactly-once หรือ ordering ไม่ได้ รอบถัดไปเพิ่ม structured log `[transaction-stream]` และ `[wim-delivery]` ที่มี transaction ID, destination count, destination index, duration และผลสำเร็จ/ล้มเหลว โดยไม่เปลี่ยน WIM method, destination lookup, payload, retry หรือ failure semantics
+
+## 18. ผลตรวจหลังสลับ PM2 process วันที่ 17 กรกฎาคม 2026
+
+- สลับ backend จาก `3D-system` เป็น `3d-api` สำเร็จโดยหยุด process เดิมก่อน จึงไม่มี Sensor connection หรือ MongoDB change stream ทำงานซ้อนกัน
+- `3d-api` ทำงานด้วย Node.js 24.18.0 และเชื่อม MongoDB, FTP, Sensor Lane 1/2, Socket.IO และ HTTP port 3210 สำเร็จ
+- ลบ process เดิมออกจาก PM2 และบันทึก startup list ด้วย `pm2 save` แล้ว
+- ตัวอย่างหลัง deploy 4 transaction มี `completed`, `transaction-stream insert_received`, WIM `started` และ WIM `completed` อย่างละ 4 รายการ โดยไม่พบ transaction ID ซ้ำ
+- ทั้ง 4 รายการมี `destinationCount: 0` เพราะ collection `setting_third_parties` ว่าง จึงไม่มี HTTP request ส่งไป WIM
+
+สถานะนี้ยังไม่ผ่าน WIM release gate จนกว่าจะเพิ่ม setting ประเภท `central` ด้วย URL จริงที่ผู้ดูแล WIM ยืนยัน ห้ามใช้ placeholder หรือเดาปลายทาง จากนั้นต้องเก็บ log ใหม่เพื่อยืนยัน destination count เท่ากับค่าที่ตั้งใจ, หนึ่ง destination completion ต่อ transaction และ ordering ตาม transaction stream
+
+## 19. Overview Vehicle Snapshot วันที่ 17 กรกฎาคม 2026
+
+- เพิ่มกล้อง Overview Lane 1 ที่ `10.1.28.93` และ Lane 2 ที่ `10.1.28.94` โดย URL เต็มเก็บใน `setting-devices`
+- ภาพถูกจัดเก็บแยกจาก LPR ใต้ `public/overview/images/YYYY/MM/DD/Lane{lane}`
+- ดาวน์โหลดแบบ atomic โดยใช้ไฟล์ `.part` และเปลี่ยนชื่อเป็น `.jpg` เมื่อได้ภาพสมบูรณ์เท่านั้น
+- กล้องตอบ `image/jpeg` และทดสอบรถจริงได้ทั้ง Lane 1/2 โดยไม่พบ snapshot failure หรือ partial file ในช่วงตรวจ
+- ตัวอย่าง 14 ภาพแรกมี median 129 ms, p95 1,443 ms และ max 1,443 ms
+- path ของภาพเก็บใน LPR record และ mapping collection `overview_transaction_links` แยกจาก Transaction
+- mapping หลัง deploy รอบสุดท้ายจับคู่ Transaction `_id` ได้ตรง 2 จาก 2 รายการที่เสร็จในช่วงตรวจ
+- เพิ่ม route ใหม่ `GET /overview-snapshot/latest` สำหรับหน้า Overview โดยไม่เพิ่ม field ใน route, Socket.IO payload หรือ WIM payload เดิม
+- หน้า Overview ใช้ภาพ Overview ก่อน และ fallback เป็นภาพ LPR ของ Transaction เดียวกันเมื่อไม่มี Overview mapping
 
