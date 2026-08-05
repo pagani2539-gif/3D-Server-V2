@@ -10,6 +10,9 @@ dependency stack remains legacy and must not be upgraded incidentally.
 See [`docs/NODE24_RUNTIME.md`](docs/NODE24_RUNTIME.md) for the runtime decision,
 installation checks, and deployment notes.
 
+คู่มือติดตั้งภาษาไทยแบบละเอียดอยู่ที่
+[`docs/INSTALLATION_TH.md`](docs/INSTALLATION_TH.md)
+
 ## Current services
 
 | Service | Port | Process | Purpose |
