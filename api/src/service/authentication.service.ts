@@ -2,7 +2,6 @@ import mongoose from "mongoose";
 import { UserModel } from "../model/user.model";
 import bcryptjs from "bcryptjs";
 import jwt from "jsonwebtoken";
-import { MailService } from "./mail.service";
 import { environment } from "../constant/environment";
 
 const userDB = UserModel;
@@ -52,20 +51,6 @@ const signUp = async (doc: any) => {
         status: 201,
         message: 'signup success',
         token: token
-    };
-
-}
-
-const resetPassword = async (_email: any) => {
-    const user: any = await userDB.findOne({ email: _email,username:_email });
-    const newPassword = Math.random().toString(36).replace('0.', '');
-    const _password = await bcryptjs.hash(newPassword, 8);
-    await UserModel.update({ _id: user._id }, { password: _password });
-    await MailService.sendMail(user.email, 'reset password', `<b>Your Password ${newPassword} </b>`);
-
-    return {
-        status: 200,
-        message: 'reset password success',
     };
 
 }
@@ -126,7 +111,6 @@ const basicAuth = (auth:string) => {
 export const AuthenticationService = {
     signIn: signIn,
     signUp: signUp,
-    resetPassword: resetPassword,
     checkUsername: checkUsername,
     checkEmail: checkEmail,
     getUserByUsername: getUserByUsername,

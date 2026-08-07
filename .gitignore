@@ -32,6 +32,9 @@ backup/
 # Logs and local files
 *.log
 logs.text
+.npm-cache/
+runtime-logs/
+three-d-only/artifacts/
 
 # OS/editor files
 .DS_Store

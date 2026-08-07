@@ -14,6 +14,7 @@ database
     .then(() => {
         // console.log('conected ',success.STATES);
         console.log('conected MongoDB');
+        return DevAdminSeedService.run();
     })
     .catch((error) => {
         console.log('Fail conect MongoDB')
@@ -30,7 +31,6 @@ import { UploadFileRouter } from './router/upload-file.router';
 import { ContentRouter } from "./router/content.route";
 import { ContactRouter } from "./router/contact.route";
 import { AddressRouter } from "./router/address.route";
-import { NotificationRouter } from "./router/notification.route";
 import { SettingRouter } from "./router/setting.router";
 import { SensorRouter } from "./router/sensor.route";
 import { ReportRouter } from "./router/report.route";
@@ -44,6 +44,7 @@ import { SettingDeviceRouter } from "./router/setting-device.router";
 import { SettingThirdPartyRouter } from "./router/setting-third-party.router";
 import { OverviewSnapshotRouter } from "./router/overview-snapshot.router";
 import { SystemHealthRouter } from './router/system-health.route';
+import { DevAdminSeedService } from './service/dev-admin-seed.service';
 
 app.use('/auth', AuthenticationRouter);
 app.use('/user', UserRouter);
@@ -54,7 +55,6 @@ app.use('/content', ContentRouter);
 app.use('/file', UploadFileRouter);
 app.use('/contact', ContactRouter);
 app.use('/address', AddressRouter);
-app.use('/notification', NotificationRouter);
 app.use('/setting', SettingRouter);
 app.use('/sensor', SensorRouter);
 app.use('/sensor-3d', Sensor3DRouter);

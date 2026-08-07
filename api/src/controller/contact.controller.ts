@@ -4,8 +4,6 @@ import { ResponseTemplate, HandleErrorTemplate } from '../common/server-respons'
 import { ContactSchema } from '../validator/contact.validate'
 import { ContactService } from '../service/contact.service'
 import { Contact } from '../model/contact.model'
-import { ContactTemplate } from "../asset/mail-template/contact";
-import { MailService } from "../service/mail.service";
 
 const getAll = async (req: Request, res: Response) => {
 
@@ -60,8 +58,6 @@ const add = async (req: Request, res: Response) => {
 
     try {
         const result = await ContactService.add(doc)
-        const html = await ContactTemplate(doc);
-        await MailService.sendMail('anusondd@gmail.com', doc.subject, html);
         return ResponseTemplate(res, 200, result);
     } catch (error) {
         return HandleErrorTemplate(res, 500, error);

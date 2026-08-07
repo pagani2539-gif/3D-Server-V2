@@ -60,27 +60,7 @@ const signIn = async (req: Request, res: Response) => {
 
 }
 
-const resetPassword = async (req: Request, res: Response) => {
-    // console.log('param',req.params);
-    // console.log('query',req.query);
-
-    const user: any = req.body;
-    const validate = await Joi.validate(user, { email: Joi.string().min(6).required() }).error;
-    if (validate) {
-        return res.status(400).json({ "message": validate.message });
-    }
-
-    try {
-        const result = await AuthenticationService.resetPassword(user.email);
-        return ResponseTemplate(res, 200, result);
-    } catch (error) {
-        return HandleErrorTemplate(res, 500, error);
-    }
-}
-
-
 export const AuthenticationController = {
     signUp: signUp,
     signIn: signIn,
-    resetPassword: resetPassword,
 }
