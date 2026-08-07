@@ -131,13 +131,14 @@ async function checkWimContract() {
     const settingModule = require('../dist/service/setting-third-party.service');
     const httpModule = require('../dist/common/http-service');
     const { Sensor3DService } = require('../dist/service/sensor3d.service');
+    const { Transaction3DModel } = require('../dist/model/transaction-3d.model');
     const originalGetByType = settingModule.SettingThirdPartyService.getByType;
     const originalPost = httpModule.HttpService.post;
     const calls = [];
     const mockUrl = 'http://wim-compatibility-mock.invalid/receive';
     const fixture = {
         id: 'compatibility-transaction-001',
-        _id: 'compatibility-mongo-id-001',
+        _id: new mongoose.Types.ObjectId(),
         pathPCD: 'public/sensor/pcd/compatibility.pcd',
         pathPCDImage: 'public/sensor/img/compatibility.pcd.jpeg',
         pathImage: 'public/lpr/images/compatibility.jpg',
@@ -160,11 +161,17 @@ async function checkWimContract() {
         calls.push({ url, payload, headers });
         return { ok: true };
     };
+    await Transaction3DModel.updateOne(
+        { _id: fixture._id },
+        { $setOnInsert: { timestamp: new Date(fixture.timestamp) } },
+        { upsert: true }
+    ).exec();
     try {
         assert.strictEqual(await Sensor3DService.saveDatatoMainServer(fixture), true);
     } finally {
         settingModule.SettingThirdPartyService.getByType = originalGetByType;
         httpModule.HttpService.post = originalPost;
+        await Transaction3DModel.deleteOne({ _id: fixture._id }).exec();
     }
 
     assert.strictEqual(calls.length, 1);

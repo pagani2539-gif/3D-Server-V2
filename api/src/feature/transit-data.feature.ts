@@ -9,16 +9,19 @@ import { Report3DService } from "../service/report3d.service";
 import { Sensor3DService } from "../service/sensor3d.service";
 import { RuntimePaths } from "../config/runtime-paths";
 
-const SensorStream = (server: any) => {
-    const socketIo = io(server);
+let socketIo: any;
+
+const attachSocket = (server: any) => {
+    if (socketIo) return socketIo;
+    socketIo = io(server);
 
 
 
     // STAP 1
-    socketIo.on('connection', (socket) => {
+    socketIo.on('connection', (socket: any) => {
         console.log('connected socket');
 
-        socket.join('summary-type', async (chanel) => {
+        socket.join('summary-type', async (chanel: any) => {
             console.log('Transaction3DStream', chanel);
             const condition = {
                 startDate: moment().set('hour', 0).set('minute', 0).format('DD-MM-YYYY HH:mm').toString(),
@@ -29,7 +32,7 @@ const SensorStream = (server: any) => {
             socketIo.emit('summary-type', result);
         })
 
-        socket.join('station', async (chanel) => {
+        socket.join('station', async (chanel: any) => {
             console.log('Transaction3DStream', chanel);
             const condition = {
                 startDate: moment().set('hour', 0).set('minute', 0).format('DD-MM-YYYY HH:mm').toString(),
@@ -40,13 +43,18 @@ const SensorStream = (server: any) => {
             socketIo.emit('station', result);
         })
 
-        socket.join('graph', async (chanel) => {
+        socket.join('graph', async (chanel: any) => {
             console.log('Transaction3DStream', chanel);
             // ให้ทำ Sevice ตาม Function S3D-08 แล้ว emit ไปยัง graph   
             const result_08 = await Report3DService.getCountTransaction24Hr();
             socketIo.emit('graph', result_08);
         })
     })
+    return socketIo;
+}
+
+const SensorStream = (server: any) => {
+    attachSocket(server);
 
     // STEP 2
     const TransitStream = TransitModel.watch();
@@ -99,5 +107,6 @@ const SensorStream = (server: any) => {
 }
 
 export const StreamTransitFeature = {
-    SensorStream: SensorStream
+    SensorStream: SensorStream,
+    attachSocket: attachSocket,
 }

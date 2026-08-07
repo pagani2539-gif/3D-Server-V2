@@ -20,7 +20,7 @@ const indexSource = read(path.join(sourceRoot, 'index.ts'));
 const serverSource = read(path.join(sourceRoot, 'server.ts'));
 const socketSource = read(path.join(sourceRoot, 'feature', 'transit-data.feature.ts'));
 const sensorServiceSource = read(path.join(sourceRoot, 'service', 'sensor3d.service.ts'));
-const ftpSource = read(path.join(sourceRoot, 'ftp', 'server.ts'));
+const pcdHttpSource = read(path.join(sourceRoot, 'service', 'pcd-http.service.ts'));
 const pm2Source = read(path.join(repositoryRoot, 'pm2.yaml'));
 const webPackage = JSON.parse(read(path.join(webRoot, 'package.json')));
 
@@ -36,7 +36,6 @@ const expectedMountedRoutes = [
   '/content',
   '/counter',
   '/file',
-  '/notification',
   '/overview-snapshot',
   '/parking',
   '/product',
@@ -105,12 +104,16 @@ assert.ok(
 );
 
 assert.ok(
-  ftpSource.includes("return '../public/sensor/pcd';"),
-  'FTP initial directory changed'
+  pcdHttpSource.includes('export const PCDHttpService = { fetchExactPCD };'),
+  'PCD HTTP service export changed'
 );
 assert.ok(
-  ftpSource.includes('return RuntimePaths.serviceRoot;'),
-  'FTP root is not tied to the stable service root'
+  pcdHttpSource.includes('PCD_HTTP_TIMEOUT_MS'),
+  'PCD HTTP timeout configuration changed'
+);
+assert.ok(
+  pcdHttpSource.includes("header.transitId === requestedTransitId"),
+  'PCD identity validation changed'
 );
 
 const runtimePathsModule = require(path.join(distRoot, 'config', 'runtime-paths'));

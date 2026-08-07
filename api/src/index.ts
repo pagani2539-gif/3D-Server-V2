@@ -75,17 +75,26 @@ app.get('/', (_req, res) => {
 });
 
 
-app.use((_req: express.Request, _res: express.Response, next: express.NextFunction) => {
+app.use((req: express.Request, _res: express.Response, next: express.NextFunction) => {
     const error: any = new Error('Not Found');
-    console.log('Error 500', error);
     error.status = 404;
+    console.warn('[http-404]', JSON.stringify({
+        timestamp: new Date().toISOString(),
+        method: req.method,
+        url: req.originalUrl || req.url,
+        userAgent: req.get('user-agent') || '',
+        referer: req.get('referer') || '',
+    }));
     next(error);
 });
 
-app.use((error: any, _req: express.Request, res: express.Response) => {
-    console.log('Error 500', error);
+app.use((error: any, req: express.Request, res: express.Response) => {
+    const status = error.status || 500;
+    if (status >= 500) {
+        console.error('[http-500]', req.method, req.originalUrl || req.url, error);
+    }
 
-    res.status(error.status || 500);
+    res.status(status);
     res.json({
         error: {
             message: error.message

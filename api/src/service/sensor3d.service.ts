@@ -38,6 +38,9 @@ const log3DStage = (id: string, lane: string, stage: string, stageStartedAt: num
 
 const PCD_BACKFILL_RETRY_MS = 2000;
 const PCD_BACKFILL_MAX_WAIT_MS = 180000;
+const LPR_WAIT_POLL_MS = 100;
+const LPR_WAIT_TIMEOUT_MS = 5000;
+const LPR_CONTEXT_RETENTION_MS = 30000;
 
 interface PendingPCDJob {
     transactionId: any,
@@ -49,6 +52,7 @@ interface PendingPCDJob {
 }
 
 const pendingPCDJobs = new Map<string, PendingPCDJob>();
+const pendingLPRJobs = new Map<string, Promise<any>>();
 
 // Function S3D-02
 const addLPR = async (config: Sensor3DConfig, doc: Sensor3D) => {
@@ -66,8 +70,9 @@ const addLPR = async (config: Sensor3DConfig, doc: Sensor3D) => {
     // let x = new Date(doc.transit_begin[0].$.time_iso_ms)
     let stamp = DateTimeService.stringISOtoDate(doc.transit_begin[0].$.time_iso_ms)
     let lane = doc.transit_begin[0].$.lane
+    const overviewAtMs = stamp.getTime();
     const overviewPromise = config.overviewEnabled && config.overviewCameraServer
-        ? CameraSnapshotService.captureOverview(config.overviewCameraServer, lane, `${id}`, doc.transit_begin[0].$.time_iso, config.overviewSnapshotDelayMs || 0)
+        ? CameraSnapshotService.captureOverview(config.overviewCameraServer, lane, `${id}`, doc.transit_begin[0].$.time_iso, config.overviewSnapshotDelayMs || 0, Number.isFinite(overviewAtMs) ? overviewAtMs : undefined)
         : Promise.resolve(undefined);
 
     // load file and write file
@@ -96,7 +101,71 @@ const addLPR = async (config: Sensor3DConfig, doc: Sensor3D) => {
             await savedLpr.save();
         }
     }
+    return savedLpr;
 }
+
+const lprJobKey = (config: Sensor3DConfig, id: string, lane: string | number) =>
+    `${config.sensorServer}|${String(lane)}|${String(id)}`;
+
+const startLPR = (config: Sensor3DConfig, doc: Sensor3D) => {
+    const begin = doc.transit_begin[0].$;
+    const key = lprJobKey(config, begin.id, begin.lane);
+    const job = addLPR(config, doc);
+    pendingLPRJobs.set(key, job);
+    job.finally(() => {
+        setTimeout(() => {
+            if (pendingLPRJobs.get(key) === job) pendingLPRJobs.delete(key);
+        }, LPR_CONTEXT_RETENTION_MS);
+    }).catch(() => undefined);
+    return job;
+};
+
+const waitForLPR = async (config: Sensor3DConfig, id: string, lane: string | number) => {
+    const key = lprJobKey(config, id, lane);
+    const deadline = Date.now() + LPR_WAIT_TIMEOUT_MS;
+    while (Date.now() <= deadline) {
+        const job = pendingLPRJobs.get(key);
+        if (job) {
+            try {
+                return await job;
+            } catch (error) {
+                console.log('[3d-processing]', JSON.stringify({
+                    timestamp: new Date().toISOString(),
+                    id: id,
+                    lane: lane,
+                    stage: 'lpr_wait_failed',
+                    error: error instanceof Error ? error.message : String(error),
+                }));
+                return undefined;
+            }
+        }
+
+        try {
+            const persisted = await LPRModel.findOne({ id: String(id), lane: String(lane) })
+                .sort({ stamp: -1, _id: -1 })
+                .lean();
+            if (persisted) return persisted;
+        } catch (error) {
+            console.log('[3d-processing]', JSON.stringify({
+                timestamp: new Date().toISOString(),
+                id: id,
+                lane: lane,
+                stage: 'lpr_lookup_failed',
+                error: error instanceof Error ? error.message : String(error),
+            }));
+        }
+        await new Promise<void>(resolve => setTimeout(resolve, Math.min(LPR_WAIT_POLL_MS, Math.max(1, deadline - Date.now()))));
+    }
+
+    console.log('[3d-processing]', JSON.stringify({
+        timestamp: new Date().toISOString(),
+        id: id,
+        lane: lane,
+        stage: 'lpr_wait_timeout',
+        timeoutMs: LPR_WAIT_TIMEOUT_MS,
+    }));
+    return undefined;
+};
 
 const normalizeDirection = (value: any): string => {
     if (value === undefined || value === null) return '';
@@ -452,7 +521,12 @@ const process3D = async (config: Sensor3DConfig, doc: Sensor3D, queuedAt: number
     log3DStage(id, lane, 'counter', stageStartedAt, processStartedAt);
     // OCR
     stageStartedAt = Date.now();
-    let transaction3D = await compareImage(model3D)
+    const lprData = await waitForLPR(config, id, lane);
+    log3DStage(id, lane, 'lpr_ready', stageStartedAt, processStartedAt, {
+        found: Boolean(lprData),
+    });
+    stageStartedAt = Date.now();
+    let transaction3D = await compareImage(model3D, lprData)
     log3DStage(id, lane, 'ocr', stageStartedAt, processStartedAt);
     // console.log('ocr:', transaction3D)
     // Save transaction3D
@@ -542,15 +616,15 @@ const savePlateCrop = async (fullpath: string, position: any) => {
     return storedPath;
 }
 
-const compareImage = async (model3D: any) => {
+const compareImage = async (model3D: any, lprData?: any) => {
 
     // Find path LPR
-    let condition = { id: model3D.id_vehicle };
+    let condition = { id: String(model3D.id_vehicle), lane: String(model3D.lane) };
     // let condition = { lane: model3D.lane };
     console.log('condition', condition);
 
     // let condition = { lane: model3D.lane };
-    let datas: any = await LPRModel.findOne(condition).sort({ _id: -1 });
+    let datas: any = lprData || await LPRModel.findOne(condition).sort({ stamp: -1, _id: -1 }).lean();
     // Read file LPR
     // const image = await Jimp.read((datas.fullpath) ? datas.fullpath.trim() : '')
     // let buf = await image.getBufferAsync(Jimp.MIME_JPEG);
@@ -599,14 +673,29 @@ const compareImage = async (model3D: any) => {
             }
             return transaction3D
         } else {
-
+            console.log('[3d-processing]', JSON.stringify({
+                timestamp: new Date().toISOString(),
+                id: model3D.id_vehicle,
+                lane: model3D.lane,
+                stage: 'lpr_missing',
+            }));
+            return {
+                ...model3D,
+                pathImage: '',
+                license_plate: '',
+                province: '',
+            };
         }
     } catch (error) {
-        console.log('process-ocr-error');
+        console.log('process-ocr-error', JSON.stringify({
+            id: model3D.id_vehicle,
+            lane: model3D.lane,
+            error: error instanceof Error ? error.message : String(error),
+        }));
         let transaction3D: Transaction3D = {
             ...model3D,
-            pathImage: datas.fullpath,
-            _overviewFullpath: datas.overviewFullpath,
+            pathImage: datas && datas.fullpath ? datas.fullpath : '',
+            _overviewFullpath: datas && datas.overviewFullpath,
             license_plate: "",
             province: ""
         }
@@ -1056,6 +1145,8 @@ const trigerToParking = async (data: any) => {
 
 export const Sensor3DService = {
     addLPR: addLPR,
+    startLPR: startLPR,
+    waitForLPR: waitForLPR,
     addPCD: addPCD,
     compareImage: compareImage,
     savePassingStation: savePassingStation,

@@ -66,6 +66,66 @@ const fetchOnce = async (url: string, cookie = '') => axios.get(url, {
     validateStatus: () => true,
 });
 
+const classifyResponse = (
+    response: any,
+    requestedTransitId: string,
+    startedAt: number,
+): PCDHttpResult => {
+    const body = Buffer.from(response.data || []);
+    const contentType = response.headers && response.headers['content-type'];
+    const responseFilename = parseResponseFilename(response.headers && response.headers['content-disposition']);
+    const headerText = getHeaderText(body);
+    const header = parsePCDHeader(headerText.split(/\r?\n/));
+    const bodyText = body.toString('utf8', 0, Math.min(body.length, 512));
+    const looksLikeLoginOrMissing = /login\.php|file is unavailable|transit id not found/i.test(bodyText);
+    const hasPcdBody = Boolean(
+        body.length
+        && header.transitId
+        && !looksLikeLoginOrMissing
+        && (!contentType || /octet-stream|pcd/i.test(String(contentType)))
+    );
+
+    // This Sensor can return a complete PCD body with HTTP 302. PCD identity
+    // is determined by the embedded header, not by the transport status.
+    if (hasPcdBody) {
+        const state: PCDHttpState = header.transitId === requestedTransitId
+            ? 'exact-match'
+            : 'mismatch';
+        return {
+            state,
+            requestedTransitId,
+            httpStatus: response.status,
+            contentType,
+            responseFilename,
+            header,
+            body,
+            durationMs: Date.now() - startedAt,
+        };
+    }
+
+    if (!response.status || response.status < 200 || response.status >= 300 || looksLikeLoginOrMissing) {
+        return {
+            state: 'missing',
+            requestedTransitId,
+            httpStatus: response.status,
+            contentType,
+            responseFilename,
+            header,
+            durationMs: Date.now() - startedAt,
+        };
+    }
+
+    return {
+        state: 'invalid',
+        requestedTransitId,
+        httpStatus: response.status,
+        contentType,
+        responseFilename,
+        header,
+        durationMs: Date.now() - startedAt,
+    };
+};
+
 const fetchExactPCD = async (baseUrl: string, transitId: string): Promise<PCDHttpResult> => {
     const startedAt = Date.now();
     const requestedTransitId = String(transitId);
@@ -74,37 +134,23 @@ const fetchExactPCD = async (baseUrl: string, transitId: string): Promise<PCDHtt
 
     try {
         let response = await fetchOnce(url);
+        let result = classifyResponse(response, requestedTransitId, startedAt);
+
+        // A valid PCD body is usable even when its HTTP status is 302. Only
+        // authenticate when the response is not already a PCD artifact.
+        if (result.state === 'exact-match' || result.state === 'mismatch') {
+            return result;
+        }
+
         if ([301, 302, 303, 401].indexOf(response.status) >= 0) {
             if (!pcdHttpUser() || !pcdHttpPassword()) {
                 throw new Error(`PCD endpoint requires authentication (HTTP ${response.status})`);
             }
             cookie = await login(baseUrl);
             response = await fetchOnce(url, cookie);
+            result = classifyResponse(response, requestedTransitId, startedAt);
         }
-
-        const body = Buffer.from(response.data || []);
-        const contentType = response.headers && response.headers['content-type'];
-        const responseFilename = parseResponseFilename(response.headers && response.headers['content-disposition']);
-        const headerText = getHeaderText(body);
-        const header = parsePCDHeader(headerText.split(/\r?\n/));
-        const bodyText = body.toString('utf8', 0, Math.min(body.length, 512));
-
-        if (!response.status || response.status < 200 || response.status >= 300) {
-            return { state: 'missing', requestedTransitId, httpStatus: response.status, contentType, responseFilename, header, durationMs: Date.now() - startedAt };
-        }
-        if (/login\.php|file is unavailable|transit id not found/i.test(bodyText)) {
-            return { state: 'missing', requestedTransitId, httpStatus: response.status, contentType, responseFilename, header, durationMs: Date.now() - startedAt };
-        }
-        if (!body.length || (contentType && !/octet-stream|pcd/i.test(String(contentType)))) {
-            return { state: 'invalid', requestedTransitId, httpStatus: response.status, contentType, responseFilename, header, durationMs: Date.now() - startedAt };
-        }
-
-        const state: PCDHttpState = header.transitId === requestedTransitId
-            ? 'exact-match'
-            : header.transitId
-                ? 'mismatch'
-                : 'invalid';
-        return { state, requestedTransitId, httpStatus: response.status, contentType, responseFilename, header, body, durationMs: Date.now() - startedAt };
+        return result;
     } catch (error) {
         return {
             state: 'error',

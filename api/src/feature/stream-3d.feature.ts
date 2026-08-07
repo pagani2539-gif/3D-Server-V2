@@ -72,7 +72,7 @@ const sensor3D = (config: Sensor3DConfig) => {
             if (sensor.transit_begin) {
                 console.log('transit_begin',sensor.transit_begin[0].$.time_iso);
                 if(Array.isArray(sensor.transit_begin)){
-                    Sensor3DService.addLPR(config, sensor)
+                    Sensor3DService.startLPR(config, sensor)
                         .catch((error) => logBackgroundTaskError('lpr_capture_failed', config, sensor, error));
                     Sensor3DService.addPathPCD(sensor)
                         .catch((error) => logBackgroundTaskError('pcd_path_failed', config, sensor, error));

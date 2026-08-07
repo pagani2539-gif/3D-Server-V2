@@ -8,6 +8,12 @@ apps:
     # max_memory_restart: 2G
     env_production:
       NODE_ENV: production
+      # Pin the API to the local MongoDB configured by this deployment.
+      # Explicit values prevent stale PM2 environment variables from
+      # redirecting the API to an unrelated database.
+      MONGO_HOST: 127.0.0.1
+      MONGO_PORT: 27017
+      MONGO_DB: 3d
 
   - script: ./web/node_modules/next/dist/bin/next
     name: '3d-web'

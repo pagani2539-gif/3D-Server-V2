@@ -12,7 +12,7 @@ const SNAPSHOT_TIMEOUT_MS = 2500;
 const FRAME_POLL_INTERVAL_MS = 500;
 const FRAME_BUFFER_WINDOW_MS = 6000;
 const FRAME_MATCH_TIMEOUT_MS = 1500;
-const FRAME_MATCH_WINDOW_MS = 1200;
+const FRAME_MATCH_WINDOW_MS = 600;
 const MAX_BUFFER_FRAMES = 40;
 
 interface CapturedFrame {
@@ -194,7 +194,7 @@ const enqueue = <T>(state: LaneCaptureState, task: () => Promise<T>) => {
     return result;
 }
 
-const captureOverview = async (url: string, lane: string | number, sensorId: string, timeIso: string, delayMs: number = 0) => {
+const captureOverview = async (url: string, lane: string | number, sensorId: string, timeIso: string, delayMs: number = 0, eventAtMs?: number) => {
     const safeDelay = Math.max(0, Math.min(10000, Number(delayMs) || 0));
     const state = laneStates.get(String(lane));
     if (!state || state.url !== url || !state.running) startLaneCapture(url, lane);
@@ -211,7 +211,8 @@ const captureOverview = async (url: string, lane: string | number, sensorId: str
         if (await fs.pathExists(destination)) return RuntimePaths.toStoredPublicPath(destination);
 
         const startedAt = Date.now();
-        const targetAt = startedAt + safeDelay;
+        const eventTime = Number(eventAtMs);
+        const targetAt = (Number.isFinite(eventTime) ? eventTime : startedAt) + safeDelay;
         try {
             let frame = await waitForFrame(activeState, targetAt);
             let source = 'buffer';
@@ -232,6 +233,8 @@ const captureOverview = async (url: string, lane: string | number, sensorId: str
                 source: source,
                 frameSequence: frame.sequence,
                 frameHash: frame.hash,
+                targetAt: new Date(targetAt).toISOString(),
+                targetDistanceMs: frame.requestedAt - targetAt,
                 frameRequestedAt: new Date(frame.requestedAt).toISOString(),
                 frameReceivedAt: new Date(frame.receivedAt).toISOString(),
                 frameAgeMs: Date.now() - frame.receivedAt,
