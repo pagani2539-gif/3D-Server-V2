@@ -1,13 +1,15 @@
 import http from "http";
 import { App } from "./index";
 import { DeploymentPreflightService } from "./service/deployment-preflight.service";
+import { StreamTransitFeature } from "./feature/transit-data.feature";
+import { InitialFeature } from "./feature/innitial.feature";
+import { Stream3DFeature } from "./feature/stream-3d.feature";
 
 const PORT = 3210;
 const server = http.createServer(App);
-import { InitialFeature } from "./feature/innitial.feature";
-import { StreamTransitFeature } from "./feature/transit-data.feature";
-
-import { Stream3DFeature } from "./feature/stream-3d.feature";
+// Attach Socket.IO before asynchronous startup checks finish so browser polling
+// does not receive a transient 404 while the API is already listening.
+StreamTransitFeature.attachSocket(server);
 
 const startFeatures = () => {
   InitialFeature.startServer();

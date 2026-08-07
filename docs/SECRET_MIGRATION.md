@@ -14,8 +14,9 @@ No real credential values belong in this file, `.env.example`, or source code.
 ## Migration order
 
 1. Create a long random `JWT_SECRET`.
-2. Put the new values in the production environment/secret store. Do not
-   paste them into Git, chat, or `pm2.yaml`.
+2. Put the new values in the production environment/secret store or the
+   untracked repository-root `.env` used by the API process. Do not paste them
+   into Git, chat, or `pm2.yaml`.
 3. Build the API and verify it starts without `[secret-config] Missing` errors.
 4. Test login and an authenticated API request.
 5. Treat existing JWTs as invalid after the JWT secret cutover; users must log

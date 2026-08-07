@@ -4,7 +4,7 @@
 
 - [ ] ยืนยัน `node --version` เป็น Node.js 24 (`>=24 <25`) ตาม runtime ที่โครงการตั้งใจรองรับ
 - [ ] TypeScript compile ผ่านด้วย Node.js 24
-- [ ] ไม่เปลี่ยน Sensor route, FTP, Socket event หรือ WIM contract
+- [ ] ไม่เปลี่ยน Sensor TCP/XML, PCD path, Socket event หรือ WIM contract
 - [ ] Git diff มีเฉพาะ optimization, test และ timing log ที่เกี่ยวข้อง
 
 ## Performance Baseline
@@ -37,13 +37,13 @@
 - [ ] `graph` payload ตรงเดิม
 - [ ] หนึ่ง Transaction แสดงหนึ่งครั้ง
 
-## Sensor และ FTP
+## Sensor และ PCD acquisition
 
 - [ ] TCP/XML behavior เดิม
-- [ ] FTP host/port/auth/commands/path เดิม
 - [ ] PCD filename/directory convention เดิม
-- [ ] FTP เร็วเริ่มประมวลผลได้โดยไม่รอครบ 4 วินาที
-- [ ] FTP ช้ารอจนไฟล์ stable
+- [ ] `pcdServer` HTTP endpoint และ credential/timeout ทำงานตาม environment
+- [ ] Local PCD ที่มีอยู่ถูกตรวจ identity ก่อนใช้
+- [ ] PCD HTTP mismatch/missing/invalid/timeout ถูกเก็บเป็น pending ตาม behavior เดิม
 - [ ] Timeout ไม่ส่ง WIM ที่ข้อมูลไม่ครบ
 
 ## WIM

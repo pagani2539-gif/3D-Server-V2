@@ -1,91 +1,120 @@
-# คู่มือติดตั้ง API และ Web แบบทีละขั้นตอน
+# คู่มือติดตั้ง API และ Web บน Windows
 
-ใช้สำหรับติดตั้งระบบบน Windows เครื่องใหม่
+คู่มือนี้อ้างอิงจากโค้ดและ `pm2.yaml` ปัจจุบันของโปรเจกต์นี้ ใช้สำหรับการติดตั้ง
+เครื่องใหม่แบบ Production โดยไม่เปลี่ยน Sensor TCP/XML, Socket.IO, PCD หรือ WIM contract
 
-## ก่อนเริ่ม ต้องมีอะไรบ้าง
+## สิ่งที่ระบบปัจจุบันใช้งาน
 
-ติดตั้งโปรแกรมเหล่านี้ก่อน:
+| ส่วนประกอบ | ค่า |
+| --- | --- |
+| Backend API | Node/Express, port `3210`, PM2 process `3d-api` |
+| Web | Next.js, port `3220`, PM2 process `3d-web` |
+| MongoDB | ค่าเริ่มต้น `127.0.0.1:27017/3d` |
+| OCR/LPR | บริการภายนอกที่ `http://localhost:5000/plateDetect` |
+| PCD | ดึงจาก Sensor ผ่าน HTTP ตามค่า `pcdServer` ของแต่ละเลน |
+| Sensor | TCP/XML ตาม `sensorServer` และ `sensorPort` ในฐานข้อมูล |
+| WIM/Central | URL ประเภท `central` ใน collection `setting_third_parties` |
 
-1. Node.js `24.x`
-2. Git
-3. MongoDB
-4. PM2
+`pm2.yaml` ปัจจุบันเริ่มเฉพาะ `3d-api` และ `3d-web` เท่านั้น OCR/LPR ต้องติดตั้ง
+และดูแลแยกต่างหาก ไม่ได้ถูกเริ่มโดยไฟล์นี้
 
-ตรวจสอบ Node.js:
+## ก่อนเริ่ม
+
+ติดตั้งหรือตรวจสอบสิ่งต่อไปนี้:
+
+1. Windows และ PowerShell
+2. Node.js `24.x` (`>=24 <25`)
+3. Git (ถ้าดึงโค้ดด้วย Git)
+4. MongoDB ที่ API เชื่อมต่อได้
+5. PM2
+6. OCR/LPR service ที่ตอบ `localhost:5000/plateDetect`
+7. การเชื่อมต่อไปยัง Sensor, กล้อง LPR, Sensor PCD และ WIM/Central
+
+ตรวจ runtime:
 
 ```powershell
 node --version
 npm.cmd --version
 ```
 
-ผลของ `node --version` ต้องขึ้นต้นด้วย `v24`
+`node --version` ต้องเป็น `v24.x` ห้ามใช้ Dockerfile ปัจจุบันเป็น Production target
+เพราะ Dockerfile ยังระบุ `node:10` ซึ่งไม่ตรงกับ runtime ที่โค้ดกำหนด
 
-## Step 1: ดาวน์โหลดโค้ด
-
-เปิด PowerShell แล้วรัน:
+## 1. เตรียมโค้ด
 
 ```powershell
-git clone https://github.com/pagani2539-gif/3D-Server-V2.git
-Set-Location 3D-Server-V2
+git clone https://github.com/pagani2539-gif/3D-Server-V2.git C:\\3D-Server-V2
+Set-Location C:\\3D-Server-V2
 ```
 
-ถ้ามีโฟลเดอร์อยู่แล้ว ให้เข้าโฟลเดอร์และดึงโค้ดล่าสุด:
+ถ้าโฟลเดอร์มีอยู่แล้ว ให้ตรวจ `git status` และสำรองการแก้ไขก่อนดึงโค้ดใหม่
 
 ```powershell
-Set-Location C:\3D-Server-V2
+Set-Location C:\\3D-Server-V2
+git status --short
 git pull origin main
 ```
 
-## Step 2: ติดตั้ง package ของ API
-
-รันคำสั่งนี้จากโฟลเดอร์รากโปรเจกต์:
+## 2. ติดตั้ง dependencies จาก lockfile
 
 ```powershell
 npm.cmd --prefix api ci
-```
-
-รอจนคำสั่งจบโดยไม่มี error
-
-## Step 3: ติดตั้ง package ของ Web
-
-```powershell
 npm.cmd --prefix web ci
 ```
 
-## Step 4: ตั้งค่า MongoDB ให้ API
+ห้ามใช้ `npm install` เพื่ออัปเกรด dependency ระหว่างการติดตั้ง Production
 
-เปิดไฟล์:
+## 3. ตั้งค่า Environment
+
+สร้าง `.env` ที่โฟลเดอร์รากของโปรเจกต์จาก `.env.example` และใส่ค่าจริงที่ไม่ควร commit:
+
+```powershell
+Copy-Item .env.example .env
+```
+
+Production ต้องมีอย่างน้อย:
 
 ```text
-api/src/constant/environment.ts
+NODE_ENV=production
+JWT_SECRET=<long-random-secret>
 ```
 
-ถ้า MongoDB อยู่เครื่องเดียวกัน ให้ใช้ค่าแบบนี้:
+ค่าอื่นที่ใช้ได้:
 
-```typescript
-MONGO_HOST: 'localhost',
-MONGO_PORT: '27017',
-MONGO_DB: '3d',
+```text
+MONGO_HOST=127.0.0.1
+MONGO_PORT=27017
+MONGO_DB=3d
+BASIC_AUTH_USER=<ถ้าใช้ endpoint ที่ป้องกันด้วย Basic Auth>
+BASIC_AUTH_PASSWORD=<ถ้าใช้ endpoint ที่ป้องกันด้วย Basic Auth>
+PCD_HTTP_USER=<ถ้า Sensor PCD ต้อง login>
+PCD_HTTP_PASSWORD=<ถ้า Sensor PCD ต้อง login>
+PCD_HTTP_TIMEOUT_MS=10000
 ```
 
-ทดสอบ MongoDB:
+PM2 กำหนด MongoDB เป็น `127.0.0.1:27017/3d` ใน `pm2.yaml` อยู่แล้ว หากใช้ค่าที่ต่างจากนี้
+ต้องแก้ PM2 environment ให้ตรงกันก่อน start
+
+โค้ดปัจจุบันต่อ MongoDB ด้วย host/port/database เท่านั้น ยังไม่มีตัวแปร
+`MONGO_USER` หรือ `MONGO_PASSWORD` ใน connection string หาก MongoDB เปิด authentication
+ต้องมีการเปลี่ยนโค้ดและทดสอบแยกก่อนใช้งาน
+
+ห้ามตั้ง `DEV_SEED_ADMIN=true` หรือใช้ `admin/1234` ใน Production
+
+## 4. ตรวจ MongoDB
 
 ```powershell
 mongosh --host 127.0.0.1 --port 27017
 ```
-
-ถ้าเข้าได้ ให้พิมพ์:
 
 ```javascript
 use 3d
 db.runCommand({ ping: 1 })
 ```
 
-ต้องได้ผลลัพธ์ว่า `ok: 1`
+ต้องได้ `ok: 1` และต้องตรวจว่าฐานข้อมูลที่ใช้เป็นของสถานีนี้จริงก่อนเริ่มรับรถ
 
-## Step 5: Build API และ Web
-
-รันทีละคำสั่ง:
+## 5. Build API และ Web
 
 ```powershell
 npm.cmd --prefix api run typecheck
@@ -93,30 +122,43 @@ npm.cmd --prefix api run build
 npm.cmd --prefix web run build
 ```
 
-ตรวจว่า build สำเร็จ:
+ตรวจผลลัพธ์:
 
 ```powershell
-Test-Path .\api\dist\server.js
-Test-Path .\web\.next
+Test-Path .\\api\\dist\\server.js
+Test-Path .\\web\\.next
 ```
 
-ทั้งสองคำสั่งต้องได้ผลลัพธ์เป็น `True`
+ทั้งสองคำสั่งต้องได้ `True`
 
-## Step 6: ติดตั้งและเปิด PM2
+## 6. ตั้งค่า Sensor, กล้อง, PCD และ WIM
 
-ติดตั้ง PM2 ครั้งแรกครั้งเดียว:
+หลัง API เชื่อม MongoDB ได้ ให้ตั้งค่าผ่านหน้า Settings หรือ endpoint ที่ได้รับอนุญาต
+สำหรับแต่ละเลนให้ครบ:
+
+- `sensorServer` และ `sensorPort`: TCP/XML ของ 3D Sensor
+- `cameraServer`: URL ภาพ LPR
+- `overviewEnabled`, `overviewCameraServer`, `overviewSnapshotDelayMs`: ถ้าใช้ภาพ Overview
+- `pcdServer`: HTTP endpoint ของ Sensor สำหรับค้นหา/ดาวน์โหลด PCD
+- `class_id`, `detailed_class_code`, `expected_direction`: กฎคัดกรองของเลน
+
+PCD active path ใช้ HTTP และตรวจ `trs_id` ให้ตรงกับ `transit_end.id` ไม่ต้องติดตั้ง
+FTP/FileZilla เพื่อให้ API เปิดใช้งาน PCD HTTP ได้
+
+ตั้งค่าข้อมูลสถานีและ WIM/Central ให้เป็นค่าจริง ห้ามใช้ค่าเริ่มต้นลักษณะ
+`http://domain:port/central` หากมี record ประเภท `central` มากกว่าหนึ่งรายการ โค้ดจะส่ง
+POST ไปทุกปลายทาง ดังนั้นโดยปกติควรมีปลายทางจริงเพียงรายการเดียว เว้นแต่มีการอนุมัติ
+การส่งหลายปลายทางโดยเฉพาะ
+
+## 7. ติดตั้งและเริ่ม PM2
 
 ```powershell
 npm.cmd install --global pm2
-```
-
-เปิดระบบจากโฟลเดอร์รากโปรเจกต์:
-
-```powershell
 pm2 start pm2.yaml --env production
-pm2 save
 pm2 list
+pm2 save
 ```
+
 ต้องเห็น:
 
 ```text
@@ -124,106 +166,88 @@ pm2 list
 3d-web   online
 ```
 
-## Step 7: ทดสอบ API และ Web
+`lpr-service` หรือ OCR service ไม่ได้อยู่ใน `pm2.yaml` ต้องตรวจ process/service ของผู้ให้บริการ
+แยกต่างหาก และต้องตอบสนองที่ port `5000`
 
-ทดสอบ API:
+ถ้าใช้ PM2 Windows startup ให้ติดตั้งและตั้งค่า startup ตามนโยบายของเครื่อง แล้ว reboot
+ทดสอบอีกครั้งว่า process ทั้งสองกลับมา online ได้
+
+## 8. ตรวจสอบหลังติดตั้ง
+
+ตรวจ API และ Web:
 
 ```powershell
 Invoke-WebRequest http://127.0.0.1:3210/
-```
-
-ทดสอบ Web:
-
-```powershell
 Invoke-WebRequest http://127.0.0.1:3220/
+Test-NetConnection 127.0.0.1 -Port 5000
+Test-NetConnection 127.0.0.1 -Port 27017
 ```
 
-จากนั้นเปิด Browser ไปที่:
+`GET /` เป็นเพียง smoke check ไม่ได้ยืนยัน MongoDB, OCR, Sensor หรือ WIM ทั้งหมด
+หลัง login ให้เรียก `GET /system/health` และตรวจสถานะ database, OCR, PCD, LPR และ WIM
 
-```text
-http://localhost:3220
-```
+ทดสอบรถจริงอย่างน้อยหนึ่งรายการต่อเลน และตรวจ log ตามลำดับ:
 
-ถ้าเปิดจากเครื่องอื่นใน network ให้ใช้:
+1. `[deployment-preflight]` แสดง local PCD storage writable
+2. เชื่อมต่อ Sensor สำเร็จ
+3. `pcd_http_fetch` เป็น `exact-match`
+4. `pcd_backfill_completed` เกิดหลังได้ PCD ที่ตรงรายการ
+5. OCR อ่านหรือรายงาน failure ตามจริง
+6. Transaction ถูกบันทึกและ Web ได้รับ Socket.IO update
+7. WIM ส่งเฉพาะข้อมูลที่ PCD/LPR/OCR ครบ และไม่ส่งซ้ำ
 
-```text
-http://<IP-ของเครื่องติดตั้ง>:3220
-```
-
-## Step 8: ดู log เมื่อมีปัญหา
-
-ดู log API:
+ดู log:
 
 ```powershell
 pm2 logs 3d-api
-```
-
-ดู log Web:
-
-```powershell
 pm2 logs 3d-web
-```
-
-ดูสถานะทั้งหมด:
-
-```powershell
 pm2 status
 ```
 
-## Step 9: เมื่อมีการแก้โค้ดใหม่
+## 9. การ deploy เวอร์ชันใหม่
 
-ทำตามลำดับนี้:
+ก่อน deploy ให้ตรวจว่าไม่มีรถกำลังประมวลผลหรือกำลังส่ง WIM และสำรอง `.env`:
 
 ```powershell
-Set-Location C:\3D-Server-V2
+Set-Location C:\\3D-Server-V2
+git status --short
+Copy-Item .env .env.backup
 git pull origin main
+npm.cmd --prefix api ci
+npm.cmd --prefix web ci
+npm.cmd --prefix api run typecheck
 npm.cmd --prefix api run build
 npm.cmd --prefix web run build
 pm2 restart 3d-api
 pm2 restart 3d-web
+pm2 save
 ```
 
-## แก้ปัญหาเบื้องต้น
+หลัง restart ให้ทำ smoke test และ live transaction check ซ้ำก่อนส่งมอบเครื่อง
 
-### API เปิดไม่ได้
+## Troubleshooting เบื้องต้น
+
+### API ไม่เริ่ม
 
 ```powershell
 pm2 logs 3d-api
 Test-NetConnection 127.0.0.1 -Port 3210
 ```
 
-ตรวจ MongoDB และค่าใน `api/src/constant/environment.ts`
+ถ้าพบ `[secret-config] Missing` ให้ตรวจ `JWT_SECRET` ใน Production `.env`
+ถ้า MongoDB เชื่อมไม่ได้ ให้ตรวจ host/port/database และการที่ code ปัจจุบันไม่รองรับ
+username/password ของ MongoDB
 
-### Web เปิดไม่ได้
+### PCD ไม่มา
 
-```powershell
-pm2 logs 3d-web
-Test-NetConnection 127.0.0.1 -Port 3220
-```
+ตรวจ `pcdServer`, network ไปยัง Sensor, credential `PCD_HTTP_*` และ log
+`pcd_http_fetch` โดยเฉพาะ `state` และ `returnedTransitId`
 
-ลอง build และ restart ใหม่:
+### OCR ไม่ทำงาน
 
-```powershell
-npm.cmd --prefix web run build
-pm2 restart 3d-web
-```
+ตรวจว่าบริการภายนอกตอบที่ `http://localhost:5000/plateDetect` และ port `5000` เปิดอยู่
 
-### เครื่องใหม่ไม่มี PCD
+### WIM ไม่ได้รับข้อมูล
 
-เป็นเรื่องปกติ เพราะ PCD เป็นไฟล์ที่เกิดจากการรับข้อมูลผ่าน FTP ไม่ได้มากับ
-`git clone` ต้องตั้งค่า Sensor/FTP เพิ่มภายหลัง หรือ copy PCD จากเครื่องเดิม
-
-## สรุปคำสั่งติดตั้งทั้งหมด
-
-```powershell
-git clone https://github.com/pagani2539-gif/3D-Server-V2.git
-Set-Location 3D-Server-V2
-npm.cmd --prefix api ci
-npm.cmd --prefix web ci
-npm.cmd --prefix api run build
-npm.cmd --prefix web run build
-npm.cmd install --global pm2
-pm2 start pm2.yaml --env production
-pm2 save
-pm2 list
-```
+ตรวจ record ประเภท `central` ใน `setting_third_parties`, URL จริง, log `[wim-delivery]`
+และยืนยันว่า Transaction มี PCD, LPR และ OCR ครบก่อนส่ง

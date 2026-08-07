@@ -8,7 +8,10 @@
 - Function: `Sensor3DService.saveDatatoMainServer`
 - HTTP method: `POST`
 - Destination: URL ประเภท `central` จาก third-party settings
-- ปกติหนึ่ง Transaction ส่ง WIM หนึ่งครั้ง
+- ปกติหนึ่ง Transaction ส่ง WIM หนึ่งครั้งต่อปลายทางที่อนุมัติ
+- โค้ดปัจจุบันวนส่งทุก record ที่มี `type: "central"`; Production ปกติควรมี
+  ปลายทางจริงเพียงหนึ่งรายการ หากมีหลายรายการจะเกิดหนึ่ง POST ต่อปลายทางและต้อง
+  ได้รับการอนุมัติเป็น configuration แยกต่างหาก
 - ต้องมีข้อมูลที่จำเป็นครบก่อนส่ง
 
 ## Payload Contract
@@ -37,14 +40,14 @@
 - ส่งก่อน PCD/LPR/OCR พร้อม
 - ส่งซ้ำจาก retry, polling, change stream หรือ process restart
 - เปลี่ยนลำดับ Transaction ที่มีผลต่อ WIM
-- เปลี่ยน Sensor TCP/XML, FTP หรือ PCD convention ในงาน performance
+- เปลี่ยน Sensor TCP/XML, stored PCD path หรือ PCD identity convention ในงาน performance
 
 ## Regression ที่ต้องทดสอบ
 
 - รถปกติที่ OCR สำเร็จ
 - รถที่อ่านทะเบียนไม่ได้
 - PCD ขนาดใหญ่
-- FTP ช้า ไฟล์ไม่ครบ หรือไฟล์หาย
+- PCD HTTP ช้า, identity ไม่ตรง, ไฟล์ไม่ครบ หรือไฟล์หาย
 - OCR ช้าหรือใช้งานไม่ได้
 - WIM ช้าหรือใช้งานไม่ได้
 - Service restart ระหว่างประมวลผล
