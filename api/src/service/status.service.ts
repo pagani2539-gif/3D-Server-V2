@@ -75,8 +75,8 @@ const trickPacking = async (vehicle_type:string,sensorID:string,direction:string
         let defaultData: Setting = {
             parkingID: '',
             urlSensor: 'http://192.168.1.19/counter/add',
-            username: 'user',
-            password: '1234',
+            username: '',
+            password: '',
             timeRound: 40,        // second : 30,40,60
             switchTask: false,    // status task
         }

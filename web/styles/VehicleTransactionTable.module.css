@@ -126,6 +126,13 @@
   object-fit: cover;
 }
 
+/* Point Cloud images have a wide, sparse canvas; keep the complete source
+   visible instead of cropping the vehicle to fill the thumbnail. */
+.mediaFigure.pointCloud img {
+  object-fit: contain;
+  background: var(--media-surface);
+}
+
 .ocrPreview img,
 .ocrPreview .mediaFallback {
   border-radius: var(--ds-radius-card-sm);

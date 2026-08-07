@@ -7,7 +7,9 @@ import { RuntimePaths } from '../config/runtime-paths';
 
 const OVERVIEW_IMAGE_ROOT = RuntimePaths.publicPath('overview', 'images');
 const SNAPSHOT_TIMEOUT_MS = 2500;
-const FRAME_POLL_INTERVAL_MS = 200;
+// Bosch snapshot endpoints can reset connections when polled at 5 requests/sec.
+// Keep a usable frame buffer without overloading the camera.
+const FRAME_POLL_INTERVAL_MS = 500;
 const FRAME_BUFFER_WINDOW_MS = 6000;
 const FRAME_MATCH_TIMEOUT_MS = 1500;
 const FRAME_MATCH_WINDOW_MS = 1200;
@@ -36,6 +38,27 @@ const laneStates = new Map<string, LaneCaptureState>();
 const laneCapabilities = new Map<string, boolean>();
 
 const wait = (durationMs: number) => new Promise<void>(resolve => setTimeout(resolve, durationMs));
+
+const summarizeCameraError = (error: any) => {
+    const rawUrl = error && error.config && error.config.url;
+    let url = rawUrl;
+    if (rawUrl) {
+        try {
+            const parsed = new URL(rawUrl);
+            parsed.username = '';
+            parsed.password = '';
+            url = parsed.toString();
+        } catch (ignore) {
+            url = '[invalid-camera-url]';
+        }
+    }
+    return {
+        message: error && error.message ? error.message : String(error),
+        code: error && error.code,
+        status: error && error.response && error.response.status,
+        url: url,
+    };
+};
 
 const cacheBustedUrl = (url: string, nonce: number) => {
     try {
@@ -97,7 +120,7 @@ const startLaneLoop = async (state: LaneCaptureState) => {
                 stage: 'frame_failed',
                 lane: state.lane,
                 durationMs: Date.now() - startedAt,
-                error: error && error.message ? error.message : String(error),
+                error: summarizeCameraError(error),
             }));
         }
         await wait(FRAME_POLL_INTERVAL_MS);
@@ -216,7 +239,7 @@ const captureOverview = async (url: string, lane: string | number, sensorId: str
             return RuntimePaths.toStoredPublicPath(destination);
         } catch (error) {
             await fs.remove(temporary).catch(() => undefined);
-            console.log('[overview-snapshot]', JSON.stringify({ timestamp: new Date().toISOString(), stage: 'failed', id: sensorId, lane: lane, durationMs: Date.now() - startedAt, error: error && error.message ? error.message : String(error) }));
+            console.log('[overview-snapshot]', JSON.stringify({ timestamp: new Date().toISOString(), stage: 'failed', id: sensorId, lane: lane, durationMs: Date.now() - startedAt, error: summarizeCameraError(error) }));
             return undefined;
         }
     });

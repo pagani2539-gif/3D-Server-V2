@@ -48,6 +48,7 @@ export default function AppShell({ onSignOut, token }) {
   const { t } = useLanguage();
   const [activeKey, setActiveKey] = useState(initialActiveKey);
   const [sidebarOpen, setSidebarOpen] = useState(false);
+  const [sidebarCollapsed, setSidebarCollapsed] = useState(false);
   const [profileOpen, setProfileOpen] = useState(false);
   const [overviewFilters, setOverviewFilters] = useState(() => readStatisticsFilters(todayInputWindow()));
   const [transactionRequest, setTransactionRequest] = useState(null);
@@ -56,9 +57,6 @@ export default function AppShell({ onSignOut, token }) {
   const refreshTimer = useRef(null);
   const [socketConnected, setSocketConnected] = useState(null);
   const [dashboard, setDashboard] = useState({ loading: true, refreshing: true, error: '', transactions: [], stations: [], lanes: [], alerts: 0, overviewSummary: null, overviewDashboardSummary: null, vehicleClassSummary: null, systemHealth: null, refreshedAt: null, filters: todayInputWindow() });
-  const healthStatus = dashboard.systemHealth?.overall || 'unknown';
-  const healthToneClass = healthStatus === 'healthy' ? styles.healthHealthy : healthStatus === 'degraded' ? styles.healthDegraded : styles.healthUnknown;
-
   activeKeyRef.current = activeKey;
 
   async function loadDashboard(signal, filters = overviewFilters) {
@@ -156,10 +154,10 @@ export default function AppShell({ onSignOut, token }) {
   return (
     <div className={styles.shell}>
       <a href="#main-content" className={styles.skipLink}>{t('common.skipToContent')}</a>
-      <aside id="primary-navigation" aria-label={t('common.openNavigation')} className={`${styles.sidebar} ${sidebarOpen ? styles.sidebarOpen : ''}`}>
+      <aside id="primary-navigation" aria-label={t('common.openNavigation')} className={`${styles.sidebar} ${sidebarOpen ? styles.sidebarOpen : ''} ${sidebarCollapsed ? styles.sidebarCollapsed : ''}`}>
         <div className={styles.sidebarBrand}>
           <div className={styles.brandMark}>3D</div>
-          <div>
+          <div className={styles.sidebarBrandCopy}>
             <strong>{t('brand.department')}</strong>
             <span>{t('brand.system')}</span>
           </div>
@@ -187,20 +185,30 @@ export default function AppShell({ onSignOut, token }) {
         </nav>
 
         <div className={styles.sidebarFooter}>
-          <div className={`${styles.connectionStatus} ${healthToneClass}`}><AppIcon name={healthStatus === 'healthy' ? 'circleCheck' : 'info'} size={14}/><span />{healthStatus === 'healthy' ? t('common.online') : healthStatus === 'degraded' ? t('common.degraded') : t('common.unknown')}</div>
-          <button type="button" className={styles.signOut} onClick={onSignOut}><AppIcon name="logout" size={15}/> {t('common.signOut')}</button>
+          <button type="button" className={styles.signOut} onClick={onSignOut}><AppIcon name="logout" size={15}/> <span className={styles.signOutLabel}>{t('common.signOut')}</span></button>
         </div>
       </aside>
 
       {sidebarOpen && <button type="button" aria-label={t('common.close')} className={styles.backdrop} onClick={() => setSidebarOpen(false)} />}
 
-      <main id="main-content" tabIndex="-1" className={`${styles.main} ${activeKey === 'live' ? styles.liveMain : ''}`}>
-        <div className={styles.systemBar}><span>DOH · 3D VEHICLE INTELLIGENCE</span><div><b>{t('common.station')} 28</b><AppIcon name={dashboard.systemHealth?.overall === 'healthy' ? 'circleCheck' : 'info'} size={14}/>{dashboard.systemHealth?.overall === 'healthy' ? t('common.online') : dashboard.systemHealth?.overall === 'degraded' ? t('common.degraded') : t('common.unknown')}</div></div>
+      <main id="main-content" tabIndex="-1" className={`${styles.main} ${activeKey === 'live' ? styles.liveMain : ''} ${sidebarCollapsed ? styles.mainSidebarCollapsed : ''}`}>
+        <div className={styles.systemBar}><span>DOH · 3D VEHICLE INTELLIGENCE</span><div><b>{t('common.station')} 28</b></div></div>
         <header className={styles.header}>
-          <button type="button" className={styles.menuButton} onClick={() => setSidebarOpen(true)} aria-label={t('common.openNavigation')} aria-controls="primary-navigation" aria-expanded={sidebarOpen}><AppIcon name="menu" size={20}/></button>
-          <div className={styles.breadcrumb}><span>{t('brand.system')}</span><b>/</b><strong>{t(`nav.${activeKey}`)}</strong></div>
+          <div className={styles.headerLeading}>
+            <button type="button" className={styles.menuButton} onClick={() => setSidebarOpen(true)} aria-label={t('common.openNavigation')} aria-controls="primary-navigation" aria-expanded={sidebarOpen}><AppIcon name="menu" size={20}/></button>
+            <button
+              type="button"
+              className={styles.headerSidebarToggle}
+              onClick={() => setSidebarCollapsed((collapsed) => !collapsed)}
+              aria-label={sidebarCollapsed ? 'Expand navigation' : 'Collapse navigation'}
+              aria-expanded={!sidebarCollapsed}
+              aria-controls="primary-navigation"
+            >
+              <AppIcon name={sidebarCollapsed ? 'chevronRight' : 'chevronLeft'} size={17}/>
+            </button>
+            <div className={styles.breadcrumb}><span>{t('brand.system')}</span><b>/</b><strong>{t(`nav.${activeKey}`)}</strong></div>
+          </div>
           <div className={styles.headerActions}>
-             <div className={`${styles.livePill} ${healthToneClass}`}><AppIcon name={healthStatus === 'healthy' ? 'circleCheck' : 'info'} size={14}/>{healthStatus === 'healthy' ? t('common.online') : healthStatus === 'degraded' ? t('common.degraded') : t('common.unknown')}</div>
             <LanguageSwitch />
             <div className={styles.profileMenu}><button type="button" className={styles.userButton} aria-label={t('common.userMenu')} aria-expanded={profileOpen} onClick={() => setProfileOpen((open) => !open)}><span className={styles.userAvatar}><AppIcon name="user" size={16}/></span><span className={styles.userName}>{t('profile.operator')}</span></button>{profileOpen && <div className={styles.profileDropdown}><strong>{t('profile.operator')}</strong><span>{t('profile.operator')}</span><button type="button" onClick={() => { selectKey('settings'); setProfileOpen(false); }}><AppIcon name="settings" size={15}/> {t('profile.accountSettings')}</button><button type="button" onClick={onSignOut}><AppIcon name="logout" size={15}/> {t('common.signOut')}</button></div>}</div>
           </div>

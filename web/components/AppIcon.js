@@ -66,8 +66,6 @@ const paths = {
   login: <><path d="M10 17l5-5-5-5"/><path d="M15 12H3"/><path d="M13 4h5a2 2 0 0 1 2 2v12a2 2 0 0 1-2 2h-5"/></>,
 };
 
-export const ICON_NAMES = Object.freeze(Object.keys(paths));
-
 export default function AppIcon({ name, size = 18, className = '', title }) {
   const label = title || undefined;
   return <svg className={className} width={size} height={size} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden={label ? undefined : 'true'} aria-label={label} role={label ? 'img' : undefined} data-icon-name={name}>{paths[name] || paths.activity}</svg>;

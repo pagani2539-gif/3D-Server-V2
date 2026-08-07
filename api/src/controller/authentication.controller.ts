@@ -9,7 +9,6 @@ const signUp = async (req: Request, res: Response) => {
     // console.log('query',req.query);
     
     const user: any = req.body;
-    console.log('1', user);
     const validate = await Joi.validate(user, signUpSchema).error;
     if (validate) {
         return HandleErrorTemplate(res, 400, validate.message);
@@ -37,7 +36,6 @@ const signUp = async (req: Request, res: Response) => {
 }
 
 const signIn = async (req: Request, res: Response) => {
-    console.log('.....', req.body);
     // console.log('param',req.params);
     // console.log('query',req.query);
 
@@ -48,7 +46,6 @@ const signIn = async (req: Request, res: Response) => {
     }
 
     const userData = await AuthenticationService.getUserByUsername(user.username);
-    console.log('userData', userData);
     if (userData == null) {
         return HandleErrorTemplate(res, 409, 'Email Not SignUp');
     }
@@ -64,7 +61,6 @@ const signIn = async (req: Request, res: Response) => {
 }
 
 const resetPassword = async (req: Request, res: Response) => {
-    console.log('.....', req.body);
     // console.log('param',req.params);
     // console.log('query',req.query);
 

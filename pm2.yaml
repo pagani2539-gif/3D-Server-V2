@@ -1,18 +1,19 @@
 apps:
   - script: ./api/dist/server.js
-    name     : '3d-api'
+    name: '3d-api'
     instances: 1
     exec_mode: fork
     # watch: true
     # autorestart: true
     # max_memory_restart: 2G
     env_production:
-          NODE_ENV: production
+      NODE_ENV: production
+
   - script: ./web/node_modules/next/dist/bin/next
-    name     : '3d-web'
-    cwd      : ./web
-    args     : start -p 3220
+    name: '3d-web'
+    cwd: ./web
+    args: start -p 3220
     instances: 1
     exec_mode: fork
     env_production:
-          NODE_ENV: production
+      NODE_ENV: production

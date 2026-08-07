@@ -14,8 +14,8 @@ export const SettingSchema = new mongoose.Schema({
     id: mongoose.Schema.Types.ObjectId,
     parkingID:{type:mongoose.Schema.Types.ObjectId,ref:'parking_stats',required:true},
     urlSensor: { type: String, required: true, default: 'http://192.168.1.19/sensorData' },
-    username: { type: String, required: true, default: 'user' },
-    password: { type: String, required: true, default: '1234' },
+    username: { type: String, required: true },
+    password: { type: String, required: true },
     timeRound: { type: Number, required: true, default: 40 },
     switchTask: { type: Boolean, required: true, default: false },
 })

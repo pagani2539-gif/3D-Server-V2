@@ -36,7 +36,6 @@ const get = async (req: Request, res: Response) => {
     if (validate) {
         return HandleErrorTemplate(res, 400, validate.message);
     }
-    console.log('validate', validate);
     console.log('slide', slide);
 
     try {
@@ -54,7 +53,6 @@ const add = async (req: Request, res: Response) => {
     if (validate) {
         return HandleErrorTemplate(res, 400, validate.message);
     }
-    console.log('validate', validate);
     console.log('slide', slide);
 
     try {
@@ -72,7 +70,6 @@ const update = async (req: Request, res: Response) => {
     if (validate) {
         return HandleErrorTemplate(res, 400, validate.message);
     }
-    console.log('validate', validate);
     console.log('slide', slide);
 
     try {
@@ -90,7 +87,6 @@ const remove = async (req: Request, res: Response) => {
     if (validate) {
         return HandleErrorTemplate(res, 400, validate.message);
     }
-    console.log('validate', validate);
     console.log('slide', slide);
 
     try {

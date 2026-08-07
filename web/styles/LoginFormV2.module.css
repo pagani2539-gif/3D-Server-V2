@@ -147,8 +147,7 @@
   background: var(--ds-color-neutral-100);
 }
 
-.passwordToggle:focus-visible,
-.forgot:focus-visible {
+.passwordToggle:focus-visible {
   outline: 2px solid var(--login-focus);
   outline-offset: 2px;
 }
@@ -176,26 +175,6 @@
   margin: 0;
   accent-color: var(--login-primary);
   cursor: pointer;
-}
-
-.forgot {
-  display: inline-flex;
-  align-items: center;
-  gap: 5px;
-  padding: 0;
-  border: 0;
-  color: var(--login-muted-strong);
-  background: transparent;
-  cursor: pointer;
-  font: inherit;
-  font-size: var(--ds-font-size-label);
-  font-weight: 700;
-}
-
-.forgot:hover {
-  color: var(--login-ink);
-  text-decoration: underline;
-  text-underline-offset: 3px;
 }
 
 .error {
@@ -323,8 +302,7 @@
     align-items: flex-start;
   }
 
-  .remember,
-  .forgot {
+  .remember {
     font-size: var(--ds-font-size-body-sm);
   }
 }

@@ -6,7 +6,6 @@ import { CounterService } from '../service/counter.service'
 
 const add = async (req: Request, res: Response) => {
 
-    console.log('add', req.body);
     const doc: any = req.body;
     const validate = await Joi.validate(doc, CounterSchema.save).error;
     if (validate) {

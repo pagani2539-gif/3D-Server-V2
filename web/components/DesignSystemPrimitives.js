@@ -101,18 +101,3 @@ export function DataTable({ headers, children, className = '', ...props }) {
     <tbody>{children}</tbody>
   </table>;
 }
-
-export function DetailDrawer({ title, eyebrow, children, onClose, closeLabel = 'Close' }) {
-  return <div className={styles.drawerBackdrop} role="dialog" aria-modal="true">
-    <aside className={styles.drawer}>
-      <header className={styles.drawerHeader}>
-        <div>
-          {eyebrow ? <p className={styles.eyebrow}>{eyebrow}</p> : null}
-          <h2 className={styles.panelTitle}>{title}</h2>
-        </div>
-        <DesignIconButton label={closeLabel} icon="close" onClick={onClose}/>
-      </header>
-      <div className={styles.drawerBody}>{children}</div>
-    </aside>
-  </div>;
-}

@@ -6,7 +6,6 @@ import { NotificationService } from '../service/notification.service'
 
 const sendToTopic = async (req: Request, res: Response) => {
 
-    console.log('sendToTopic', req.body);
     const doc: any = req.body;
     const validate = await Joi.validate(doc, NotificationSchema.topicSchema).error;
     if (validate) {
@@ -25,7 +24,6 @@ const sendToTopic = async (req: Request, res: Response) => {
 
 const sendToDevice = async (req: Request, res: Response) => {
 
-    console.log('sendToDevice', req.body);
     const doc: any = req.body;
     const validate = await Joi.validate(doc, NotificationSchema.deviceSchema).error;
     if (validate) {

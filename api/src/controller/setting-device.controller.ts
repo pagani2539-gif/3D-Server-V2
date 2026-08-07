@@ -32,8 +32,6 @@ const get = async (req: Request, res: Response) => {
     if (validate) {
         return HandleErrorTemplate(res, 400, validate.message);
     }
-    console.log('validate', validate);
-    console.log('doc', doc);
 
     try {
         const result = await SettingDeviceService.get(doc.id)
@@ -50,8 +48,6 @@ const add = async (req: Request, res: Response) => {
     if (validate) {
         return HandleErrorTemplate(res, 400, validate.message);
     }
-    console.log('validate', validate);
-    console.log('doc', doc);
 
     try {
         const result = await SettingDeviceService.add(doc)
@@ -68,8 +64,6 @@ const update = async (req: Request, res: Response) => {
     if (validate) {
         return HandleErrorTemplate(res, 400, validate.message);
     }
-    console.log('validate', validate);
-    console.log('doc', doc);
 
     try {
         const result = await SettingDeviceService.update(doc)
@@ -86,8 +80,6 @@ const remove = async (req: Request, res: Response) => {
     if (validate) {
         return HandleErrorTemplate(res, 400, validate.message);
     }
-    console.log('validate', validate);
-    console.log('doc', doc);
 
     try {
         const result = await SettingDeviceService.remove(doc.id)

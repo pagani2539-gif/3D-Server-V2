@@ -31,8 +31,7 @@
 
 .panel,
 .metric,
-.state,
-.drawer {
+.state {
   min-width: 0;
   border: var(--ds-card-border);
   border-radius: var(--ds-card-radius);
@@ -172,11 +171,6 @@
 .table td { color: var(--ds-color-foreground-secondary); }
 .table tbody tr:hover { background: var(--ds-color-neutral-100); }
 
-.drawerBackdrop { position: fixed; inset: 0; z-index: 1000; display: flex; justify-content: flex-end; background: rgb(15 23 42 / .48); }
-.drawer { width: min(620px, 96vw); height: 100%; overflow-y: auto; border-radius: var(--ds-radius-surface) 0 0 var(--ds-radius-surface); box-shadow: var(--ds-shadow-dialog); }
-.drawerHeader { position: sticky; top: 0; z-index: 1; display: flex; align-items: flex-start; justify-content: space-between; gap: var(--ds-space-4); padding: var(--ds-space-5); border-bottom: var(--ds-border-width-default) solid var(--ds-color-border-default); background: var(--ds-color-surface); }
-.drawerBody { padding: var(--ds-space-5); }
-
 /* Industrial-clean workspace pass: hierarchy comes from scale and grouping,
    not from giving every metric a different colored top edge. */
 .metric {
@@ -213,5 +207,4 @@
   .panelHeader { align-items: flex-start; flex-direction: column; }
   .panelActions { width: 100%; }
   .metric { min-height: 88px; padding: var(--ds-space-3); }
-  .drawer { width: 100%; }
 }

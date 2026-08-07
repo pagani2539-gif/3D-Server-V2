@@ -21,6 +21,8 @@ const MAX_ZOOM = 8;
 const DEFAULT_RENDERER = process.env.NEXT_PUBLIC_POINT_CLOUD_RENDERER === 'three' ? 'three' : 'canvas';
 const VIEW_PRESETS = ['iso', 'top', 'front', 'side'];
 const DEFAULT_VIEW_PRESET = 'iso';
+const PCD_RETRY_INTERVAL_MS = 2000;
+const PCD_RETRY_MAX_WAIT_MS = 180000;
 
 function validPoint(point) {
   return Array.isArray(point)
@@ -117,28 +119,49 @@ export default function PointCloudViewer({ transactionId, fallbackImage, token, 
     const controller = new AbortController();
     const apiUrl = process.env.NEXT_PUBLIC_API_URL || '/backend';
     const headers = token ? { Authorization: `Bearer ${token}` } : {};
+    const startedAt = Date.now();
+    let retryTimer;
+    let disposed = false;
     setLoading(true);
     setError('');
     setControlMessage('');
     setRendererReady(false);
-    fetch(`${apiUrl}/sensor-3d/pcd?id=${encodeURIComponent(transactionId)}`, { headers, signal: controller.signal })
-      .then((response) => {
+    const loadPoints = async () => {
+      try {
+        const response = await fetch(`${apiUrl}/sensor-3d/pcd?id=${encodeURIComponent(transactionId)}`, { headers, signal: controller.signal });
         if (!response.ok) throw new Error('Point Cloud request failed');
-        return response.json();
-      })
-      .then((payload) => {
+        const payload = await response.json();
         const nextPoints = Array.isArray(payload?.data) ? payload.data.filter(validPoint) : [];
+        if (disposed) return;
+
         setPoints(nextPoints);
         if (fallbackImage && !interactiveRequested && nextPoints.length) setPreviewReady(true);
         setZoom(1);
-      })
-      .catch((requestError) => {
-        if (requestError.name !== 'AbortError') setError(t('pointCloud.loadError'));
-      })
-      .finally(() => {
-        if (!controller.signal.aborted) setLoading(false);
-      });
-    return () => controller.abort();
+        setError('');
+
+        if (!nextPoints.length && Date.now() - startedAt < PCD_RETRY_MAX_WAIT_MS) {
+          retryTimer = window.setTimeout(loadPoints, PCD_RETRY_INTERVAL_MS);
+          return;
+        }
+        setLoading(false);
+      } catch (requestError) {
+        if (disposed || requestError.name === 'AbortError') return;
+        if (Date.now() - startedAt < PCD_RETRY_MAX_WAIT_MS) {
+          setError('');
+          retryTimer = window.setTimeout(loadPoints, PCD_RETRY_INTERVAL_MS);
+          return;
+        }
+        setError(t('pointCloud.loadError'));
+        setLoading(false);
+      }
+    };
+
+    loadPoints();
+    return () => {
+      disposed = true;
+      controller.abort();
+      if (retryTimer) window.clearTimeout(retryTimer);
+    };
   }, [fallbackImage, interactiveRequested, snapshotOnlyRequested, t, token, transactionId]);
 
   function sendCommand(type) {

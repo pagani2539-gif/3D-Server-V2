@@ -17,7 +17,7 @@
 .navIcon svg { width: 15px; height: 15px; fill: none; stroke: currentColor; stroke-width: 1.7; stroke-linecap: round; stroke-linejoin: round; }
 .sidebarFooter { margin-top: auto; display: grid; gap: 13px; padding: 18px 10px 0; border-top: 1px solid rgba(255,255,255,.1); }
 .connectionStatus { color: rgba(255,255,255,.7); font-size: .74rem; display: flex; align-items: center; gap: 8px; }
-.connectionStatus span, .livePill span { width: 7px; height: 7px; border-radius: 50%; background: var(--ds-color-status-success); box-shadow: 0 0 0 4px rgba(40,190,128,.14); }
+.connectionStatus span { width: 7px; height: 7px; border-radius: 50%; background: var(--ds-color-status-success); box-shadow: 0 0 0 4px rgba(40,190,128,.14); }
 .signOut { display: inline-flex; align-items: center; gap: 7px; border: 0; background: transparent; color: rgba(255,255,255,.52); padding: 0; text-align: left; cursor: pointer; font-size: .76rem; }
 .signOut:hover { color: #080d14; }
 .main { min-width: 0; flex: 1; }
@@ -72,12 +72,12 @@
 .navItem:hover, .navItemActive { background: var(--shell-active); color: var(--shell-ink); }
 .navItemActive { box-shadow: inset 4px 0 0 var(--shell-ink); }
 .systemBar { font-size: var(--ds-font-size-label); }
-.breadcrumb, .userButton, .livePill { font-size: var(--ds-font-size-shell); }
+.breadcrumb, .livePill, .userButton { font-size: var(--ds-font-size-shell); }
 
 .profileDropdown button { display: inline-flex; align-items: center; gap: 7px; }
 
 /* adidas-inspired operational chrome: flat, rectilinear and monochrome. */
-.sidebar{background:#fff;border-right:1px solid #e2e8f0;box-shadow:none}.sidebarBrand{border-bottom-color:#e2e8f0}.brandMark{border:1px solid #000;border-radius:0;color:#fff;background:#000}.navItem{border-radius:0;color:#334155}.navItem:hover,.navItemActive{color:#000;background:#f1f5f9}.navItemActive{box-shadow:inset 4px 0 #000}.navIcon{border:0;border-radius:0;color:currentColor}.signOut:hover{color:#000;text-decoration:underline}.systemBar{color:#334155;background:#fff;border-bottom-color:#e2e8f0}.systemBar b{color:#000}.header{background:#fff;border-bottom-color:#e2e8f0;backdrop-filter:none}.profileDropdown{border-radius:0;background:#fff;box-shadow:none}.profileDropdown button{border-radius:0}.profileDropdown button:hover{background:#f5f5f5}.userAvatar{border-radius:0;color:#fff;background:#000}.connectionStatus span,.livePill span{box-shadow:none}@media print{.shell,.main{background:#fff}}
+.sidebar{background:#fff;border-right:1px solid #e2e8f0;box-shadow:none}.sidebarBrand{border-bottom-color:#e2e8f0}.brandMark{border:1px solid #000;border-radius:0;color:#fff;background:#000}.navItem{border-radius:0;color:#334155}.navItem:hover,.navItemActive{color:#000;background:#f1f5f9}.navItemActive{box-shadow:inset 4px 0 #000}.navIcon{border:0;border-radius:0;color:currentColor}.signOut:hover{color:#000;text-decoration:underline}.systemBar{color:#334155;background:#fff;border-bottom-color:#e2e8f0}.systemBar b{color:#000}.header{background:#fff;border-bottom-color:#e2e8f0;backdrop-filter:none}.profileDropdown{border-radius:0;background:#fff;box-shadow:none}.profileDropdown button{border-radius:0}.profileDropdown button:hover{background:#f5f5f5}.userAvatar{border-radius:0;color:#fff;background:#000}.connectionStatus span{box-shadow:none}@media print{.shell,.main{background:#fff}}
 
 /* Component-owned presentation rules. */
 
@@ -310,3 +310,41 @@
 }
 
 .content { background: var(--ds-color-background); }
+
+/* Desktop navigation can collapse to an icon rail while keeping the current
+   route and navigation controls available. */
+.sidebarBrandCopy { min-width: 0; }
+.headerLeading { display: flex; align-items: center; gap: 16px; min-width: 0; }
+.headerSidebarToggle {
+  display: none;
+  flex: 0 0 auto;
+  align-items: center;
+  justify-content: center;
+  width: 36px;
+  height: 36px;
+  padding: 0;
+  border: 1px solid var(--ds-color-border-default);
+  border-radius: var(--ds-radius-card-sm);
+  color: var(--ds-color-foreground-secondary);
+  background: var(--ds-color-surface);
+  cursor: pointer;
+  transition: color .15s ease, background .15s ease, border-color .15s ease, transform .15s ease;
+}
+.headerSidebarToggle:hover { color: var(--ds-color-foreground); background: var(--ds-color-neutral-100); border-color: var(--ds-color-border-emphasis); }
+.headerSidebarToggle:active { transform: scale(.96); }
+.headerSidebarToggle:focus-visible { outline: 2px solid var(--ds-focus-ring); outline-offset: 2px; }
+
+@media (min-width: 1181px) {
+  .sidebar { transition: transform .2s ease, width .2s ease, padding .2s ease; }
+  .headerSidebarToggle { display: inline-flex; }
+  .main { margin-left: 264px; transition: margin-left .2s ease; }
+  .sidebarCollapsed { width: 76px; flex-basis: 76px; padding-inline: 10px; }
+  .sidebarCollapsed .sidebarBrand { justify-content: center; padding-inline: 0; gap: 10px; }
+  .sidebarCollapsed .sidebarBrandCopy,
+  .sidebarCollapsed .navLabel,
+  .sidebarCollapsed .navItem > span:last-child,
+  .sidebarCollapsed .signOutLabel { display: none; }
+  .sidebarCollapsed .navItem { justify-content: center; padding-inline: 0; }
+  .sidebarCollapsed .sidebarFooter { padding-inline: 0; justify-items: center; }
+  .mainSidebarCollapsed { margin-left: 76px; }
+}

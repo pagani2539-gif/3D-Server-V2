@@ -17,17 +17,17 @@ export interface SettingDevice {
 
 export const SettingDeviceSchema = new mongoose.Schema({
     id: mongoose.Schema.Types.ObjectId,
-    lane: { type: Number, required: true, default: 1 },
-    sensorServer: { type: String, required: true, default: '192.168.204.61' },
-    sensorPort: { type: Number, required: true, default: 12876 },
-    cameraServer: { type: String, required: true, default: 'http://192.168.204.63/capture' },
-    overviewEnabled: { type: Boolean, default: false },
-    overviewCameraServer: { type: String, default: '' },
-    overviewSnapshotDelayMs: { type: Number, default: 0 },
-    pcdServer: { type: String, required: true, default: 'http://192.168.204.61/file_pcd_download.php' },
-    class_id: { type: Array, default: ['0','1','2','3','4','5','6','7','8','9'] },
-    detailed_class_code: { type: Array, default: [] },
-    expected_direction: { type: String, default: '' },
+    lane: { type: Number, required: true },
+    sensorServer: { type: String, required: true },
+    sensorPort: { type: Number, required: true },
+    cameraServer: { type: String, required: true },
+    overviewEnabled: { type: Boolean },
+    overviewCameraServer: { type: String },
+    overviewSnapshotDelayMs: { type: Number },
+    pcdServer: { type: String, required: true },
+    class_id: { type: Array },
+    detailed_class_code: { type: Array },
+    expected_direction: { type: String },
 })
 
 export const SettingDeviceModel = mongoose.model('setting-device', SettingDeviceSchema);

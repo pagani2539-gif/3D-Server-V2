@@ -117,6 +117,9 @@ export const Transaction3DSchema = new mongoose.Schema({
     hight: { type: Number },
     stamp: { type: Date, required: true, default: new Date },
     timestamp: { type: Date, required: true, default: new Date,index: true  },
+    // Internal delivery guard; excluded from normal API payloads.
+    wimDeliveryState: { type: String, select: false },
+    wimDeliveryAt: { type: Date, select: false },
 })
 
 // Report queries commonly constrain Lane/type and sort within a time window.

@@ -46,7 +46,6 @@ const get = async (req: Request, res: Response) => {
 
 const add = async (req: Request, res: Response) => {
 
-    console.log('add', req.body);
     const doc: any = req.body;
     const validate = await Joi.validate(doc, ProductValidate.AddSchema).error;
     if (validate) {
@@ -70,8 +69,6 @@ const update = async (req: Request, res: Response) => {
     if (validate) {
         return HandleErrorTemplate(res, 400, validate.message);
     }
-    console.log('validate', validate);
-    console.log('doc', doc);
 
     try {
         const result = await ProductService.update(doc)
@@ -88,8 +85,6 @@ const remove = async (req: Request, res: Response) => {
     if (validate) {
         return HandleErrorTemplate(res, 400, validate.message);
     }
-    console.log('validate', validate);
-    console.log('doc', doc);
 
     try {
         const result = await ProductService.remove(doc.id)

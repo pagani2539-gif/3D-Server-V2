@@ -24,19 +24,3 @@ export const signInSchema = {
     username: Joi.string().min(3).required(),
     password: Joi.string().min(3).required(),
 }
-
-export const userUpdateSchema = {
-    id: Joi.string().required(),
-    email: Joi.string().email().allow(null),
-    username: Joi.string().min(6).allow(null),
-    password: Joi.string().min(8).allow(null),
-    permission: Joi.string().allow(null),
-}
-
-export const userGetSchema = {
-    id: Joi.string().required()
-}
-
-export const userRemoveSchema = {
-    id: Joi.string().required()
-}

@@ -66,7 +66,6 @@ const get = async (req:Request,res:Response)=>{
 
 const changePassword = async (req:Request,res:Response)=>{
     const userData:any = await AuthenticationService.getUserByToken(req);
-    console.log('userData',userData);
     if(!userData){
         return res.status(400).json({"message":'token fail'});
     }

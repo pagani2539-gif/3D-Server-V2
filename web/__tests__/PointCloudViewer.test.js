@@ -132,7 +132,7 @@ describe('PointCloudViewer renderer fallback', () => {
       }),
     ));
     expect(await screen.findByText('2D Canvas')).toBeInTheDocument();
-    expect(screen.getByRole('toolbar', { name: 'Point Cloud tools' })).toBeInTheDocument();
+    expect(screen.getByRole('toolbar', { name: 'Point-cloud tools' })).toBeInTheDocument();
     expect(screen.queryByRole('button', { name: 'Realistic' })).not.toBeInTheDocument();
   });
 

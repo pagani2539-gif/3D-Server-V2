@@ -1,4 +1,5 @@
 export interface PCDHeaderMetadata {
+    transitId?: string,
     classId?: string,
     classCmk?: string,
     className?: string,
@@ -7,6 +8,10 @@ export interface PCDHeaderMetadata {
 
 export const parsePCDHeader = (lines: string[]): PCDHeaderMetadata => {
     const metadata: PCDHeaderMetadata = {};
+    lines.forEach((line) => {
+        const transitMatch = String(line).trim().match(/\btrs_id\s*[:=]\s*([^\]\s]+)/i);
+        if (transitMatch) metadata.transitId = transitMatch[1].trim();
+    });
     lines.forEach((line) => {
         const text = String(line).trim();
         if (text.indexOf('# Class:') !== 0) return;

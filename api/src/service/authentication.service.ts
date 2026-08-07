@@ -9,15 +9,13 @@ const userDB = UserModel;
 
 const signIn = async (doc: any, user: any) => {
 
-    console.log(doc.password, user.password);
     const result = await bcryptjs.compare(user.password, doc.password);
-    console.log('bcryptjs', result);
     const token = await jwt.sign({
         id: doc._id,
         email: doc.email,
         username: doc.username,
         permission: doc.permission || 'user',
-    }, 'secret', { expiresIn: "30d" });
+    }, environment.JWT_SECRET, { expiresIn: "30d" });
 
     return (result) ? {
         status: 200,
@@ -48,7 +46,7 @@ const signUp = async (doc: any) => {
         id: resultSave._id,
         email: doc.email,
         permission: doc.permission || 'user',
-    }, 'secret', { expiresIn: "30d" });
+    }, environment.JWT_SECRET, { expiresIn: "30d" });
 
     return {
         status: 201,
@@ -60,13 +58,9 @@ const signUp = async (doc: any) => {
 
 const resetPassword = async (_email: any) => {
     const user: any = await userDB.findOne({ email: _email,username:_email });
-    console.log('user', user);
     const newPassword = Math.random().toString(36).replace('0.', '');
-    console.log('newPassword', newPassword);
     const _password = await bcryptjs.hash(newPassword, 8);
-    console.log('_password', _password);
     await UserModel.update({ _id: user._id }, { password: _password });
-    // console.log('updateUser', updateUser);
     await MailService.sendMail(user.email, 'reset password', `<b>Your Password ${newPassword} </b>`);
 
     return {
@@ -97,8 +91,9 @@ const getUserByEmail = async (_email: any) => {
 }
 
 const verifyIdToken = async (token: any) => {
-    token = token.replace("Bearer ","");
-    return jwt.verify(token, 'secret');
+    const normalizedToken = String(token || '').replace(/^Bearer\s+/i, '').trim();
+    if (!normalizedToken) throw new Error('Missing bearer token');
+    return jwt.verify(normalizedToken, environment.JWT_SECRET);
 }
 
 const decodeToken = async (token: any) => {
@@ -107,11 +102,8 @@ const decodeToken = async (token: any) => {
 
 const getToken = async (req: any) => {
     const headers = req.headers;
-    // console.log('headers',headers);
     const authorization = headers.authorization || '';
-    // console.log('authorization',authorization);
     const token = authorization;
-    // console.log('token',token);
     return token;
 }
 
@@ -121,9 +113,12 @@ const getUserByToken = async (req: any) => {
     return (userData)?userData:null;
 }
 
-const basicAuth = async (auth:string) => {
+const basicAuth = (auth:string) => {
+    if (!environment.BASIC_AUTH_USER || !environment.BASIC_AUTH_PASSWORD) {
+        return false;
+    }
     let client = auth.replace("Basic ","");
-    let servser = Buffer.from(`${environment.AUTH_USER}:${environment.AUTH_PASSWORD}`, 'base64').toString()
+    let servser = Buffer.from(`${environment.BASIC_AUTH_USER}:${environment.BASIC_AUTH_PASSWORD}`).toString('base64')
     
     return (servser === client)?true:false
 }

@@ -82,8 +82,8 @@ const loadSensorData = async () => {
         let defaultData: Setting = {
             parkingID: '',
             urlSensor: 'http://192.168.1.19/sensorData',
-            username: 'user',
-            password: '1234',
+            username: '',
+            password: '',
             timeRound: 40,        // second : 30,40,60
             switchTask: false,    // status task
         }

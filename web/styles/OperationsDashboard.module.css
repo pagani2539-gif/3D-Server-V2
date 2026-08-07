@@ -446,7 +446,11 @@
 .ocrResult p { color: var(--ds-color-foreground-muted); font-size: var(--ds-font-size-label); }
 .ocrResult strong { color: var(--ds-color-foreground); font-size: var(--ds-font-size-detail-value); font-weight: var(--ds-font-weight-value); }
 .ocrResult small { color: var(--ds-color-foreground-secondary); font-size: var(--ds-font-size-body-sm); }
+.mediaSyncLoading { width: 100%; height: 100%; display: grid; place-items: center; align-content: center; gap: var(--ds-space-2); min-height: 100px; color: var(--ds-color-foreground-muted); font-size: var(--ds-font-size-body-sm); text-align: center; }
+.mediaSyncLoading svg { width: 20px; height: 20px; animation: mediaSyncSpin 1.1s linear infinite; }
 .empty { display: grid; place-items: center; gap: var(--ds-space-2); min-height: 100px; color: var(--ds-color-foreground-muted); font-size: var(--ds-font-size-body-sm); text-align: center; }
+
+@keyframes mediaSyncSpin { to { transform: rotate(360deg); } }
 .disabledEmpty { max-width: 320px; margin: auto; padding: var(--ds-space-4); color: var(--ds-color-status-unknown); }
 .disabledEmpty svg { width: 28px; height: 28px; }
 

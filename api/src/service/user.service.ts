@@ -4,6 +4,7 @@ import { UserModel } from "../model/user.model";
 import { partitionResult, partitionDocument } from "../common/partition-response";
 import bcryptjs from "bcryptjs";
 import jwt from "jsonwebtoken";
+import { environment } from "../constant/environment";
 
 const getAll = async (keyword = '', pageSize = 10, pageIndex = 1) => {
 
@@ -52,7 +53,7 @@ const add = async (doc: any) => {
     const token = await jwt.sign({
         id: resultSave._id,
         email: doc.email,
-    }, 'secret', { expiresIn: "1d" });
+    }, environment.JWT_SECRET, { expiresIn: "1d" });
 
     return {
         status: 201,
@@ -69,7 +70,7 @@ const update = async (doc: any) => {
         id: resultSave._id,
         email: resultSave.email,
         permission: resultSave.permission,
-    }, 'secret', { expiresIn: "1d" });
+    }, environment.JWT_SECRET, { expiresIn: "1d" });
 
     return {
         status: 201,
@@ -79,16 +80,12 @@ const update = async (doc: any) => {
 }
 
 const changePassword = async (doc:any) => {
-    console.log('doc',doc);
     const user:any = await UserModel.findOne({_id:doc.id});
-    console.log('user',user);    
     
     const compare = await bcryptjs.compare(doc.password,user.password);
-    console.log('compare',compare);
     
     if(compare){
         const _password = await bcryptjs.hash(doc.newPassword, 8);
-        console.log('_password', _password);
         await UserModel.update({_id:user._id},{password: _password});
         return {
             status: 200,

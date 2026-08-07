@@ -21,6 +21,7 @@ import { OverviewTransactionLinkModel } from "../model/overview-transaction-link
 import { resolveVehicleClassMetadata } from "../constant/vehicle-class-map";
 import { parsePCDHeader, PCDHeaderMetadata } from "../common/pcd-header";
 import { RuntimePaths } from "../config/runtime-paths";
+import { PCDHttpService } from "./pcd-http.service";
 
 const log3DStage = (id: string, lane: string, stage: string, stageStartedAt: number, processStartedAt: number, details: any = {}) => {
     const now = Date.now();
@@ -35,81 +36,19 @@ const log3DStage = (id: string, lane: string, stage: string, stageStartedAt: num
     }));
 }
 
-const PCD_READY_POLL_MS = 150;
-const PCD_READY_TIMEOUT_MS = 4000;
-const PCD_READY_STABLE_CHECKS = 2;
+const PCD_BACKFILL_RETRY_MS = 2000;
+const PCD_BACKFILL_MAX_WAIT_MS = 180000;
 
-interface PCDFileReadiness {
-    ready: boolean,
-    exists: boolean,
-    size: number,
-    checks: number,
-    stableChecks: number,
-    timedOut: boolean,
+interface PendingPCDJob {
+    transactionId: any,
+    id: string,
+    lane: string,
+    pcdServer: string,
+    queuedAt: number,
+    nextRetryAt: number,
 }
 
-const wait = (durationMs: number) => new Promise<void>((resolve) => setTimeout(resolve, durationMs));
-
-const statFile = (fullpath: string) => new Promise<any>((resolve, reject) => {
-    fs.stat(fullpath, (error, stats) => error ? reject(error) : resolve(stats));
-});
-
-const verifyFileReadable = (fullpath: string) => new Promise<void>((resolve, reject) => {
-    fs.access(fullpath, fs.constants.R_OK, (error) => error ? reject(error) : resolve());
-});
-
-const waitForStablePCDFile = async (fullpath: string, maxWaitMs: number): Promise<PCDFileReadiness> => {
-    const startedAt = Date.now();
-    let previousSize = -1;
-    let previousModifiedAt = -1;
-    let stableChecks = 0;
-    let checks = 0;
-    let exists = false;
-    let size = 0;
-
-    while (true) {
-        checks++;
-        try {
-            const stats = await statFile(fullpath);
-            exists = stats.isFile();
-            size = stats.size;
-            const modifiedAt = stats.mtime.getTime();
-
-            if (exists && size > 0) {
-                if (size === previousSize && modifiedAt === previousModifiedAt) {
-                    stableChecks++;
-                } else {
-                    stableChecks = 1;
-                }
-
-                previousSize = size;
-                previousModifiedAt = modifiedAt;
-
-                if (stableChecks >= PCD_READY_STABLE_CHECKS) {
-                    await verifyFileReadable(fullpath);
-                    return { ready: true, exists: true, size, checks, stableChecks, timedOut: false };
-                }
-            } else {
-                stableChecks = 0;
-                previousSize = -1;
-                previousModifiedAt = -1;
-            }
-        } catch (error) {
-            exists = false;
-            size = 0;
-            stableChecks = 0;
-            previousSize = -1;
-            previousModifiedAt = -1;
-        }
-
-        const elapsedMs = Date.now() - startedAt;
-        if (elapsedMs >= maxWaitMs) {
-            return { ready: false, exists, size, checks, stableChecks, timedOut: true };
-        }
-
-        await wait(Math.min(PCD_READY_POLL_MS, maxWaitMs - elapsedMs));
-    }
-}
+const pendingPCDJobs = new Map<string, PendingPCDJob>();
 
 // Function S3D-02
 const addLPR = async (config: Sensor3DConfig, doc: Sensor3D) => {
@@ -211,6 +150,181 @@ const addPathPCD = async (doc: Sensor3D) => {
     await pcdModel.save();
 
 }
+
+const schedulePCDBackfill = (job: PendingPCDJob) => {
+    const key = String(job.transactionId);
+    if (pendingPCDJobs.has(key)) return;
+
+    pendingPCDJobs.set(key, job);
+    setTimeout(() => processPCDBackfill(key), PCD_BACKFILL_RETRY_MS);
+};
+
+const processPCDBackfill = async (key: string) => {
+    const job = pendingPCDJobs.get(key);
+    if (!job) return;
+
+    const elapsedMs = Date.now() - job.queuedAt;
+    if (elapsedMs >= PCD_BACKFILL_MAX_WAIT_MS) {
+        pendingPCDJobs.delete(key);
+        console.log('[3d-processing]', JSON.stringify({
+            timestamp: new Date().toISOString(),
+            id: job.id,
+            lane: job.lane,
+            stage: 'pcd_backfill_expired',
+            elapsedMs,
+            maxWaitMs: PCD_BACKFILL_MAX_WAIT_MS,
+        }));
+        return;
+    }
+
+    try {
+        const transaction: any = await Transaction3DModel.findById(job.transactionId).lean();
+        const pcd: any = await PCDModel.findOne({ id: job.id, lane: job.lane })
+            .sort({ stamp: -1 })
+            .limit(1)
+            .lean();
+        const pcdFilePath = pcd && pcd.fullpath
+            ? RuntimePaths.resolveStoredPath(pcd.fullpath)
+            : '';
+        let exists = Boolean(pcdFilePath) && await fs.pathExists(pcdFilePath);
+        let pcdHeader: PCDHeaderMetadata = {};
+
+        if (exists) {
+            pcdHeader = await readPCDHeader(pcdFilePath);
+            if (pcdHeader.transitId !== job.id) {
+                exists = false;
+                console.log('[3d-processing]', JSON.stringify({
+                    timestamp: new Date().toISOString(),
+                    id: job.id,
+                    lane: job.lane,
+                    stage: 'pcd_local_identity_mismatch',
+                    returnedTransitId: pcdHeader.transitId,
+                    path: pcd.fullpath,
+                }));
+            }
+        }
+
+        if (!exists && pcdFilePath && job.pcdServer) {
+            const result = await PCDHttpService.fetchExactPCD(job.pcdServer, job.id);
+            console.log('[3d-processing]', JSON.stringify({
+                timestamp: new Date().toISOString(),
+                id: job.id,
+                lane: job.lane,
+                stage: 'pcd_http_fetch',
+                state: result.state,
+                httpStatus: result.httpStatus,
+                durationMs: result.durationMs,
+                responseFilename: result.responseFilename,
+                returnedTransitId: result.header.transitId,
+                contentLength: result.body ? result.body.length : 0,
+                error: result.error,
+            }));
+            if (result.state === 'exact-match' && result.body) {
+                // The FTP path is normally created by the upload flow, but a
+                // backfill can run before that path exists (for example after
+                // a date/lane rollover). Ensure the destination exists before
+                // writing the temporary file.
+                await fs.ensureDir(path.dirname(pcdFilePath));
+                const temporaryPath = `${pcdFilePath}.part-${process.pid}`;
+                await fs.writeFile(temporaryPath, result.body);
+                await fs.move(temporaryPath, pcdFilePath, { overwrite: true });
+                exists = true;
+            }
+        }
+
+        const stats = exists ? await fs.stat(pcdFilePath) : undefined;
+
+        if (!transaction || transaction.pathPCDImage || !pcd || !stats || !stats.isFile() || stats.size <= 0) {
+            if (!transaction || transaction.pathPCDImage) {
+                pendingPCDJobs.delete(key);
+                return;
+            }
+            setTimeout(() => processPCDBackfill(key), PCD_BACKFILL_RETRY_MS);
+            return;
+        }
+
+        pcdHeader = await readPCDHeader(pcdFilePath);
+        if (pcdHeader.transitId !== job.id) {
+            console.log('[3d-processing]', JSON.stringify({
+                timestamp: new Date().toISOString(),
+                id: job.id,
+                lane: job.lane,
+                stage: 'pcd_identity_rejected',
+                returnedTransitId: pcdHeader.transitId,
+            }));
+            setTimeout(() => processPCDBackfill(key), PCD_BACKFILL_RETRY_MS);
+            return;
+        }
+        const dataPCD = await readPCD(pcdFilePath);
+        const imagePCD = await mkChart(dataPCD);
+        const time = moment(transaction.stamp || new Date());
+        const fileNamePCD = `${time.format('YYYY_MM_DD_T_HH_mm_ss')}-${job.id}.jpeg`;
+        const imagePath = `${RuntimePaths.storedPublicPath('sensor', 'img', time.format('YYYY/MM/DD'))}/${fileNamePCD}`;
+        const imageFilePath = RuntimePaths.resolveStoredPath(imagePath);
+
+        await fs.ensureDir(path.dirname(imageFilePath));
+        await fs.writeFile(imageFilePath, imagePCD);
+
+        if (pcd._id && (pcdHeader.classId || pcdHeader.classCmk || pcdHeader.className || pcdHeader.direction)) {
+            await PCDModel.updateOne({ _id: pcd._id }, {
+                $set: {
+                    pcdClassId: pcdHeader.classId,
+                    pcdClassCmk: pcdHeader.classCmk,
+                    pcdClassName: pcdHeader.className,
+                    pcdDirection: pcdHeader.direction,
+                },
+            }).exec();
+        }
+
+        const updated = await Transaction3DModel.updateOne(
+            {
+                _id: job.transactionId,
+                $or: [
+                    { pathPCDImage: { $exists: false } },
+                    { pathPCDImage: '' },
+                    { pathPCDImage: null },
+                ],
+            },
+            {
+                $set: {
+                    pathPCD: pcd.fullpath,
+                    pathPCDImage: imagePath,
+                    pcdClassCmk: pcdHeader.classCmk,
+                    pcdClassName: pcdHeader.className,
+                    pcdDirection: pcdHeader.direction,
+                },
+            }
+        ).exec();
+        const changed = Number((updated as any).modifiedCount || (updated as any).nModified || 0) > 0;
+
+        pendingPCDJobs.delete(key);
+        console.log('[3d-processing]', JSON.stringify({
+            timestamp: new Date().toISOString(),
+            id: job.id,
+            lane: job.lane,
+            stage: 'pcd_backfill_completed',
+            elapsedMs,
+            points: dataPCD.length,
+            updated: changed,
+        }));
+
+        if (changed) {
+            const refreshed = await Transaction3DModel.findById(job.transactionId).lean();
+            if (refreshed) await saveDatatoMainServer(refreshed);
+        }
+    } catch (error) {
+        console.log('[3d-processing]', JSON.stringify({
+            timestamp: new Date().toISOString(),
+            id: job.id,
+            lane: job.lane,
+            stage: 'pcd_backfill_retry',
+            elapsedMs,
+            error: error instanceof Error ? error.message : String(error),
+        }));
+        setTimeout(() => processPCDBackfill(key), PCD_BACKFILL_RETRY_MS);
+    }
+};
+
 const process3D = async (config: Sensor3DConfig, doc: Sensor3D, queuedAt: number = Date.now()) => {
     const time_iso = moment(doc.transit_end[0].$.time_iso)
     const id = doc.transit_end[0].$.id
@@ -220,56 +334,21 @@ const process3D = async (config: Sensor3DConfig, doc: Sensor3D, queuedAt: number
         waitMs: processStartedAt - queuedAt,
     });
 
-    const readinessDeadline = queuedAt + PCD_READY_TIMEOUT_MS;
     let stageStartedAt = Date.now();
     let pcd = await PCDModel.findOne({ id: id, lane: lane, }).sort({ stamp: -1 }).limit(1).lean()
     log3DStage(id, lane, 'pcd_lookup', stageStartedAt, processStartedAt, {
         found: !!pcd,
     });
 
-    if (!pcd || !pcd.fullpath) {
-        stageStartedAt = Date.now();
-        let recordChecks = 1;
-        while ((!pcd || !pcd.fullpath) && Date.now() < readinessDeadline) {
-            await wait(Math.min(PCD_READY_POLL_MS, readinessDeadline - Date.now()));
-            recordChecks++;
-            pcd = await PCDModel.findOne({ id: id, lane: lane, }).sort({ stamp: -1 }).limit(1).lean();
-        }
-        log3DStage(id, lane, 'pcd_record_wait', stageStartedAt, processStartedAt, {
-            found: !!pcd,
-            checks: recordChecks,
-        });
-    }
-
-    if (!pcd || !pcd.fullpath) {
-        log3DStage(id, lane, 'failed', processStartedAt, processStartedAt, {
-            reason: 'pcd_record_not_found',
-        });
-        return null;
-    }
-
-    const pcdFilePath = RuntimePaths.resolveStoredPath(pcd.fullpath);
+    const pcdFilePath = pcd && pcd.fullpath
+        ? RuntimePaths.resolveStoredPath(pcd.fullpath)
+        : '';
     stageStartedAt = Date.now();
-    const readiness = await waitForStablePCDFile(
-        pcdFilePath,
-        Math.max(0, readinessDeadline - Date.now())
-    );
-    log3DStage(id, lane, 'pcd_file_wait', stageStartedAt, processStartedAt, {
-        ready: readiness.ready,
-        exists: readiness.exists,
-        size: readiness.size,
-        checks: readiness.checks,
-        stableChecks: readiness.stableChecks,
-        timedOut: readiness.timedOut,
-        pollIntervalMs: PCD_READY_POLL_MS,
-        legacyFallback: !readiness.ready,
-    });
-
-    stageStartedAt = Date.now();
-    const exists = await fs.pathExists(pcdFilePath);
+    let exists = Boolean(pcdFilePath) && await fs.pathExists(pcdFilePath);
     log3DStage(id, lane, 'pcd_file_check', stageStartedAt, processStartedAt, {
         exists: exists,
-        path: pcd.fullpath,
+        path: pcd && pcd.fullpath,
+        mode: 'non_blocking',
     });
     let fullpathImagePCD = ''
     let fullPathPCD = ''
@@ -277,6 +356,17 @@ const process3D = async (config: Sensor3DConfig, doc: Sensor3D, queuedAt: number
     if (exists) {
         stageStartedAt = Date.now();
         pcdHeader = await readPCDHeader(pcdFilePath);
+        if (pcdHeader.transitId !== id) {
+            exists = false;
+            pcdHeader = {};
+            log3DStage(id, lane, 'pcd_identity_rejected', stageStartedAt, processStartedAt, {
+                returnedTransitId: pcdHeader.transitId,
+                path: pcd && pcd.fullpath,
+            });
+        }
+    }
+    if (exists) {
+        stageStartedAt = Date.now();
         if (pcd._id && (pcdHeader.classId || pcdHeader.classCmk || pcdHeader.className || pcdHeader.direction)) {
             await PCDModel.updateOne({ _id: pcd._id }, {
                 $set: {
@@ -308,8 +398,11 @@ const process3D = async (config: Sensor3DConfig, doc: Sensor3D, queuedAt: number
                 : console.log('File saved.')
         });
     } else {
-        log3DStage(id, lane, 'pcd_file_missing', processStartedAt, processStartedAt, {
-            path: pcd.fullpath,
+        log3DStage(id, lane, 'pcd_file_pending', processStartedAt, processStartedAt, {
+            path: pcd && pcd.fullpath,
+            pcdRoot: RuntimePaths.publicPath('sensor', 'pcd'),
+            retryMode: 'background',
+            maxRetryMs: PCD_BACKFILL_MAX_WAIT_MS,
         });
     }
 
@@ -369,6 +462,16 @@ const process3D = async (config: Sensor3DConfig, doc: Sensor3D, queuedAt: number
     log3DStage(id, lane, 'completed', processStartedAt, processStartedAt, {
         transactionId: transaction && transaction._id,
     });
+    if (!exists && transaction && transaction._id) {
+        schedulePCDBackfill({
+            transactionId: transaction._id,
+            id,
+            lane,
+            pcdServer: config.pcdServer,
+            queuedAt,
+            nextRetryAt: Date.now() + PCD_BACKFILL_RETRY_MS,
+        });
+    }
     return transaction;
 }
 
@@ -378,11 +481,11 @@ const addPCD = (config: Sensor3DConfig, doc: Sensor3D) => {
     const id = doc.transit_end[0].$.id;
     const lane = doc.transit_end[0].$.lane;
     log3DStage(id, lane, 'queued', queuedAt, queuedAt, {
-        pollIntervalMs: PCD_READY_POLL_MS,
-        maxWaitMs: PCD_READY_TIMEOUT_MS,
-        stableChecks: PCD_READY_STABLE_CHECKS,
+        pcdReadiness: 'non_blocking',
+        backfillRetryMs: PCD_BACKFILL_RETRY_MS,
+        backfillMaxWaitMs: PCD_BACKFILL_MAX_WAIT_MS,
     });
-    process3D(config, doc, queuedAt);
+    return process3D(config, doc, queuedAt);
 }
 
 // Function S3D-04
@@ -816,6 +919,29 @@ const saveDatatoMainServer = async (data: any) => {
         return null;
     }
 
+    if (data._id) {
+        const claim = await Transaction3DModel.updateOne(
+            {
+                _id: data._id,
+                $or: [
+                    { wimDeliveryState: { $exists: false } },
+                    { wimDeliveryState: { $ne: 'sent' } },
+                ],
+            },
+            { $set: { wimDeliveryState: 'sending', wimDeliveryAt: new Date() } }
+        ).exec();
+        const claimed = Number((claim as any).modifiedCount || (claim as any).nModified || 0) > 0;
+        if (!claimed) {
+            console.log('[wim-delivery]', JSON.stringify({
+                timestamp: new Date().toISOString(),
+                stage: 'skipped',
+                ...deliveryContext,
+                reason: 'already_claimed_or_sent',
+            }));
+            return null;
+        }
+    }
+
     // stamp: 2021-04-21T03:09:43.411Z,
     // timestamp: 2021-04-21T03:09:43.411Z,
     // id: 607f977a3c673a2a3cf5cd32,
@@ -881,8 +1007,20 @@ const saveDatatoMainServer = async (data: any) => {
             destinationCount: centralList.length,
             durationMs: Date.now() - startedAt
         }));
+        if (data._id) {
+            await Transaction3DModel.updateOne(
+                { _id: data._id },
+                { $set: { wimDeliveryState: 'sent', wimDeliveryAt: new Date() } }
+            ).exec();
+        }
         return true
     } catch (error) {
+        if (data._id) {
+            await Transaction3DModel.updateOne(
+                { _id: data._id },
+                { $set: { wimDeliveryState: 'failed', wimDeliveryAt: new Date() } }
+            ).exec();
+        }
         console.log('saveDatatoMainServer', false);
         console.log('[wim-delivery]', JSON.stringify({
             timestamp: new Date().toISOString(),

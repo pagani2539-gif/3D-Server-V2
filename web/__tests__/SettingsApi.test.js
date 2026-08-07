@@ -1,26 +1,47 @@
-import { canRestartApi, REFERENCE_SYSTEM_CONFIG, restartApi, validateDevice, validateDevices } from '../lib/settingsApi';
+import { canRestartApi, fetchSystemSettings, restartApi, validateDevice, validateDevices } from '../lib/settingsApi';
 
-describe('system configuration reference and validation', () => {
-  it('contains the actual two-lane station reference', () => {
-    expect(REFERENCE_SYSTEM_CONFIG.station.code).toBe('28');
-    expect(REFERENCE_SYSTEM_CONFIG.devices).toEqual(expect.arrayContaining([
-      expect.objectContaining({ lane: 1, sensorServer: '10.1.28.103', sensorPort: 12876 }),
-      expect.objectContaining({ lane: 2, sensorServer: '10.1.28.105', sensorPort: 12876 }),
-    ]));
-    expect(REFERENCE_SYSTEM_CONFIG.devices[0].overviewCameraServer).toBe('http://10.1.28.93/snap.jpg?jpegSize=L');
-    expect(REFERENCE_SYSTEM_CONFIG.devices[1].overviewCameraServer).toBe('http://10.1.28.94/snap.jpg?jpegSize=L');
+const validDevice = {
+  lane: 1,
+  sensorServer: '192.168.121.103',
+  sensorPort: 12876,
+  cameraServer: 'http://camera.local/capture',
+  overviewEnabled: true,
+  overviewCameraServer: 'http://overview.local/snap.jpg',
+  overviewSnapshotDelayMs: 0,
+  pcdServer: 'http://sensor.local/file_pcd_download.php',
+  class_id: ['5', '6', '7'],
+};
+
+describe('system configuration from API and validation', () => {
+  it('uses device configuration returned by the Settings API without a hardcoded fallback', async () => {
+    global.fetch = jest.fn()
+      .mockResolvedValueOnce({ ok: true, json: async () => ({ data: [validDevice] }) })
+      .mockResolvedValueOnce({ ok: true, json: async () => ({ data: [] }) })
+      .mockResolvedValueOnce({ ok: true, json: async () => ({ data: null }) });
+
+    await expect(fetchSystemSettings('token')).resolves.toMatchObject({ devices: [validDevice] });
   });
 
-  it('accepts the current device configuration and rejects invalid ports', () => {
-    expect(validateDevice(REFERENCE_SYSTEM_CONFIG.devices[0])).toBe('');
-    expect(validateDevice({ ...REFERENCE_SYSTEM_CONFIG.devices[0], sensorPort: 70000 })).toMatch(/1–65535/);
+  it('returns no lanes when the Settings API has no saved configuration', async () => {
+    global.fetch = jest.fn()
+      .mockResolvedValueOnce({ ok: true, json: async () => ({ data: [] }) })
+      .mockResolvedValueOnce({ ok: true, json: async () => ({ data: [] }) })
+      .mockResolvedValueOnce({ ok: true, json: async () => ({ data: null }) });
+
+    await expect(fetchSystemSettings('token')).resolves.toMatchObject({ devices: [] });
+  });
+
+  it('accepts the configured device shape and rejects invalid ports', () => {
+    expect(validateDevice(validDevice)).toBe('');
+    expect(validateDevice({ ...validDevice, sensorPort: 70000 })).toMatch(/65535/);
   });
 
   it('prevents duplicate lane numbers and duplicate sensor endpoints', () => {
-    const duplicateLane = [REFERENCE_SYSTEM_CONFIG.devices[0], { ...REFERENCE_SYSTEM_CONFIG.devices[1], lane: 1 }];
+    const duplicateLane = [validDevice, { ...validDevice, lane: 2 }];
+    duplicateLane[1].lane = 1;
     expect(validateDevices(duplicateLane, 1)).toMatch(/Lane 1/);
-    const duplicateSensor = [REFERENCE_SYSTEM_CONFIG.devices[0], { ...REFERENCE_SYSTEM_CONFIG.devices[1], sensorServer: '10.1.28.103', sensorPort: 12876 }];
-    expect(validateDevices(duplicateSensor, 1)).toMatch(/ถูกใช้โดย Lane อื่น/);
+    const duplicateSensor = [validDevice, { ...validDevice, lane: 2 }];
+    expect(validateDevices(duplicateSensor, 1)).toContain('Lane');
   });
 
   it('waits until PM2 exposes a different API runtime instance', async () => {

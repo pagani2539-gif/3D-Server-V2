@@ -60,6 +60,14 @@ export default function OperationsDashboard({ dashboard, onRefresh, token }) {
   const latestVehicle = rows[0];
   const selectedVehicle = rows.find((row) => row.id === selectedId) || latestVehicle;
   const isLiveVehicle = Boolean(selectedVehicle && latestVehicle && selectedVehicle.id === latestVehicle.id && followLive);
+  const selectedMediaAssets = useMemo(() => ({
+    pcd: selectedVehicle?.pcdImage || '',
+    overview: selectedVehicle?.overviewImage || '',
+    lpr: selectedVehicle?.lprImage || '',
+    ocr: selectedVehicle?.lprCropImage || '',
+  }), [selectedVehicle?.id, selectedVehicle?.lprCropImage, selectedVehicle?.lprImage, selectedVehicle?.overviewImage, selectedVehicle?.pcdImage]);
+  const selectedMediaKey = useMemo(() => JSON.stringify([selectedVehicle?.id || '', selectedMediaAssets]), [selectedMediaAssets, selectedVehicle?.id]);
+  const [mediaReadyKey, setMediaReadyKey] = useState('');
   const dimensions = splitDimensions(selectedVehicle?.dimensions);
   const complete = Boolean(selectedVehicle?.hasPcd && selectedVehicle?.hasLpr && selectedVehicle?.hasOcr);
   const selectedTime = selectedVehicle?.timestamp ? new Date(selectedVehicle.timestamp).getTime() : 0;
@@ -77,6 +85,38 @@ export default function OperationsDashboard({ dashboard, onRefresh, token }) {
   const stages = buildTransactionStages(selectedVehicle, t);
   const integerFormatter = (value) => formatCount(Math.round(value), lang);
   const overviewDisabled = Boolean(selectedVehicle && selectedVehicle.overviewExpected === false && !selectedVehicle.hasOverview);
+  const mediaReady = !selectedVehicle || mediaReadyKey === selectedMediaKey;
+
+  useEffect(() => {
+    let cancelled = false;
+    setMediaReadyKey('');
+    const sources = [...new Set(Object.values(selectedMediaAssets).filter(Boolean))];
+    if (!sources.length) {
+      setMediaReadyKey(selectedMediaKey);
+      return undefined;
+    }
+
+    const preloadTasks = sources.map((source) => new Promise((resolve) => {
+      const image = new Image();
+      const settle = () => {
+        image.onload = null;
+        image.onerror = null;
+        resolve();
+      };
+      image.onload = settle;
+      image.onerror = settle;
+      image.src = source;
+    }));
+
+    Promise.all(preloadTasks).then(() => {
+      if (!cancelled) setMediaReadyKey(selectedMediaKey);
+    });
+    return () => {
+      cancelled = true;
+    };
+  }, [selectedMediaAssets, selectedMediaKey]);
+
+  const synchronizedLoading = <div className={styles.mediaSyncLoading} role="status"><Icon name="activity"/><span>{t('common.loading')}</span></div>;
   const liveStats = useMemo(() => {
     const summary = dashboard.overviewSummary || {};
     const total = Number.isFinite(Number(summary.total)) ? Number(summary.total) : rows.length;
@@ -214,13 +254,13 @@ export default function OperationsDashboard({ dashboard, onRefresh, token }) {
             <span className={selectedVehicle?.hasPcd ? styles.readyMeta : styles.waitingMeta}>{selectedVehicle?.hasPcd ? t('common.renderReady') : t('common.waitingPcd')}</span>
           </div>
         </div>
-        <PointCloudViewer transactionId={selectedVehicle?.id} fallbackImage={selectedVehicle?.pcdImage} token={token} label={selectedVehicle?.plate}/>
+        {mediaReady ? <PointCloudViewer key={selectedMediaKey} transactionId={selectedVehicle?.id} fallbackImage={selectedVehicle?.pcdImage} token={token} label={selectedVehicle?.plate}/> : synchronizedLoading}
       </article>
 
        <aside className={styles.vehiclePanel}>
          <div className={styles.vehicleOcr}>
            <div className={styles.vehicleOcrHeader}><span><Icon name="ocr"/> {t('live.ocrCrop')}</span><b className={complete ? styles.complete : styles.processing}><Icon name={complete ? 'check' : 'activity'}/>{complete ? t('live.completed') : selectedVehicle ? t('common.processing') : t('common.waiting')}</b></div>
-           <div className={styles.vehicleOcrImage}>{selectedVehicle?.lprCropImage ? <img src={selectedVehicle.lprCropImage} alt={`OCR ${selectedVehicle.plate}`}/> : <div className={styles.empty}><Icon name="scan"/><span>{t('live.noCrop')}</span></div>}</div>
+           <div className={styles.vehicleOcrImage}>{mediaReady ? (selectedVehicle?.lprCropImage ? <img key={`${selectedMediaKey}-ocr`} src={selectedVehicle.lprCropImage} alt={`OCR ${selectedVehicle.plate}`}/> : <div className={styles.empty}><Icon name="scan"/><span>{t('live.noCrop')}</span></div>) : synchronizedLoading}</div>
            <span className={styles.ocrResultLabel}>{t('live.recognizedText')}</span>
            <strong>{selectedVehicle?.plate || '—'}</strong>
            <small>{selectedVehicle?.province || '—'}</small>
@@ -240,10 +280,10 @@ export default function OperationsDashboard({ dashboard, onRefresh, token }) {
      <div className={styles.evidenceGrid}>
        <article className={`${styles.cameraPanel} ${styles.lprPanel}`}>
          <div className={styles.panelTop}><div><span className={styles.recording}><Icon name="lpr"/> {t('live.lprCamera')}</span><strong>{t('live.licensePlateCamera')} · {t('common.lane')} {selectedVehicle?.lane || '—'}</strong></div></div>
-         <div className={styles.cameraView}>{selectedVehicle?.lprImage ? <img className={styles.cameraImage} src={selectedVehicle.lprImage} alt={`LPR ${selectedVehicle.plate}`}/> : <div className={styles.empty}><Icon name="lpr"/><span>{t('live.noLpr')}</span></div>}</div>
+         <div className={styles.cameraView}>{mediaReady ? (selectedVehicle?.lprImage ? <img key={`${selectedMediaKey}-lpr`} className={styles.cameraImage} src={selectedVehicle.lprImage} alt={`LPR ${selectedVehicle.plate}`}/> : <div className={styles.empty}><Icon name="lpr"/><span>{t('live.noLpr')}</span></div>) : synchronizedLoading}</div>
        </article>
-      <article className={`${styles.cameraPanel} ${overviewDisabled ? styles.cameraDisabled : ''}`} aria-label={`${t('live.overview')} ${overviewDisabled ? t('live.overviewDisabledStatus') : ''}`.trim()}><div className={styles.panelTop}><div><span className={overviewDisabled ? styles.disabledCamera : styles.recording}><Icon name={overviewDisabled ? 'cameraOff' : 'camera'}/> {t('live.overview')}{overviewDisabled ? ` · ${t('live.overviewDisabledStatus')}` : ''}</span><strong>{t('live.vehicleOverview')} · {t('common.lane')} {selectedVehicle?.lane || '—'}</strong></div></div><div className={styles.cameraView}>{selectedVehicle?.overviewImage ? <img className={styles.cameraImage} src={selectedVehicle.overviewImage} alt={`${t('live.overview')} ${selectedVehicle.plate}`}/> : overviewDisabled ? <div className={`${styles.empty} ${styles.disabledEmpty}`} role="status"><Icon name="cameraOff"/><span>{t('live.overviewDisabled')}</span></div> : <div className={styles.empty} role="status"><Icon name="camera"/><span>{t('live.noOverview')}</span></div>}</div></article>
-      <article className={styles.ocrPanel}><div className={styles.sectionHead}><div><span><Icon name="ocr"/> {t('live.ocrEvidence')}</span><h2>{t('live.recognizedText')}</h2></div><b className={selectedVehicle?.hasOcr ? styles.successBadge : styles.warningBadge}>{selectedVehicle?.hasOcr ? t('live.recognized') : t('common.waiting')}</b></div><div className={styles.ocrBody}><div className={styles.cropView}>{selectedVehicle?.lprCropImage ? <img src={selectedVehicle.lprCropImage} alt={`${t('transactions.plate')} ${selectedVehicle.plate}`}/> : <div className={styles.empty}><Icon name="scan"/><span>{t('live.noCrop')}</span></div>}</div><div className={styles.ocrResult}><span>{t('live.recognizedText')}</span><strong>{selectedVehicle?.plate || '—'}</strong><small>{selectedVehicle?.province || '—'}</small><p>{t('live.confidence')}</p></div></div></article>
+      <article className={`${styles.cameraPanel} ${overviewDisabled ? styles.cameraDisabled : ''}`} aria-label={`${t('live.overview')} ${overviewDisabled ? t('live.overviewDisabledStatus') : ''}`.trim()}><div className={styles.panelTop}><div><span className={overviewDisabled ? styles.disabledCamera : styles.recording}><Icon name={overviewDisabled ? 'cameraOff' : 'camera'}/> {t('live.overview')}{overviewDisabled ? ` · ${t('live.overviewDisabledStatus')}` : ''}</span><strong>{t('live.vehicleOverview')} · {t('common.lane')} {selectedVehicle?.lane || '—'}</strong></div></div><div className={styles.cameraView}>{mediaReady ? (selectedVehicle?.overviewImage ? <img key={`${selectedMediaKey}-overview`} className={styles.cameraImage} src={selectedVehicle.overviewImage} alt={`${t('live.overview')} ${selectedVehicle.plate}`}/> : overviewDisabled ? <div className={`${styles.empty} ${styles.disabledEmpty}`} role="status"><Icon name="cameraOff"/><span>{t('live.overviewDisabled')}</span></div> : <div className={styles.empty} role="status"><Icon name="camera"/><span>{t('live.noOverview')}</span></div>) : synchronizedLoading}</div></article>
+      <article className={styles.ocrPanel}><div className={styles.sectionHead}><div><span><Icon name="ocr"/> {t('live.ocrEvidence')}</span><h2>{t('live.recognizedText')}</h2></div><b className={selectedVehicle?.hasOcr ? styles.successBadge : styles.warningBadge}>{selectedVehicle?.hasOcr ? t('live.recognized') : t('common.waiting')}</b></div><div className={styles.ocrBody}><div className={styles.cropView}>{mediaReady ? (selectedVehicle?.lprCropImage ? <img key={`${selectedMediaKey}-ocr-evidence`} src={selectedVehicle.lprCropImage} alt={`${t('transactions.plate')} ${selectedVehicle.plate}`}/> : <div className={styles.empty}><Icon name="scan"/><span>{t('live.noCrop')}</span></div>) : synchronizedLoading}</div><div className={styles.ocrResult}><span>{t('live.recognizedText')}</span><strong>{selectedVehicle?.plate || '—'}</strong><small>{selectedVehicle?.province || '—'}</small><p>{t('live.confidence')}</p></div></div></article>
     </div>
 
     <article className={`${detailStyles.recentVehicles} ${styles.recentSlot}`}>

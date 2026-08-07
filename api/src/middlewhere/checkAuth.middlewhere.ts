@@ -6,7 +6,7 @@ const checkAuth = (_req: any, res: any, next: any) => {
     try {
         next();
     } catch (error) {
-        return res.status(401).json({ message: 'Auth failrd' });
+        return res.status(401).json({ message: 'Authentication failed' });
     }
 }
 
@@ -17,7 +17,6 @@ const checkBasicAuth = (req: any, res: any, next: any) => {
     const authorization = headers.authorization || '';
     // console.log('authorization',authorization);
     const auth = authorization;
-    console.log('auth', auth);
 
     try {
         if (auth) {
@@ -25,14 +24,14 @@ const checkBasicAuth = (req: any, res: any, next: any) => {
             if (resut) {
                 next();
             } else {
-                return res.status(401).json({ message: 'Auth failrd' });
+                return res.status(401).json({ message: 'Authentication failed' });
             }
 
         } else {
-            return res.status(401).json({ message: 'Auth failrd' });
+            return res.status(401).json({ message: 'Authentication failed' });
         }
     } catch (error) {
-        return res.status(401).json({ message: 'Auth failrd' });
+        return res.status(401).json({ message: 'Authentication failed' });
     }
 }
 
@@ -43,7 +42,6 @@ const checkToken = async (req: any, res: any, next: any) => {
     const authorization = headers.authorization || '';
     // console.log('authorization',authorization);
     const token = authorization;
-    // console.log('token',token);
 
 
     try {
@@ -51,7 +49,7 @@ const checkToken = async (req: any, res: any, next: any) => {
         req.userData = decoded;
         next();
     } catch (error) {
-        return res.status(401).json({ message: 'Auth failrd' });
+        return res.status(401).json({ message: 'Authentication failed' });
     }
 }
 

@@ -42,6 +42,11 @@ export default function Home() {
     setSession({ ready: true, token: '' });
   };
 
+  useEffect(() => {
+    window.addEventListener('3d-auth-expired', handleSignOut);
+    return () => window.removeEventListener('3d-auth-expired', handleSignOut);
+  }, []);
+
   if (!session.ready) {
     return <main className={loginStyles.sessionLoading}><span>3D</span><p>{t('common.loading')}</p></main>;
   }

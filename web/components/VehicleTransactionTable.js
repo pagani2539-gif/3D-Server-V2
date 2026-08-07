@@ -55,10 +55,10 @@ export function getTransactionStatus(row, lang) {
   };
 }
 
-function MediaPreview({ src, label, alt, noImage, variant = '' }) {
+function MediaPreview({ src, label, alt, noImage, variant = '', eager = false }) {
   return (
     <figure className={`${styles.mediaFigure} ${variant ? styles[variant] : ''}`}>
-      {src ? <img src={src} alt={alt} loading="lazy" /> : <span className={styles.mediaFallback} role="img" aria-label={`${noImage} ${label.toLowerCase()}`}><AppIcon name={label.toLowerCase().includes('lpr') ? 'lpr' : label.toLowerCase().includes('ocr') ? 'ocr' : 'cameraOff'} size={16}/>{noImage}</span>}
+      {src ? <img src={src} alt={alt} loading={eager ? 'eager' : 'lazy'} /> : <span className={styles.mediaFallback} role="img" aria-label={`${noImage} ${label.toLowerCase()}`}><AppIcon name={label.toLowerCase().includes('lpr') ? 'lpr' : label.toLowerCase().includes('ocr') ? 'ocr' : 'cameraOff'} size={16}/>{noImage}</span>}
     </figure>
   );
 }
@@ -101,10 +101,10 @@ export default function VehicleTransactionTable({ rows = [], loading = false, li
               const openRow = () => onRowClick?.(row);
               return (
                 <tr key={row.id} className={`${activeRowId === row.id ? styles.rowActive : ''} ${highlightRowId === row.id ? styles.rowNew : ''}`.trim()} tabIndex="0" aria-label={`${plate}, ${status.label}`} onClick={openRow} onKeyDown={(event) => { if (event.key === 'Enter' || event.key === ' ') { event.preventDefault(); openRow(); } }}>
-                  <td className={styles.mediaCell}><MediaPreview src={row.pcdImage} label="3D" noImage={t('table.noImage')} alt={`${plate} 3D point cloud`} variant="pointCloud" /></td>
-                  <td className={styles.mediaCell}><MediaPreview src={row.overviewImage} label={t('table.roadCamera')} noImage={t('table.noImage')} alt={`${plate} ${t('table.roadCamera')}`} /></td>
-                  <td className={styles.mediaCell}><MediaPreview src={row.lprImage} label={t('table.frontCamera')} noImage={t('table.noImage')} alt={`${plate} ${t('table.frontCamera')}`} /></td>
-                  <td><div className={styles.ocrCell}><MediaPreview src={row.lprCropImage} label={t('transactions.plate')} noImage={t('table.noImage')} alt={`${plate} OCR crop`} variant="ocrPreview" /><div className={styles.identityGroup}>
+                  <td className={styles.mediaCell}><MediaPreview src={row.pcdImage} label="3D" noImage={t('table.noImage')} alt={`${plate} 3D point cloud`} variant="pointCloud" eager={activeRowId === row.id} /></td>
+                  <td className={styles.mediaCell}><MediaPreview src={row.overviewImage} label={t('table.roadCamera')} noImage={t('table.noImage')} alt={`${plate} ${t('table.roadCamera')}`} eager={activeRowId === row.id} /></td>
+                  <td className={styles.mediaCell}><MediaPreview src={row.lprImage} label={t('table.frontCamera')} noImage={t('table.noImage')} alt={`${plate} ${t('table.frontCamera')}`} eager={activeRowId === row.id} /></td>
+                  <td><div className={styles.ocrCell}><MediaPreview src={row.lprCropImage} label={t('transactions.plate')} noImage={t('table.noImage')} alt={`${plate} OCR crop`} variant="ocrPreview" eager={activeRowId === row.id} /><div className={styles.identityGroup}>
                     <div className={styles.identityRow}><span><AppIcon name="lpr" size={13}/>{t('transactions.plate')}</span><strong>{plate}</strong><i className={`${styles.identityQuality} ${plateMissing ? styles.qualityMissing : styles.qualityReady}`} title={plateMissing ? t('live.noCrop') : t('table.ocrAvailable')}><AppIcon name={plateMissing ? 'alertTriangle' : 'check'} size={12}/></i></div>
                     <div className={styles.identityRow}><span><AppIcon name="globe" size={13}/>{t('transactions.province')}</span><strong className={styles.identityValueProvince}>{displayValue(row.province)}</strong><i className={`${styles.identityQuality} ${provinceMissing ? styles.qualityMissing : styles.qualityReady}`} title={provinceMissing ? t('table.provinceMissing') : t('table.provinceAvailable')}><AppIcon name={provinceMissing ? 'alertTriangle' : 'check'} size={12}/></i></div>
                   </div></div></td>

@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react';
-import { canRestartApi, fetchSystemSettings, REFERENCE_SYSTEM_CONFIG, removeDevice, restartApi, saveCentral, saveDevice, saveStation, validateDevices } from '../lib/settingsApi';
+import { canRestartApi, fetchSystemSettings, removeDevice, restartApi, saveCentral, saveDevice, saveStation, validateDevices } from '../lib/settingsApi';
 import { useLanguage } from '../lib/i18n';
 import AppIcon from './AppIcon';
 import { DesignButton, DesignField, PageHeader, StateMessage } from './DesignSystemPrimitives';
@@ -49,9 +49,9 @@ function Field({ label, help, children, required = false }) {
 
 export default function SystemSettingsView({ token }) {
   const { t, lang } = useLanguage();
-  const [devices, setDevices] = useState(REFERENCE_SYSTEM_CONFIG.devices);
+  const [devices, setDevices] = useState([]);
   const [central, setCentral] = useState(emptyCentral);
-  const [station, setStation] = useState({ code: REFERENCE_SYSTEM_CONFIG.station.code, name: REFERENCE_SYSTEM_CONFIG.station.name, ip: '' });
+  const [station, setStation] = useState({ code: '', name: '', ip: '' });
   const [status, setStatus] = useState({ loading: true, saving: '', error: '', success: '' });
   const [activeTab, setActiveTab] = useState('lanes');
   const [activeLaneKey, setActiveLaneKey] = useState('');
@@ -142,9 +142,8 @@ export default function SystemSettingsView({ token }) {
   }
 
   function addLane() {
-    const last = devices.length ? devices[devices.length - 1] : REFERENCE_SYSTEM_CONFIG.devices[0];
     const nextLane = Math.max(0, ...devices.map((item) => Number(item.lane) || 0)) + 1;
-    setDevices((current) => [...current, { lane: nextLane, sensorServer: last.sensorServer, sensorPort: last.sensorPort, cameraServer: last.cameraServer, overviewEnabled: false, overviewCameraServer: '', overviewSnapshotDelayMs: 0, pcdServer: last.pcdServer, class_id: [...(last.class_id || [])], detailed_class_code: [...(last.detailed_class_code || [])], expected_direction: last.expected_direction || '' }]);
+    setDevices((current) => [...current, { lane: nextLane, sensorServer: '', sensorPort: '', cameraServer: '', overviewEnabled: false, overviewCameraServer: '', overviewSnapshotDelayMs: 0, pcdServer: '', class_id: [], detailed_class_code: [], expected_direction: '' }]);
     setActiveTab('lanes');
     setActiveLaneKey(`lane-${nextLane}`);
     setHasChanges(true);
@@ -217,7 +216,7 @@ export default function SystemSettingsView({ token }) {
         <Field required label={t('settings.stationCode')} help={t('settings.stationCodeHelp')}><input required value={station.code || ''} onChange={(e) => updateStation('code', e.target.value)}/></Field>
         <Field required label={t('settings.stationName')} help={t('settings.stationNameHelp')}><input required value={station.name || ''} onChange={(e) => updateStation('name', e.target.value)}/></Field>
         <Field label={t('settings.stationIp')} help={t('settings.stationIpHelp')}><input placeholder={t('settings.exampleIp')} value={station.ip || ''} onChange={(e) => updateStation('ip', e.target.value)}/></Field>
-        <div className={extra.readOnlyReference}><span>{t('settings.ocrEngine')}</span><strong>{REFERENCE_SYSTEM_CONFIG.ocrServer}</strong><small>{t('settings.ocrHelp')}</small></div>
+        <div className={extra.readOnlyReference}><span>{t('settings.ocrEngine')}</span><strong>—</strong><small>{t('settings.ocrHelp')}</small></div>
         </div>
         <div className={styles.actions}><DesignButton type="submit" variant="primary" icon="save" disabled={status.saving === 'station'} aria-busy={status.saving === 'station'}>{status.saving === 'station' ? t('settings.saving') : t('settings.saveStation')}</DesignButton></div>
       </form>

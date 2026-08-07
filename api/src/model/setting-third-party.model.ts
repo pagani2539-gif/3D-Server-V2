@@ -14,8 +14,8 @@ export const SettingThirdPartySchema = new mongoose.Schema({
     type: { type: String, required: true, default: 'central' },
     name: { type: String, required: true, default: 'central-1' },
     url: { type: String, required: true, default: 'http://domain:port/central' },
-    username: { type: String, default: 'user' },
-    password: { type: String, default: '1234' },
+    username: { type: String, required: true },
+    password: { type: String, required: true },
 })
 
 export const SettingThirdPartyModel = mongoose.model('setting_third_party', SettingThirdPartySchema);

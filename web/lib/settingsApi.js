@@ -1,16 +1,8 @@
 const API_URL = process.env.NEXT_PUBLIC_API_URL || '/backend';
 
-export const REFERENCE_SYSTEM_CONFIG = {
-  station: { code: '28', name: 'สถานีตรวจสอบน้ำหนักย่อย Sc 3467' },
-  ocrServer: 'http://localhost:5000/plateDetect',
-  devices: [
-    { lane: 1, sensorServer: '10.1.28.103', sensorPort: 12876, cameraServer: 'http://10.1.28.91/scapture', overviewEnabled: true, overviewCameraServer: 'http://10.1.28.93/snap.jpg?jpegSize=L', overviewSnapshotDelayMs: 0, pcdServer: 'http://10.1.28.103/file_pcd_download.php', class_id: ['4', '5', '6', '7', '8', '9'], detailed_class_code: [], expected_direction: '' },
-    { lane: 2, sensorServer: '10.1.28.105', sensorPort: 12876, cameraServer: 'http://10.1.28.92/scapture', overviewEnabled: true, overviewCameraServer: 'http://10.1.28.94/snap.jpg?jpegSize=L', overviewSnapshotDelayMs: 0, pcdServer: 'http://10.1.28.105/file_pcd_download.php', class_id: ['4', '5', '6', '7', '8', '9'], detailed_class_code: [], expected_direction: '' },
-  ],
-};
-
 function headers(token) {
-  return { 'Content-Type': 'application/json', Authorization: token ? `Bearer ${token}` : '' };
+  const normalizedToken = String(token || '').replace(/^Bearer\s+/i, '').trim();
+  return { 'Content-Type': 'application/json', Authorization: normalizedToken ? `Bearer ${normalizedToken}` : '' };
 }
 
 export function canRestartApi(token) {
@@ -30,6 +22,12 @@ export function canRestartApi(token) {
 async function request(path, options, token) {
   const response = await fetch(`${API_URL}${path}`, { ...options, headers: { ...headers(token), ...(options?.headers || {}) } });
   const payload = await response.json().catch(() => ({}));
+  if (response.status === 401) {
+    const error = new Error(payload?.description || payload?.message || 'Authentication expired');
+    error.status = 401;
+    if (typeof window !== 'undefined') window.dispatchEvent(new Event('3d-auth-expired'));
+    throw error;
+  }
   if (!response.ok) throw new Error(payload?.description || payload?.message || `Request failed (${response.status})`);
   return payload?.data;
 }
@@ -41,7 +39,7 @@ export async function fetchSystemSettings(token, signal) {
     request('/parking/get-first', { method: 'GET', signal }, token),
   ]);
   return {
-    devices: Array.isArray(devices) && devices.length ? devices : REFERENCE_SYSTEM_CONFIG.devices,
+    devices: Array.isArray(devices) ? devices : [],
     central: Array.isArray(central) && central.length ? central[0] : null,
     station: station || null,
   };
@@ -55,11 +53,10 @@ function normalizeConfiguredLanes(devices) {
 export async function fetchConfiguredLanes(token, signal) {
   try {
     const devices = await request('/setting-device/getAll', { method: 'GET', signal }, token);
-    const source = Array.isArray(devices) && devices.length ? devices : REFERENCE_SYSTEM_CONFIG.devices;
-    return normalizeConfiguredLanes(source);
+    return normalizeConfiguredLanes(Array.isArray(devices) ? devices : []);
   } catch (error) {
     if (error.name === 'AbortError') throw error;
-    return normalizeConfiguredLanes(REFERENCE_SYSTEM_CONFIG.devices);
+    return [];
   }
 }
 

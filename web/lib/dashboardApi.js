@@ -5,13 +5,6 @@ function formatDateTime(date) {
   return `${pad(date.getDate())}-${pad(date.getMonth() + 1)}-${date.getFullYear()} ${pad(date.getHours())}:${pad(date.getMinutes())}`;
 }
 
-export function todayWindow() {
-  const now = new Date();
-  const start = new Date(now); start.setHours(0, 0, 0, 0);
-  const stop = new Date(now); stop.setHours(23, 59, 0, 0);
-  return { startDate: formatDateTime(start), stopDate: formatDateTime(stop) };
-}
-
 export function todayInputWindow() {
   const now = new Date();
   const pad = (value) => String(value).padStart(2, '0');
