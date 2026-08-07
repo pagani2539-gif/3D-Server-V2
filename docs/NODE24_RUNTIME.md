@@ -25,11 +25,11 @@ be reviewed and tested separately.
 
 The external integration contracts remain unchanged:
 
-- Sensor TCP/XML and FTP behavior
+- Sensor TCP/XML behavior and stored PCD path compatibility
 - existing HTTP routes and response shapes
 - Socket.IO event names and payloads
 - MongoDB transaction behavior
-- WIM payload, ordering, completeness, and exactly-once delivery rules
+- WIM payload, ordering, completeness, and delivery-guard rules
 
 ## Installation checks
 
@@ -66,18 +66,19 @@ The installed service layout is:
 ```text
 3d-api      Node/Express backend API  port 3210
 3d-web      Next.js web application   port 3220
-lpr-service OCR/LPR process           existing configuration
+OCR/LPR     External service          http://localhost:5000/plateDetect
 ```
 
 The legacy Nginx static frontend on port 3220 is retired. External users should
 reach the Next.js application from `web/` directly on port 3220. The backend
 continues to operate as an API and integration service on port 3210.
 
-PM2 is configured on the installed Windows host to restore its saved process list
-at login/startup. After verifying all processes, persist the list with:
+The current `pm2.yaml` starts `3d-api` and `3d-web`. OCR/LPR is an external
+service and is not started by that file. On a Windows host configured for PM2
+startup, persist the verified PM2 list with:
 
 ```powershell
-npx.cmd pm2 save
+pm2 save
 ```
 
 ## Required validation
@@ -89,7 +90,7 @@ For changes affected by the runtime migration, record at minimum:
 - Next.js production build result
 - backend startup and database connection result
 - client HTTP response on port 3220
-- relevant Sensor, FTP, Socket.IO, OCR, MongoDB, and WIM contract checks
+- relevant Sensor TCP/XML, PCD HTTP, Socket.IO, OCR, MongoDB, and WIM contract checks
 
 Passing compilation alone is not sufficient evidence for processing or WIM
 compatibility.

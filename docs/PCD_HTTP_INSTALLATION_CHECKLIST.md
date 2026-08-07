@@ -1,7 +1,10 @@
 # PCD HTTP Installation Checklist
 
-The active PCD path does not require FTP or FileZilla on the Sensor or API
-host. The API retrieves the PCD from the Sensor after `transit_end`.
+The active PCD acquisition path does not require FTP or FileZilla on the Sensor
+or API host. The API retrieves the PCD from the Sensor after `transit_end`.
+If a local PCD file already exists at the stored path, the backend validates and
+uses that file first; HTTP is the backfill path when the local file is missing
+or has the wrong transaction identity.
 
 ## Required environment
 
@@ -32,7 +35,7 @@ http://<sensor-ip>/file_pcd_download.php
 
 ## Smoke test
 
-1. Confirm the API can reach the Sensor HTTP endpoint.
+1. Confirm the API can reach the Sensor HTTP endpoint; no local FTP listener is required.
 2. Confirm the API log contains `pcd_http_fetch` with `state:"exact-match"`.
 3. Confirm the matching file appears under
    `public/sensor/pcd/YYYY/MM/DD/LaneN/Laser`.

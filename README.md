@@ -17,12 +17,17 @@ installation checks, and deployment notes.
 
 | Service | Port | Process | Purpose |
 | --- | ---: | --- | --- |
-| Backend API | 3210 | `3d-api` | Sensor, FTP, MongoDB, Socket.IO, OCR integration, and WIM delivery |
+| Backend API | 3210 | `3d-api` | Sensor, PCD HTTP/local fallback, MongoDB, Socket.IO, OCR integration, and WIM delivery |
 | Web client | 3220 | `3d-web` | Next.js application from `web/` |
-| LPR | existing configuration | `lpr-service` | License-plate recognition service |
+| MongoDB | 27017 | external service | Default database is `3d` |
+| OCR/LPR | `localhost:5000/plateDetect` | external service | Not started by the current `pm2.yaml` |
 
 Port 3220 is served directly by the Next.js application in `web/`. The legacy
 Nginx static website is retired and must not be started on port 3220.
+
+The active PCD path retrieves files from the Sensor over HTTP using each lane's
+`pcdServer`. The API does not open an FTP listener. If a local PCD file already
+exists at the stored path, the backend validates it before attempting HTTP backfill.
 
 ## Build and run
 
@@ -47,47 +52,34 @@ npm.cmd --prefix api start
 npm.cmd --prefix web run dev
 ```
 
-For the installed Windows environment, PM2 should contain `3d-api`, `3d-web`,
-and `lpr-service`. Save the verified process list with `npx.cmd pm2 save` so the existing
-PM2 Windows startup integration can restore it after reboot.
+For the installed Windows environment, the current `pm2.yaml` contains `3d-api`
+and `3d-web`. OCR/LPR is an external service and must be checked separately at
+`localhost:5000/plateDetect`. Save the verified PM2 process list with
+`pm2 save` so the configured Windows startup integration can restore it after reboot.
 
-Docker
+Docker (not the current Production deployment path)
+# The current Dockerfile still uses node:10 and docker-compose.yml contains a legacy service.
+# Do not use this path for the Node.js 24 API/Web deployment until it is separately updated and tested.
 # docker-compose down && docker-compose build && docker-compose up
 # docker-compose build && docker-compose up
 # docker-compose up
 # docker-compose down
 
 MongoDB
-#  ----- mongodb-tools -----
-#  mongorestore --host 127.0.0.1:27017 -u root -p example --authenticationDatabase admin --db center ./dump/center
-#  mongodump --host 127.0.0.1:27017 -u root -p example --authenticationDatabase admin --db center
-
-# script
-# mongoimport --host 127.0.0.1:27017 -u root -p example --authenticationDatabase admin --db center -c users --file ./dump/center/users.metadata.json
-# mongoexport --host 127.0.0.1:27017 -u root -p example --authenticationDatabase admin --db center --collection users --out ./dump/center/users.json
-
+# The application connection currently supports host/port/database environment values.
+# It does not add MongoDB username/password to the connection URI.
+#  ----- mongodb-tools (adjust database and authentication to the actual host) -----
+#  mongorestore --host 127.0.0.1 --port 27017 --db 3d ./dump/3d
+#  mongodump --host 127.0.0.1 --port 27017 --db 3d --out ./dump
 
 # ----- manual -----
-# mongodump --archive=/data/db/backup.gz  --gzip --db center -u root -p example --authenticationDatabase admin
-# mongorestore --archive=/data/db/backup.gz --gzip --db center -u root -p example --authenticationDatabase admin
-
-HEROKU
-# ---- test ----
-# heroku local web 
-
-# ---- deploy ----
-# git add .
-# git commit -m "reless<version>"
-# git push heroku master
-# heroku logs 
-# heroku open
+# mongodump --archive=./dump/3d.archive --gzip --db 3d
+# mongorestore --archive=./dump/3d.archive --gzip --db 3d
 
 PM2
-# npm install pm2 -g
-# npm install pm2-windows-startup -g
-# pm2-startup install
-# pm2 start pm2.yaml
-# pm2 monit
+# npm.cmd install --global pm2
+# pm2 start pm2.yaml --env production
+# pm2 status
+# pm2 logs 3d-api
 # pm2 save
-# reboot
-# pm2 ls
+# reboot and verify pm2 status
