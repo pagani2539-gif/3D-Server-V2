@@ -3,7 +3,7 @@ import mongoose from 'mongoose';
 /*
  * Reporting-only derived data. These collections are deliberately separate
  * from transaction_3ds so rebuilding statistics can never rewrite source
- * transactions or affect Sensor, Socket.IO, FTP, or WIM processing.
+ * transactions or affect Sensor TCP/XML, PCD HTTP, or Socket.IO processing.
  */
 const ReportDailySummarySchema = new mongoose.Schema({
     date: { type: String, required: true },

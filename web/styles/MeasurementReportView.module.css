@@ -126,6 +126,100 @@
 .tableWrap td strong { color: var(--ds-color-foreground); }
 .issueGrid button { border-radius: var(--ds-radius-card-sm); background: var(--ds-color-surface-muted); }
 
+/* Measurement PDF: quantitative first, with warning colors reserved for
+   incomplete/invalid samples and blue used only for analytic trend data. */
+@media print {
+  .page[data-print-document] {
+    page: reportLandscape;
+    width: 100%;
+    max-width: none;
+    padding: 0;
+    color: #1d2a30;
+    background: #fff;
+    font-family: 'LINE Seed Sans TH', Tahoma, Arial, sans-serif;
+    print-color-adjust: exact;
+    -webkit-print-color-adjust: exact;
+  }
+
+  .page[data-print-document] .pageHeader,
+  .page[data-print-document] .filters,
+  .page[data-print-document] .printMeta,
+  .page[data-print-document] .pagination,
+  .page[data-print-document] :global([class*="statisticsContext"]),
+  .page[data-print-document] :global([class*="actionFeedback"]),
+  .page[data-print-document] :global([class*="StateMessage"]) { display: none !important; }
+
+  .page[data-print-document] .metrics {
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: 3mm;
+    margin: 0 0 4mm;
+  }
+  .page[data-print-document] .metrics > div,
+  .page[data-print-document] .metrics > article {
+    min-height: 24mm;
+    gap: 1mm;
+    padding: 3mm;
+    border: .3mm solid #cbd6d8;
+    border-top: 1.4mm solid #2b6b70;
+    border-radius: 2mm;
+    color: #173640;
+    background: #fff;
+    box-shadow: none;
+  }
+  .page[data-print-document] .metrics :global(.dsMetricTone-success) { border-top-color: #2e6f51; background: #f0f7f3; }
+  .page[data-print-document] .metrics :global(.dsMetricTone-warning) { border-top-color: #a8661c; background: #fff8ed; }
+  .page[data-print-document] .metrics :global(.dsMetricLabel) { color: #64747a; font-size: 6.5pt; }
+  .page[data-print-document] .metrics :global(.dsMetricValue) { color: #173640; font-size: 16pt; line-height: 1; }
+  .page[data-print-document] .metrics :global(.dsMetricMeta) { color: #66757b; font-size: 6pt; }
+
+  .page[data-print-document] .card {
+    margin: 0 0 4mm;
+    padding: 3mm;
+    border: .3mm solid #cbd6d8;
+    border-radius: 2mm;
+    color: #26373d;
+    background: #fff;
+    box-shadow: none;
+    break-inside: avoid-page;
+  }
+  .page[data-print-document] .cardHeader { min-height: 10mm; margin: -3mm -3mm 3mm; padding: 2.3mm 3mm; border-bottom: .3mm solid #d7dfe1; background: #f4f7f7; }
+  .page[data-print-document] .cardHeader span { color: #2b6b70; font-size: 6pt; }
+  .page[data-print-document] .cardHeader h2 { margin-top: .7mm; color: #173640; font-size: 10pt; }
+  .page[data-print-document] .cardHeader > strong { color: #526168; font-size: 6.5pt; }
+  .page[data-print-document] .reportGrid { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 4mm; }
+
+  .page[data-print-document] .metricSelector { grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 2mm; margin-bottom: 3mm; }
+  .page[data-print-document] .metricSelector button { min-height: 16mm; padding: 2mm; border: .3mm solid #cbd6d8; border-radius: 1.5mm; background: #f7f9f9; }
+  .page[data-print-document] .metricSelector .metricSelected { border-color: #2b6b70; box-shadow: inset 0 0 0 .4mm #2b6b70; background: #edf4f3; }
+  .page[data-print-document] .metricSelector button > strong { font-size: 10pt; }
+  .page[data-print-document] .statGrid { gap: 2mm; }
+  .page[data-print-document] .statGrid > div { padding: 2mm; border: .3mm solid #d7dfe1; border-radius: 1.5mm; background: #f7f9f9; }
+  .page[data-print-document] .statGrid strong { color: #173640; font-size: 11pt; }
+
+  .page[data-print-document] .distributionChart,
+  .page[data-print-document] .trendChart { min-height: 42mm; max-height: 48mm; gap: 1.5mm; padding: 1mm 0 0; overflow: hidden; }
+  .page[data-print-document] .distributionItem,
+  .page[data-print-document] .trendItem { min-width: 8mm; height: 42mm; }
+  .page[data-print-document] .distributionBarArea,
+  .page[data-print-document] .trendBarArea { height: 32mm; }
+  .page[data-print-document] .distributionBarArea b { width: 4.5mm; background: #2b6b70; }
+  .page[data-print-document] .trendBarArea b { width: 4.5mm; background: #356f9f; }
+
+  .page[data-print-document] .issueGrid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 2mm; }
+  .page[data-print-document] .issueGrid button { min-height: 13mm; display: flex; padding: 0 2.5mm; border: .3mm solid #d6c29f; border-radius: 1.5mm; color: #563b17; background: #fff8ed; }
+  .page[data-print-document] .issueGrid button > svg,
+  .page[data-print-document] .issueGrid strong { color: #a8661c; }
+
+  .page[data-print-document] .tableWrap { overflow: visible; }
+  .page[data-print-document] .tableWrap table { width: 100%; min-width: 0; table-layout: fixed; border-collapse: collapse; }
+  .page[data-print-document] .tableWrap thead { display: table-header-group; }
+  .page[data-print-document] .tableWrap tr { break-inside: avoid; }
+  .page[data-print-document] .tableWrap th { padding: 1.8mm; border: .3mm solid #173640; color: #fff; background: #173640; font-size: 6pt; white-space: normal; }
+  .page[data-print-document] .tableWrap td { padding: 1.6mm 1.8mm; border: .3mm solid #d7dfe1; color: #26373d; background: #fff; font-size: 6pt; white-space: normal; }
+  .page[data-print-document] .tableWrap tbody tr:nth-child(even) td { background: #f7f9f9; }
+  .page[data-print-document] .issueBadge { border: .3mm solid #a8661c; background: #fff8ed; color: #8d5618; font-size: 5.7pt; }
+}
+
 /* Typography contract: report metrics and supporting copy use the same scale. */
 .pageHeader p,
 .cardHeader span,

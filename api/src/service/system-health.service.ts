@@ -1,8 +1,9 @@
 import net from 'net';
 import mongoose from 'mongoose';
 import { ocrServer } from '../config/sensor-3d';
-import { SettingThirdPartyModel } from '../model/setting-third-party.model';
 import { Transaction3DModel } from '../model/transaction-3d.model';
+import { SensorLaneStateModel } from '../model/sensor-lane-state.model';
+import { OverviewTransactionLinkModel } from '../model/overview-transaction-link.model';
 
 export type HealthStatus = 'healthy' | 'degraded' | 'unavailable' | 'unknown' | 'not_configured';
 
@@ -124,13 +125,38 @@ const databaseService = async () => {
     }
 };
 
+const sensorService = async () => {
+    const lanes: any[] = await SensorLaneStateModel.find({}).sort({ lane: 1 }).lean().exec();
+    if (!lanes.length) return unknownService('No Sensor connection state has been recorded since this version started');
+    const disconnected = lanes.filter((lane) => lane.connectionStatus !== 'connected');
+    const latest = lanes.reduce((value: number, lane: any) => Math.max(value, new Date(lane.lastHeartbeatAt || lane.lastTransitAt || lane.updatedAt || 0).getTime()), 0);
+    return {
+        status: disconnected.length ? 'degraded' as HealthStatus : 'healthy' as HealthStatus,
+        detail: disconnected.length ? `${disconnected.length} of ${lanes.length} Sensor lane connections are not connected` : `All ${lanes.length} Sensor lane connections are connected`,
+        lastActivityAt: latest ? new Date(latest).toISOString() : null,
+        lanes: lanes.map((lane) => ({ lane: lane.lane, status: lane.connectionStatus, lastHeartbeatAt: lane.lastHeartbeatAt, lastTransitAt: lane.lastTransitAt })),
+    };
+};
+
+const overviewService = async () => {
+    const latest: any = await OverviewTransactionLinkModel.findOne({}).sort({ stamp: -1 }).select({ stamp: 1 }).lean().exec();
+    if (!latest || !latest.stamp) return unknownService('No Overview snapshot has been linked to a transaction');
+    const ageMs = Date.now() - new Date(latest.stamp).getTime();
+    return {
+        status: ageMs <= ACTIVITY_WINDOW_MS ? 'healthy' as HealthStatus : 'unknown' as HealthStatus,
+        detail: ageMs <= ACTIVITY_WINDOW_MS ? 'Recent Overview snapshot found' : 'Last Overview snapshot is older than 15 minutes',
+        lastActivityAt: new Date(latest.stamp).toISOString(),
+    };
+};
+
 const getHealth = async () => {
     const database = await databaseService();
-    const [lpr, pcd, ocr, centralCount] = await Promise.all([
+    const [lpr, pcd, ocr, sensor, overview] = await Promise.all([
         activityService({ pathImage: { $exists: true, $ne: '' } }, 'LPR'),
         activityService({ $or: [{ pathPCD: { $exists: true, $ne: '' } }, { pathPCDImage: { $exists: true, $ne: '' } }] }, 'PCD'),
         ocrService(),
-        SettingThirdPartyModel.countDocuments({ type: 'central' }).catch(() => null),
+        sensorService(),
+        overviewService(),
     ]);
 
     const services = {
@@ -138,12 +164,9 @@ const getHealth = async () => {
         pcd,
         ocr,
         database,
+        sensor,
+        overview,
         socket: unknownService('Socket.IO status is confirmed by the web client'),
-        wim: centralCount === null
-            ? unknownService('WIM destination configuration could not be read')
-            : centralCount === 0
-                ? { status: 'not_configured' as HealthStatus, detail: 'No WIM destination is configured', lastActivityAt: null }
-                : unknownService(`Configured WIM destinations: ${centralCount}; delivery telemetry is not persisted`),
     };
     const statuses = Object.keys(services).map((key) => services[key as keyof typeof services].status);
     const overall: HealthStatus = statuses.some((status) => status === 'unavailable')

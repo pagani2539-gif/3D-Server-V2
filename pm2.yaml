@@ -3,17 +3,13 @@ apps:
     name: '3d-api'
     instances: 1
     exec_mode: fork
-    # watch: true
-    # autorestart: true
-    # max_memory_restart: 2G
+    watch: false
+    autorestart: true
+    restart_delay: 2000
+    max_memory_restart: 2G
+    time: true
     env_production:
       NODE_ENV: production
-      # Pin the API to the local MongoDB configured by this deployment.
-      # Explicit values prevent stale PM2 environment variables from
-      # redirecting the API to an unrelated database.
-      MONGO_HOST: 127.0.0.1
-      MONGO_PORT: 27017
-      MONGO_DB: 3d
 
   - script: ./web/node_modules/next/dist/bin/next
     name: '3d-web'
@@ -21,5 +17,10 @@ apps:
     args: start -p 3220
     instances: 1
     exec_mode: fork
+    watch: false
+    autorestart: true
+    restart_delay: 2000
+    max_memory_restart: 1G
+    time: true
     env_production:
       NODE_ENV: production

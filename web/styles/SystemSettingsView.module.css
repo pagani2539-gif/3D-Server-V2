@@ -194,7 +194,7 @@
 .field small { color: var(--ds-color-foreground-muted); font-size: var(--ds-font-size-body-sm); }
 .header > button,
 .header > div > button,
-.actions button { min-height: var(--ds-control-height-primary); border: 1px solid var(--ds-color-primary); border-radius: var(--ds-radius-control); color: var(--ds-color-surface); background: var(--ds-color-primary); }
+.actions button { min-height: var(--ds-control-height-primary); border: 1px solid var(--ds-color-primary); border-radius: var(--ds-radius-control); color: var(--ds-color-on-primary); background: var(--ds-color-primary); }
 .header > button:hover:not(:disabled),
 .header > div > button:hover:not(:disabled),
 .actions button:hover:not(:disabled) { border-color: var(--ds-color-primary-hover); background: var(--ds-color-primary-hover); }
@@ -206,7 +206,7 @@
 .field input { min-height: var(--ds-control-height); border: var(--ds-card-border); border-radius: var(--ds-radius-control); color: var(--ds-color-foreground); background: var(--ds-color-surface); }
 .tabs { gap: var(--ds-space-1); border: var(--ds-card-border); border-radius: var(--ds-radius-card); background: var(--ds-color-surface-muted); }
 .tabs button { min-height: var(--ds-control-height-primary); border-radius: var(--ds-radius-card-sm); color: var(--ds-color-foreground-secondary); }
-.tabs .tabActive { color: var(--ds-color-surface); background: var(--ds-color-primary); box-shadow: none; }
+.tabs .tabActive { color: var(--ds-color-on-primary); background: var(--ds-color-primary); box-shadow: none; }
 .configured { color: var(--ds-color-status-success); background: var(--ds-color-status-success-bg); }
 .missing,
 .warning { color: var(--ds-color-status-warning); background: var(--ds-color-status-warning-bg); }

@@ -17,7 +17,7 @@ installation checks, and deployment notes.
 
 | Service | Port | Process | Purpose |
 | --- | ---: | --- | --- |
-| Backend API | 3210 | `3d-api` | Sensor, PCD HTTP/local fallback, MongoDB, Socket.IO, OCR integration, and WIM delivery |
+| Backend API | 3210 | `3d-api` | Sensor, PCD HTTP/local fallback, LPR/OCR/Overview, MongoDB, reports, and Socket.IO |
 | Web client | 3220 | `3d-web` | Next.js application from `web/` |
 | MongoDB | 27017 | external service | Default database is `3d` |
 | OCR/LPR | `localhost:5000/plateDetect` | external service | Not started by the current `pm2.yaml` |
@@ -30,6 +30,27 @@ The active PCD path retrieves files from the Sensor over HTTP using each lane's
 exists at the stored path, the backend validates it before attempting HTTP backfill.
 
 ## Build and run
+
+Initial production configuration now uses the ready defaults in `.env.example`:
+
+```powershell
+Copy-Item .env.example .env
+npm.cmd run release:verify
+npm.cmd run prod
+```
+
+An empty `JWT_SECRET` creates a persistent random secret under the ignored
+`.runtime/secrets/` directory. An empty `CORS_ALLOWED_ORIGINS` automatically
+allows localhost, the machine hostname, and detected LAN IPv4 addresses. Edit
+`.env` only when MongoDB/Sensor PCD requires credentials, deployment values
+differ from the defaults, or Web is reached through another DNS/VIP.
+PM2 no longer overrides MongoDB settings, so the repository-root `.env` is the
+single configuration source for the API.
+
+On an empty production database, the first start creates `admin` with a random
+password in `.runtime/bootstrap/initial-admin.txt`. Change it immediately after
+the first login and delete the credential file. Existing user databases are
+never modified by this bootstrap.
 
 ```powershell
 node --version
@@ -57,13 +78,12 @@ and `3d-web`. OCR/LPR is an external service and must be checked separately at
 `localhost:5000/plateDetect`. Save the verified PM2 process list with
 `pm2 save` so the configured Windows startup integration can restore it after reboot.
 
-Docker (not the current Production deployment path)
-# The current Dockerfile still uses node:10 and docker-compose.yml contains a legacy service.
-# Do not use this path for the Node.js 24 API/Web deployment until it is separately updated and tested.
-# docker-compose down && docker-compose build && docker-compose up
-# docker-compose build && docker-compose up
-# docker-compose up
-# docker-compose down
+Production releases must pass `npm.cmd run release:verify`, start through
+`npm.cmd run prod`, and complete the post-deploy gates in
+[`docs/PRODUCTION_RELEASE_RUNBOOK.md`](docs/PRODUCTION_RELEASE_RUNBOOK.md).
+
+Docker artifacts and the legacy API-only startup batch file are retired. Use
+`npm.cmd run prod` for the supported Node.js 24 API/Web production start.
 
 MongoDB
 # The application connection currently supports host/port/database environment values.

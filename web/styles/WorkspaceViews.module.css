@@ -1,7 +1,7 @@
 .page { display: grid; gap: var(--ds-space-5); width: 100%; max-width: 1500px; margin: 0 auto; }
 .pageHeader { display: flex; align-items: flex-end; justify-content: space-between; gap: var(--ds-space-6); }
 .pageHeader button,
-.filters > button { min-height: var(--ds-control-height-primary); border: 0; border-radius: var(--ds-radius-control); padding: 0 var(--ds-space-4); color: var(--ds-color-surface); background: var(--ds-color-primary); cursor: pointer; font-size: var(--ds-font-size-body-sm); font-weight: var(--ds-font-weight-heading); }
+.filters > button { min-height: var(--ds-control-height-primary); border: 0; border-radius: var(--ds-radius-control); padding: 0 var(--ds-space-4); color: var(--ds-color-on-primary); background: var(--ds-color-primary); cursor: pointer; font-size: var(--ds-font-size-body-sm); font-weight: var(--ds-font-weight-heading); }
 .metrics { display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); gap: var(--ds-card-gap); }
 .metrics > button,
 .metrics > div { min-height: var(--ds-kpi-min-height); display: grid; align-content: center; gap: var(--ds-space-2); padding: var(--ds-card-padding); border: var(--ds-card-border); border-top: 3px solid var(--ds-color-border-emphasis); border-radius: var(--ds-card-radius); color: inherit; background: var(--ds-color-surface); text-align: left; box-shadow: var(--ds-shadow-card); }
@@ -228,14 +228,14 @@
 
 .pageHeader > div > button,
 .filters > button:first-of-type {
-  color: var(--ds-color-surface);
+  color: var(--ds-color-on-primary);
   border-color: var(--ds-color-primary);
   background: var(--ds-color-primary);
 }
 
 .pageHeader > div > button:hover:not(:disabled),
 .filters > button:first-of-type:hover:not(:disabled) {
-  color: var(--ds-color-surface);
+  color: var(--ds-color-on-primary);
   border-color: var(--ds-color-primary-hover);
   background: var(--ds-color-primary-hover);
 }
@@ -335,7 +335,7 @@
 .filters input,
 .filters select { min-height: var(--ds-control-height); border: var(--ds-card-border); border-radius: var(--ds-radius-control); color: var(--ds-color-foreground); background: var(--ds-color-surface); }
 .pageHeader button,
-.filters > button { min-height: var(--ds-control-height-primary); border: 1px solid var(--ds-color-primary); border-radius: var(--ds-radius-control); color: var(--ds-color-surface); background: var(--ds-color-primary); }
+.filters > button { min-height: var(--ds-control-height-primary); border: 1px solid var(--ds-color-primary); border-radius: var(--ds-radius-control); color: var(--ds-color-on-primary); background: var(--ds-color-primary); }
 .pageHeader button:hover:not(:disabled),
 .filters > button:hover:not(:disabled) { border-color: var(--ds-color-primary-hover); background: var(--ds-color-primary-hover); }
 .tableWrap th,
@@ -360,6 +360,132 @@
 }
 .statisticsContext span { display: inline-flex; gap: 5px; align-items: center; }
 .statisticsContext strong { color: var(--ds-color-foreground); font-weight: var(--ds-font-weight-heading); }
+
+/* Canonical PDF composition for analytics and quality reports. Screen styles
+   remain untouched; every print uses semantic status colors from the web UI. */
+@media print {
+  .page[data-print-document] {
+    page: reportLandscape;
+    width: 100%;
+    max-width: none;
+    display: block;
+    color: #1d2a30;
+    background: #fff;
+    font-family: 'LINE Seed Sans TH', Tahoma, Arial, sans-serif;
+    print-color-adjust: exact;
+    -webkit-print-color-adjust: exact;
+  }
+
+  .page[data-print-document] .pageHeader,
+  .page[data-print-document] .filters,
+  .page[data-print-document] .statisticsContext,
+  .page[data-print-document] .pagination,
+  .page[data-print-document] .tableFilters,
+  .page[data-print-document] :global([class*="actionFeedback"]),
+  .page[data-print-document] :global([class*="StateMessage"]),
+  .page[data-print-document] .imageDialog,
+  .page[data-print-document] .detailBackdrop { display: none !important; }
+
+  .page[data-print-document] .metrics {
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: 3mm;
+    margin: 0 0 4mm;
+  }
+
+  .page[data-print-document] .metrics > button,
+  .page[data-print-document] .metrics > div,
+  .page[data-print-document] .metrics > article {
+    min-height: 24mm;
+    gap: 1.2mm;
+    padding: 3mm;
+    border: .3mm solid #cbd6d8;
+    border-top: 1.4mm solid #2b6b70;
+    border-radius: 2mm;
+    color: #173640;
+    background: #fff;
+    box-shadow: none;
+    break-inside: avoid;
+  }
+
+  .page[data-print-document] .metrics :global(.dsMetricTone-success) { border-top-color: #2e6f51; background: #f0f7f3; }
+  .page[data-print-document] .metrics :global(.dsMetricTone-warning) { border-top-color: #a8661c; background: #fff8ed; }
+  .page[data-print-document] .metrics :global(.dsMetricTone-error) { border-top-color: #a83f3f; background: #fff3f2; }
+  .page[data-print-document] .metrics :global(.dsMetricTone-processing) { border-top-color: #356f9f; background: #f0f6fb; }
+  .page[data-print-document] .metrics :global(.dsMetricLabel) { color: #64747a; font-size: 6.5pt; }
+  .page[data-print-document] .metrics :global(.dsMetricValue) { color: #173640; font-size: 16pt; line-height: 1; }
+  .page[data-print-document] .metrics :global(.dsMetricMeta) { color: #66757b; font-size: 6pt; }
+
+  .page[data-print-document] .reportGrid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 4mm;
+    margin-bottom: 4mm;
+  }
+
+  .page[data-print-document] .card {
+    margin: 0 0 4mm;
+    overflow: visible;
+    border: .3mm solid #cbd6d8;
+    border-radius: 2mm;
+    background: #fff;
+    box-shadow: none;
+    break-inside: avoid-page;
+  }
+
+  .page[data-print-document] .reportGrid > .card { margin-bottom: 0; }
+  .page[data-print-document] .cardHeader {
+    min-height: 13mm;
+    padding: 2.5mm 3mm;
+    border-bottom: .3mm solid #d7dfe1;
+    background: #f4f7f7;
+  }
+  .page[data-print-document] .cardHeader span { color: #2b6b70; font-size: 6pt; font-weight: 800; letter-spacing: .07em; }
+  .page[data-print-document] .cardHeader h2 { margin: .7mm 0 0; color: #173640; font-size: 10pt; }
+  .page[data-print-document] .cardHeader > strong { color: #526168; font-size: 6.5pt; }
+
+  .page[data-print-document] .qualityChart { min-height: 0; grid-template-columns: 42mm minmax(0, 1fr); gap: 4mm; padding: 3mm; }
+  .page[data-print-document] .donut { width: 34mm; height: 34mm; }
+  .page[data-print-document] .donut > div { width: 23mm; height: 23mm; }
+  .page[data-print-document] .qualityScale,
+  .page[data-print-document] .qualityTrack { width: 34mm; }
+  .page[data-print-document] .legend button { min-height: 8mm; padding: 1.5mm 2mm; border: 0; font-size: 6.2pt; }
+
+  .page[data-print-document] .tableWrap { overflow: visible; }
+  .page[data-print-document] .tableWrap table { width: 100%; min-width: 0; table-layout: fixed; border-collapse: collapse; }
+  .page[data-print-document] .tableWrap thead { display: table-header-group; }
+  .page[data-print-document] .tableWrap tr { break-inside: avoid; }
+  .page[data-print-document] .tableWrap th {
+    padding: 2mm;
+    border: .3mm solid #173640;
+    color: #fff;
+    background: #173640;
+    font-size: 6.2pt;
+  }
+  .page[data-print-document] .tableWrap td {
+    height: auto;
+    padding: 1.8mm 2mm;
+    border: .3mm solid #d7dfe1;
+    color: #26373d;
+    font-size: 6.2pt;
+    background: #fff;
+  }
+  .page[data-print-document] .tableWrap tbody tr:nth-child(even) td { background: #f7f9f9; }
+  .page[data-print-document] .statusBadge { border: .3mm solid currentColor; border-radius: 99px; padding: .7mm 1.5mm; font-size: 5.8pt; }
+  .page[data-print-document] .imageButton { width: 22mm; height: 14mm; border: .3mm solid #cbd6d8; background: #f4f7f7; }
+  .page[data-print-document] .imageButton svg { display: none; }
+  .page[data-print-document] .imageThumbnail { width: 100%; height: 100%; object-fit: cover; }
+
+  .page[data-print-document] .qualityRow i b,
+  .page[data-print-document] .classBreakdownRow i b { background: #a8661c; }
+  .page[data-print-document] .hourChartLegendComplete,
+  .page[data-print-document] .hourChartSegmentComplete,
+  .page[data-print-document] .laneMeterComplete { background: #2e6f51; }
+  .page[data-print-document] .hourChartLegendIncomplete,
+  .page[data-print-document] .hourChartSegmentIncomplete,
+  .page[data-print-document] .laneMeterIncomplete { background: #a8661c; }
+  .page[data-print-document] .hourChartLegendNotRead,
+  .page[data-print-document] .hourChartSegmentNotRead,
+  .page[data-print-document] .laneMeterNotRead { background: #a83f3f; }
+}
 .classBreakdown { display: grid; gap: 12px; padding: var(--ds-card-padding); }
 .classBreakdownRow { display: grid; grid-template-columns: minmax(150px, 220px) minmax(0, 1fr) 90px; align-items: center; gap: 12px; color: var(--ds-color-foreground-secondary); font-size: var(--ds-font-size-body-sm); }
 .classBreakdownRow i { height: 8px; overflow: hidden; border-radius: var(--ds-radius-pill); background: var(--ds-color-neutral-100); }
@@ -490,3 +616,45 @@
 .metrics { grid-template-columns: repeat(4, minmax(0, 1fr)); }
 .metrics > :global(.dsMetricCard):first-child { grid-column: auto; }
 @media (max-width: 800px) { .metrics { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+
+/* Remaining screen-only surfaces that predate the semantic theme contract. */
+@media screen {
+  .imageDialogPanel {
+    border-color: var(--ds-color-border-emphasis);
+    background: var(--ds-color-surface);
+    box-shadow: var(--ds-shadow-dialog);
+  }
+  .imageFull { background: var(--ds-color-tech-background); }
+  .insightItem {
+    border-color: var(--ds-color-border-default);
+    background: var(--ds-color-surface-raised);
+  }
+  .laneSummaryMeter {
+    border-color: var(--ds-color-border-default);
+    background: var(--ds-color-surface-muted);
+  }
+  .tableWrap th {
+    color: var(--ds-table-header-foreground);
+    border-bottom-color: var(--ds-color-border-emphasis);
+    background: var(--ds-table-header-background);
+  }
+  .reportTabActive,
+  .detailClose { color: var(--ds-color-on-primary); }
+  .laneSummaryIssue strong { color: var(--ds-color-status-warning); }
+  .inspectButton:hover,
+  .inspectButton:focus-visible {
+    color: var(--ds-color-primary) !important;
+    border-color: var(--ds-color-border-interactive) !important;
+    background: var(--ds-color-status-processing-bg) !important;
+  }
+  :global(html[data-theme='dark']) .imageDialogPanel {
+    box-shadow: 0 24px 72px rgb(0 0 0 / .62);
+  }
+  :global(html[data-theme='dark']) .laneSummaryMeter {
+    box-shadow: inset 0 1px 3px rgb(0 0 0 / .32);
+  }
+  :global(html[data-theme='dark']) .inspectButton:hover,
+  :global(html[data-theme='dark']) .inspectButton:focus-visible {
+    color: var(--ds-color-primary-hover) !important;
+  }
+}

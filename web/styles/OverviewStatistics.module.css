@@ -78,7 +78,7 @@
 .header small { color: var(--ds-color-foreground-muted); font-size: var(--ds-font-size-body-sm); }
 .header button,
 .card header button,
-.error button { min-height: var(--ds-control-height-primary); border: 1px solid var(--ds-color-primary); border-radius: var(--ds-radius-control); color: var(--ds-color-surface); background: var(--ds-color-primary); cursor: pointer; font: inherit; }
+.error button { min-height: var(--ds-control-height-primary); border: 1px solid var(--ds-color-primary); border-radius: var(--ds-radius-control); color: var(--ds-color-on-primary); background: var(--ds-color-primary); cursor: pointer; font: inherit; }
 .header button:hover:not(:disabled),
 .card header button:hover:not(:disabled),
 .error button:hover:not(:disabled) { border-color: var(--ds-color-primary-hover); background: var(--ds-color-primary-hover); }
@@ -108,7 +108,7 @@
 .qualityGrid button.qualityWarning strong { color: var(--ds-color-status-warning); }
 .qualityGrid button.qualityDanger strong { color: var(--ds-color-status-error); }
 .card header button.liveAction,
-.card header button.alertAction { color: var(--ds-color-surface); background: var(--ds-color-primary); border-color: var(--ds-color-primary); }
+.card header button.alertAction { color: var(--ds-color-on-primary); background: var(--ds-color-primary); border-color: var(--ds-color-primary); }
 .card header button.liveAction > svg { color: var(--ds-color-status-processing); }
 .card header button.alertAction > svg { color: var(--ds-color-status-warning); }
 .good { color: var(--ds-color-status-success); background: var(--ds-color-status-success-bg); }
@@ -196,7 +196,7 @@
 .header small { color: var(--ds-color-foreground-muted); font-size: var(--ds-font-size-body-sm); }
 .header button,
 .card header button,
-.error button { min-height: var(--ds-control-height-primary); border: 1px solid var(--ds-color-primary); border-radius: var(--ds-radius-control); color: var(--ds-color-surface); background: var(--ds-color-primary); }
+.error button { min-height: var(--ds-control-height-primary); border: 1px solid var(--ds-color-primary); border-radius: var(--ds-radius-control); color: var(--ds-color-on-primary); background: var(--ds-color-primary); }
 .header button:hover:not(:disabled),
 .card header button:hover:not(:disabled),
 .error button:hover:not(:disabled) { border-color: var(--ds-color-primary-hover); background: var(--ds-color-primary-hover); }

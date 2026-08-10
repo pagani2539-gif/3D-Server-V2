@@ -1,34 +1,9 @@
 import mongoose from "mongoose";
-import { partitionDocument } from '../common/partition-response'
 import { SettingDeviceModel } from "../model/setting-device.model";
 
 const modelDB = SettingDeviceModel;
 
-const getAll = async (keyword = '', pageSize = 10, pageIndex = 1) => {
-
-    const partition = await partitionDocument(pageSize,pageIndex);
-    console.log('keyword',keyword);
-    console.log('partition',JSON.stringify(partition));
-
-    let docTotal = await modelDB.countDocuments();
-    console.log('docTotal',docTotal);
-
-    let docResultTotal = await modelDB
-    .find({}).countDocuments();
-    console.log('docResultTotal',docResultTotal);
-
-    const data = await modelDB
-    .find({})
-    .skip(partition.start)
-    .limit(partition.pageSize);
-
-    // console.log('data',data);
-    
-    
-    
-    return data;
-
-}
+const getAll = async () => modelDB.find({}).sort({ lane: 1 }).exec();
 
 const get = async (id: any) => {
     const snapshot = await modelDB.findById(id);

@@ -2413,3 +2413,629 @@
   .dialogPlate strong,
   .dialogOcrResult strong { font-size: var(--ds-font-size-detail-title); }
 }
+
+/* 2026 detail workspace redesign: prioritize inspection context, then process,
+   then visual evidence. Desktop scroll is intentional so telemetry is never
+   clipped to force the complete record into a single viewport. */
+@media screen {
+  .detailDialog {
+    --detail-ink: var(--ds-color-primary);
+    --detail-accent: var(--ds-color-primary);
+    --detail-accent-soft: var(--ds-color-status-processing-bg);
+    --detail-gold: var(--ds-color-brand-yellow);
+    --detail-plate: color-mix(in srgb, var(--ds-color-primary) 52%, var(--ds-color-tech-background));
+    width: min(1480px, calc(100% - 16px));
+    max-height: calc(100dvh - 16px);
+    border-color: var(--ds-color-border-emphasis);
+    background: var(--ds-color-surface);
+  }
+
+  .dialogBackdrop {
+    padding: 8px;
+    background: var(--ds-overlay-backdrop);
+  }
+
+  .dialogHeader {
+    position: relative;
+    flex: 0 0 auto;
+    min-height: 78px;
+    padding: 13px 18px 11px 22px;
+    border-bottom-color: var(--ds-color-border-default);
+  }
+
+  .dialogHeader::before {
+    position: absolute;
+    top: 0;
+    right: 0;
+    left: 0;
+    height: 4px;
+    background: linear-gradient(90deg, var(--detail-ink) 0 78%, var(--detail-gold) 78% 100%);
+    content: '';
+  }
+
+  .dialogIdentity h2 {
+    color: var(--detail-ink);
+    font-size: clamp(1.7rem, 2.5vw, 2.25rem);
+  }
+
+  .dialogTagHistory {
+    color: #fff;
+    background: var(--detail-ink);
+  }
+
+  .dialogActions .dialogPrint {
+    border-color: var(--detail-ink) !important;
+    background: var(--detail-ink) !important;
+  }
+
+  .dialogActions .dialogPrint:hover:not(:disabled) {
+    border-color: var(--detail-accent) !important;
+    background: var(--detail-accent) !important;
+  }
+
+  .dialogBody {
+    grid-template-columns: minmax(0, 1.72fr) minmax(360px, .78fr);
+    grid-template-areas:
+      "viewer summary"
+      "pipeline pipeline"
+      "evidence evidence";
+    grid-template-rows: max-content max-content max-content;
+    align-items: stretch;
+    gap: 14px;
+    overflow-y: auto;
+    padding: 14px;
+    background: var(--ds-color-background);
+    scrollbar-gutter: stable;
+  }
+
+  .dialogViewerPanel,
+  .dialogSummaryPanel,
+  .dialogPipeline,
+  .dialogEvidenceCard {
+    border-color: var(--ds-color-border-default);
+    background: var(--ds-color-surface);
+    box-shadow: var(--ds-shadow-card);
+  }
+
+  .dialogViewerPanel {
+    min-height: clamp(470px, 56dvh, 600px);
+  }
+
+  .dialogSummaryPanel {
+    height: max-content;
+    min-height: 0;
+    overflow: visible;
+    align-self: stretch;
+  }
+
+  .dialogSectionHead,
+  .dialogSummaryHeader {
+    min-height: 46px;
+    padding-inline: 14px;
+    background: var(--ds-color-surface);
+  }
+
+  .dialogSectionHead > span,
+  .dialogSummaryHeader > span,
+  .dialogMeasurements > span {
+    color: var(--ds-color-foreground-secondary);
+  }
+
+  .dialogPlate {
+    gap: 5px;
+    margin: 10px 12px 0;
+    padding: 16px;
+    border: 0;
+    border-radius: 10px;
+    color: #fff;
+    background: linear-gradient(135deg, var(--detail-plate), color-mix(in srgb, var(--detail-plate) 74%, #164c58));
+  }
+
+  .dialogPlate span,
+  .dialogPlate small,
+  .dialogPlate .provinceText {
+    color: rgb(255 255 255 / .72) !important;
+  }
+
+  .dialogPlate strong {
+    color: #fff;
+    font-size: clamp(2rem, 3vw, 2.6rem);
+  }
+
+  .dialogFacts {
+    gap: 8px;
+    margin: 12px;
+    border: 0;
+    background: transparent;
+  }
+
+  .dialogFacts div,
+  .dialogFacts .dialogFactPrimary {
+    padding: 10px;
+    border: 1px solid var(--ds-color-border-default);
+    border-radius: 8px;
+    background: var(--ds-color-surface-raised);
+  }
+
+  .dialogFacts div:nth-last-child(-n + 2) {
+    border-bottom: 1px solid var(--ds-color-border-default);
+  }
+
+  .dialogFacts .dialogFactPrimary,
+  .dialogFacts .dialogFactWide {
+    grid-column: auto;
+  }
+
+  .dialogFacts .dialogFactPrimary {
+    grid-column: 1 / -1;
+  }
+
+  .dialogFacts div > span svg {
+    color: var(--detail-accent);
+  }
+
+  .dialogMeasurements {
+    display: grid;
+    gap: 8px;
+    padding: 2px 12px 0;
+  }
+
+  .dialogMeasurements > span {
+    margin: 0;
+  }
+
+  .dialogMeasurements > .dialogSensorHeading {
+    margin-top: 4px;
+    padding-top: 9px;
+    border-top: 1px solid var(--ds-color-border-default);
+  }
+
+  .dialogPrimaryMeasurements,
+  .dialogSensorMeasurements {
+    display: grid;
+    gap: 7px;
+  }
+
+  .dialogPrimaryMeasurements {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+
+  .dialogSensorMeasurements {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .dialogMeasurements > .dialogPrimaryMeasurements > div,
+  .dialogMeasurements > .dialogSensorMeasurements > div {
+    min-width: 0;
+    display: grid;
+    gap: 5px;
+    padding: 10px;
+    border: 1px solid var(--ds-color-border-default);
+    border-radius: 8px;
+  }
+
+  .dialogMeasurements > .dialogPrimaryMeasurements > div {
+    border-top: 3px solid var(--detail-accent);
+    background: var(--detail-accent-soft);
+  }
+
+  .dialogMeasurements > .dialogSensorMeasurements > div {
+    background: var(--ds-color-surface-muted);
+  }
+
+  .dialogPrimaryMeasurements strong {
+    color: var(--detail-ink);
+    font-size: 1.1rem;
+  }
+
+  .dialogSensorMeasurements strong {
+    font-size: var(--ds-font-size-body);
+  }
+
+  .dialogIdentityLine {
+    margin: 10px 12px 0;
+    padding: 10px 0 12px;
+  }
+
+  .dialogPipeline {
+    min-height: 132px;
+  }
+
+  .dialogPipeline ol {
+    grid-template-columns: repeat(8, minmax(112px, 1fr));
+    padding: 10px 12px 12px;
+  }
+
+  .dialogPipeline li {
+    min-height: 58px;
+    grid-template-columns: 28px minmax(0, 1fr);
+    padding: 8px;
+  }
+
+  .dialogStageIcon {
+    width: 28px;
+    height: 28px;
+  }
+
+  .dialogStageIcon svg {
+    width: 15px;
+    height: 15px;
+  }
+
+  .dialogEvidence {
+    grid-template-columns: minmax(0, 1.25fr) minmax(0, 1.25fr) minmax(250px, .75fr);
+    gap: 14px;
+  }
+
+  .dialogEvidenceCard {
+    min-height: 280px;
+  }
+
+  .dialogEvidenceMedia,
+  .dialogOcrImage {
+    min-height: 210px;
+  }
+
+  .dialogEvidenceState {
+    min-height: 24px;
+    display: inline-flex;
+    align-items: center;
+    border-radius: 999px;
+    padding: 0 8px;
+    font-size: var(--ds-font-size-label);
+    font-weight: var(--ds-font-weight-heading);
+  }
+
+  .dialogEvidenceState[data-state="ready"] {
+    color: var(--ds-color-status-success);
+    background: var(--ds-color-status-success-bg);
+  }
+
+  .dialogEvidenceState[data-state="waiting"] {
+    color: var(--ds-color-status-processing);
+    background: var(--ds-color-status-processing-bg);
+  }
+
+  .dialogEvidenceState[data-state="disabled"] {
+    color: var(--ds-color-status-unknown);
+    background: var(--ds-color-status-unknown-bg);
+  }
+}
+
+@media screen and (min-width: 901px) {
+  .detailDialog {
+    height: calc(100dvh - 16px);
+    max-height: calc(100dvh - 16px);
+  }
+
+  .dialogHeader {
+    height: auto;
+    min-height: 78px;
+  }
+
+  .dialogBody {
+    min-height: 0;
+    overflow-y: auto;
+    grid-template-rows: max-content max-content max-content;
+  }
+
+  .dialogSummaryPanel {
+    overflow: visible;
+  }
+}
+
+@media screen and (max-width: 1100px) {
+  .dialogBody {
+    grid-template-columns: minmax(0, 1.3fr) minmax(320px, .8fr);
+  }
+
+  .dialogEvidence {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .dialogEvidenceCard:last-child {
+    grid-column: 1 / -1;
+  }
+}
+
+@media screen and (max-width: 900px) {
+  .dialogBackdrop {
+    padding: 0;
+  }
+
+  .detailDialog {
+    width: 100%;
+    max-height: 100dvh;
+  }
+
+  .dialogBody {
+    grid-template-columns: minmax(0, 1fr);
+    grid-template-rows: auto;
+    grid-template-areas:
+      "summary"
+      "viewer"
+      "pipeline"
+      "evidence";
+  }
+
+  .dialogSummaryPanel {
+    display: block;
+  }
+
+  .dialogPlate {
+    border-right: 0;
+  }
+}
+
+@media screen and (max-width: 620px) {
+  .detailDialog {
+    width: 100%;
+  }
+
+  .dialogHeader {
+    padding-inline: 12px;
+  }
+
+  .dialogIdentity {
+    padding-right: 48px;
+  }
+
+  .dialogMeasurements > .dialogPrimaryMeasurements {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    overflow: visible;
+  }
+
+  .dialogMeasurements > .dialogSensorMeasurements {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    overflow: visible;
+  }
+
+  .dialogEvidence {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .dialogEvidenceCard:last-child {
+    grid-column: auto;
+  }
+}
+
+/* Blue Navy dark workspace. The 2026 screen redesign above intentionally
+   carries its own light palette, so remap every information surface here.
+   Keep this screen-only: printed vehicle reports must remain white. */
+@media screen {
+  :global(html[data-theme='dark']) .detailDialog {
+    --detail-accent: #55d6ea;
+    --detail-accent-soft: #102a38;
+    border-color: var(--ds-color-border-emphasis);
+    color: var(--ds-color-foreground);
+    background: var(--ds-color-surface);
+    box-shadow: 0 28px 90px rgb(0 0 0 / .62), 0 0 34px rgb(40 191 226 / .08);
+  }
+
+  :global(html[data-theme='dark']) .dialogBackdrop {
+    background: rgb(1 7 15 / .86);
+  }
+
+  :global(html[data-theme='dark']) .dialogHeader,
+  :global(html[data-theme='dark']) .dialogSectionHead,
+  :global(html[data-theme='dark']) .dialogSummaryHeader {
+    border-color: var(--ds-color-border-default);
+    background: var(--ds-color-surface);
+  }
+
+  :global(html[data-theme='dark']) .dialogHeader::before {
+    background: linear-gradient(90deg, #12364a 0 78%, #f6b94a 78% 100%);
+  }
+
+  :global(html[data-theme='dark']) .dialogIdentity h2,
+  :global(html[data-theme='dark']) .dialogFacts strong,
+  :global(html[data-theme='dark']) .dialogMeasurements strong,
+  :global(html[data-theme='dark']) .dialogIdentityLine strong,
+  :global(html[data-theme='dark']) .dialogOcrResult strong {
+    color: var(--ds-color-foreground);
+  }
+
+  :global(html[data-theme='dark']) .dialogIdentity p,
+  :global(html[data-theme='dark']) .dialogSectionHead > span,
+  :global(html[data-theme='dark']) .dialogSummaryHeader > span,
+  :global(html[data-theme='dark']) .dialogMeasurements > span,
+  :global(html[data-theme='dark']) .dialogFacts div > span,
+  :global(html[data-theme='dark']) .dialogMeasurements small,
+  :global(html[data-theme='dark']) .dialogIdentityLine span,
+  :global(html[data-theme='dark']) .dialogOcrResult > span,
+  :global(html[data-theme='dark']) .dialogOcrResult small {
+    color: var(--ds-color-foreground-secondary) !important;
+  }
+
+  :global(html[data-theme='dark']) .dialogActions button {
+    color: var(--ds-color-foreground);
+    border-color: var(--ds-color-border-emphasis);
+    background: var(--ds-color-surface-muted);
+  }
+
+  :global(html[data-theme='dark']) .dialogActions button:hover:not(:disabled) {
+    color: #dff7ff;
+    border-color: var(--detail-accent);
+    background: #123047;
+  }
+
+  :global(html[data-theme='dark']) .dialogActions .dialogPrint {
+    color: #dff7ff !important;
+    border-color: #2c8ba8 !important;
+    background: #12364a !important;
+  }
+
+  :global(html[data-theme='dark']) .dialogActions .dialogPrint:hover:not(:disabled) {
+    border-color: var(--detail-accent) !important;
+    background: #184860 !important;
+  }
+
+  :global(html[data-theme='dark']) .dialogBody {
+    background: var(--ds-color-background);
+  }
+
+  :global(html[data-theme='dark']) .dialogViewerPanel,
+  :global(html[data-theme='dark']) .dialogSummaryPanel,
+  :global(html[data-theme='dark']) .dialogPipeline,
+  :global(html[data-theme='dark']) .dialogEvidenceCard {
+    border-color: var(--ds-color-border-default);
+    background: var(--ds-color-surface);
+    box-shadow: 0 10px 28px rgb(0 0 0 / .24);
+  }
+
+  :global(html[data-theme='dark']) .dialogFacts div,
+  :global(html[data-theme='dark']) .dialogFacts .dialogFactPrimary,
+  :global(html[data-theme='dark']) .dialogMeasurements > .dialogPrimaryMeasurements > div,
+  :global(html[data-theme='dark']) .dialogMeasurements > .dialogSensorMeasurements > div {
+    border-color: var(--ds-color-border-default);
+    background: var(--ds-color-surface-muted);
+  }
+
+  :global(html[data-theme='dark']) .dialogFacts div:nth-last-child(-n + 2) {
+    border-bottom-color: var(--ds-color-border-default);
+  }
+
+  :global(html[data-theme='dark']) .dialogMeasurements > .dialogPrimaryMeasurements > div {
+    border-top-color: var(--detail-accent);
+    background: var(--detail-accent-soft);
+  }
+
+  :global(html[data-theme='dark']) .dialogMeasurements > .dialogSensorHeading,
+  :global(html[data-theme='dark']) .dialogIdentityLine,
+  :global(html[data-theme='dark']) .dialogOcrResult {
+    border-color: var(--ds-color-border-default);
+  }
+
+  :global(html[data-theme='dark']) .dialogPipeline li {
+    color: var(--ds-color-foreground-secondary);
+    border-color: var(--ds-color-border-emphasis);
+    background: var(--ds-color-surface-muted);
+  }
+
+  :global(html[data-theme='dark']) .dialogPipeline li + li {
+    border-left-color: var(--ds-color-surface);
+  }
+
+  :global(html[data-theme='dark']) .dialogSectionHead .pipelineSummary {
+    color: var(--ds-color-status-processing);
+    border-color: currentColor;
+    background: var(--ds-color-status-processing-bg);
+  }
+
+  :global(html[data-theme='dark']) .dialogStageIcon {
+    background: rgb(7 20 31 / .76);
+  }
+
+  :global(html[data-theme='dark']) .dialogEvidenceCard > img,
+  :global(html[data-theme='dark']) .dialogOcrImage {
+    background: var(--ds-color-tech-background);
+  }
+
+  :global(html[data-theme='dark']) .dialogOcrResult {
+    background: var(--ds-color-surface);
+  }
+}
+
+@media print {
+  body:has(.detailDialog) .dialogEvidenceState {
+    display: none;
+  }
+
+  body:has(.detailDialog) .dialogMeasurements > .dialogPrimaryMeasurements,
+  body:has(.detailDialog) .dialogMeasurements > .dialogSensorMeasurements {
+    display: grid;
+    gap: 3px;
+  }
+
+  body:has(.detailDialog) .dialogMeasurements > .dialogPrimaryMeasurements {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+
+  body:has(.detailDialog) .dialogMeasurements > .dialogSensorMeasurements {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+/* Final single-vehicle PDF composition. Evidence and traceability take
+   priority; green/blue/amber remain completion/processing/review states. */
+@media print {
+  body:has(.detailDialog) { color: #1d2a30; background: #fff; print-color-adjust: exact; -webkit-print-color-adjust: exact; }
+  body:has(.detailDialog) .detailDialog[data-print-document] { page: reportPortrait; width: 100%; height: auto; max-width: none; max-height: none; overflow: visible; border: 0; color: #1d2a30; background: #fff; box-shadow: none; }
+  body:has(.detailDialog) .dialogHeader { display: none !important; }
+  body:has(.detailDialog) .dialogBody {
+    width: 100%;
+    height: auto;
+    display: grid;
+    grid-template-columns: minmax(0, 1.55fr) minmax(0, .95fr);
+    grid-template-rows: 120mm 54mm 25mm;
+    gap: 3mm;
+    overflow: visible;
+    padding: 0;
+    background: #fff;
+  }
+  body:has(.detailDialog) .dialogViewerPanel,
+  body:has(.detailDialog) .dialogSummaryPanel,
+  body:has(.detailDialog) .dialogPipeline,
+  body:has(.detailDialog) .dialogPrintEvidenceCard {
+    border: .3mm solid #cbd6d8;
+    border-radius: 1.5mm;
+    background: #fff;
+    box-shadow: none;
+  }
+  body:has(.detailDialog) .dialogViewerPanel { grid-column: 1; grid-row: 1; height: 120mm; min-height: 0; overflow: hidden; }
+  body:has(.detailDialog) .dialogSummaryPanel { grid-column: 2; grid-row: 1; height: 120mm; min-height: 0; overflow: hidden; }
+  body:has(.detailDialog) .dialogEvidence { display: none !important; }
+  body:has(.detailDialog) .dialogPrintEvidence { grid-column: 1 / -1; grid-row: 2; height: 54mm; display: grid; grid-template-columns: 1.15fr 1fr .85fr; gap: 3mm; }
+  body:has(.detailDialog) .dialogPipeline { grid-column: 1 / -1; grid-row: 3; width: 100%; height: 25mm; min-height: 0; overflow: hidden; }
+
+  body:has(.detailDialog) .dialogSectionHead,
+  body:has(.detailDialog) .dialogSummaryHeader { height: 9mm; min-height: 9mm; padding: 0 2.5mm; border-bottom: .3mm solid #d7dfe1; background: #f4f7f7; }
+  body:has(.detailDialog) .dialogSectionHead > span,
+  body:has(.detailDialog) .dialogSummaryHeader > span { color: #526168; font-size: 6pt; }
+  body:has(.detailDialog) .dialogSuccess { color: #2e6f51; background: #f0f7f3; }
+  body:has(.detailDialog) .dialogProcessing { color: #356f9f; background: #f0f6fb; }
+
+  body:has(.detailDialog) .dialogViewerPanel :global([class*="PointCloudViewer_viewer"]),
+  body:has(.detailDialog) .dialogViewerPanel :global([class*="PointCloudViewer_frame"]) { height: 111mm; min-height: 0; }
+  body:has(.detailDialog) .dialogViewerPanel :global([class*="PointCloudViewer_toolbar"]) { height: 9mm; min-height: 9mm; padding: 1mm 2mm; }
+  body:has(.detailDialog) .dialogViewerPanel :global([class*="PointCloudViewer_toolbar"]) button { min-height: 7mm; font-size: 6pt; }
+
+  body:has(.detailDialog) .dialogPlate { gap: .5mm; margin: 2mm; padding: 3mm; border: 0; border-radius: 1.5mm; color: #fff; background: #173640; }
+  body:has(.detailDialog) .dialogPlate span,
+  body:has(.detailDialog) .dialogPlate small { color: #d7e3e4 !important; font-size: 6pt; }
+  body:has(.detailDialog) .dialogPlate strong { color: #fff; font-size: 17pt; }
+  body:has(.detailDialog) .dialogFacts { gap: 1.2mm; margin: 2mm; border: 0; }
+  body:has(.detailDialog) .dialogFacts div,
+  body:has(.detailDialog) .dialogFacts .dialogFactPrimary { gap: .5mm; padding: 1.5mm; border: .3mm solid #d7dfe1; border-radius: 1mm; background: #f7f9f9; }
+  body:has(.detailDialog) .dialogFacts div > span,
+  body:has(.detailDialog) .dialogFacts strong { font-size: 5.8pt; line-height: 1.15; }
+  body:has(.detailDialog) .dialogMeasurements { gap: 1.2mm; padding: 1mm 2mm 0; }
+  body:has(.detailDialog) .dialogMeasurements > span { margin: 0; font-size: 5.7pt; }
+  body:has(.detailDialog) .dialogMeasurements > .dialogSensorHeading { margin-top: .5mm; padding-top: 1.2mm; }
+  body:has(.detailDialog) .dialogMeasurements > .dialogPrimaryMeasurements,
+  body:has(.detailDialog) .dialogMeasurements > .dialogSensorMeasurements { gap: 1mm; }
+  body:has(.detailDialog) .dialogMeasurements > .dialogPrimaryMeasurements > div,
+  body:has(.detailDialog) .dialogMeasurements > .dialogSensorMeasurements > div { gap: .5mm; padding: 1.2mm; border: .3mm solid #d7dfe1; border-radius: 1mm; background: #f7f9f9; }
+  body:has(.detailDialog) .dialogMeasurements > .dialogPrimaryMeasurements > div { border-top: .8mm solid #2b6b70; background: #edf4f3; }
+  body:has(.detailDialog) .dialogMeasurements small,
+  body:has(.detailDialog) .dialogMeasurements strong,
+  body:has(.detailDialog) .dialogMeasurements strong em { font-size: 5.6pt; }
+  body:has(.detailDialog) .dialogIdentityLine { margin: 1mm 2mm 0; padding: 1.2mm 0 0; }
+  body:has(.detailDialog) .dialogIdentityLine span,
+  body:has(.detailDialog) .dialogIdentityLine strong { font-size: 5.4pt; }
+
+  body:has(.detailDialog) .dialogPrintEvidenceCard > strong { padding: 1.5mm 2mm; border-bottom: .3mm solid #d7dfe1; color: #526168; background: #f4f7f7; font-size: 6pt; }
+  body:has(.detailDialog) .dialogPrintEvidenceCard > img { width: 100%; height: 42mm; object-fit: contain; background: #061426; }
+  body:has(.detailDialog) .dialogPrintEvidenceCard > span { padding: 1mm 2mm; color: #526168; font-size: 5.7pt; }
+  body:has(.detailDialog) .dialogPipeline .dialogSectionHead { display: none; }
+  body:has(.detailDialog) .dialogPipeline ol { height: 100%; display: grid; grid-template-columns: repeat(8, minmax(0, 1fr)); gap: .7mm; margin: 0; overflow: hidden; padding: 1.5mm; }
+  body:has(.detailDialog) .dialogPipeline li { min-height: 0; grid-template-columns: 6mm minmax(0, 1fr); gap: 1mm; padding: 1.2mm; border: 0; border-top: .8mm solid #66747a; border-radius: 0; background: #f4f7f7; }
+  body:has(.detailDialog) .dialogPipeline li[data-state="success"] { border-top-color: #2e6f51; background: #f0f7f3; }
+  body:has(.detailDialog) .dialogPipeline li[data-state="processing"] { border-top-color: #356f9f; background: #f0f6fb; }
+  body:has(.detailDialog) .dialogPipeline li[data-state="waiting"] { border-top-color: #66747a; background: #f4f7f7; }
+  body:has(.detailDialog) .dialogStageIndex { display: none; }
+  body:has(.detailDialog) .dialogStageIcon { width: 6mm; height: 6mm; }
+  body:has(.detailDialog) .dialogStageIcon svg { width: 3.5mm; height: 3.5mm; }
+  body:has(.detailDialog) .dialogStageCopy strong { font-size: 5.3pt; }
+  body:has(.detailDialog) .dialogPipeline .dialogStageCopy small { font-size: 4.7pt; }
+}

@@ -1,4 +1,4 @@
-import { requiredSecret } from "../config/secrets";
+import { productionSecret } from "../config/secrets";
 
 const isProduction = process.env.NODE_ENV === 'production';
 const localJwtSecret = 'local-development-jwt-secret';
@@ -10,7 +10,8 @@ export const environment  = {
 
     JWT_SECRET: process.env.JWT_SECRET
         || process.env.JWT_KEY
-        || (isProduction ? requiredSecret('JWT_SECRET') : localJwtSecret),
+        || (isProduction ? productionSecret('JWT_SECRET') : localJwtSecret),
+    JWT_EXPIRES_IN: process.env.JWT_EXPIRES_IN || '8h',
     BASIC_AUTH_USER: process.env.BASIC_AUTH_USER || '',
     BASIC_AUTH_PASSWORD: process.env.BASIC_AUTH_PASSWORD || '',
 }

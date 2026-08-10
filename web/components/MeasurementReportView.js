@@ -7,6 +7,7 @@ import ActionFeedback from './ActionFeedback';
 import { DesignButton, DesignField, MetricCard, PageHeader, StateMessage } from './DesignSystemPrimitives';
 import TransactionDetailDialog, { buildTransactionStages } from './TransactionDetailDialog';
 import StatisticsScope from './StatisticsScope';
+import PrintReportChrome from './PrintReportChrome';
 import styles from '../styles/MeasurementReportView.module.css';
 
 const METRICS = [
@@ -181,12 +182,19 @@ export default function MeasurementReportView({ token, transactionRevision = 0 }
   }
 
   const issueItems = state.issues?.items || [];
-  return <section className={styles.page}>
+  return <section className={styles.page} data-print-document="measurement-statistics" data-print-orientation="landscape">
     <PageHeader className={styles.pageHeader} eyebrow={t('measurements.eyebrow')} title={t('measurements.title')} subtitle={t('measurements.subtitle')} actions={<>
       <DesignButton variant="primary" icon="download" onClick={exportSummaryCsv} disabled={state.loading}>{t('reports.export')}</DesignButton>
       <DesignButton icon="download" onClick={exportIssuesCsv} disabled={state.loading || exporting}>{t('measurements.exportIssues')}</DesignButton>
       <DesignButton icon="print" onClick={() => window.print()}>{t('reports.print')}</DesignButton>
     </>} />
+    <PrintReportChrome code="RPT-3D-MEASURE" eyebrow={t('measurements.eyebrow')} title={t('measurements.title')} subtitle={t('measurements.subtitle')} agency={t('brand.department')} system={t('brand.system')}
+      meta={[
+        { label: t('reports.selectedRange'), value: `${range.startDate} ${range.startTime} - ${range.stopDate} ${range.stopTime}` },
+        { label: t('reports.lane'), value: range.lane || t('reports.allLanes') },
+        { label: t('measurements.sampleCount'), value: formatNumber(summary.complete || 0, lang) },
+      ]}
+      legend={[{ tone: 'success', label: t('measurements.complete') }, { tone: 'warning', label: t('measurements.incomplete') }]}/>
     <StatisticsScope asOf={state.asOf} granularity={resolvedGranularity} source="raw" />
 
     <div className={styles.printMeta}><strong>{t('measurements.title')}</strong><span>{range.startDate} {range.startTime} — {range.stopDate} {range.stopTime}</span><span>{t('reports.lane')}: {range.lane || t('reports.allLanes')} · {t('measurements.groupBy')}: {resolvedGranularity} · {t('measurements.sampleCount')}: {summary.complete || 0}</span><span>{t('measurements.unit')}: {t('measurements.length')} m · {t('measurements.width')} m · {t('measurements.height')} m · {t('measurements.speed')} km/h</span></div>

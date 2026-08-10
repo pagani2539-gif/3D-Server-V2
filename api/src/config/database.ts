@@ -1,10 +1,18 @@
 import mongoose from 'mongoose';
 import { environment } from "../constant/environment";
 
-// For DEV
-// export const PATH_DB = `mongodb+srv://anusondd:kOEh9rLXvnsXZyIh@testanusorn-fbne4.mongodb.net/3d`;
+const mongoUser = String(process.env.MONGO_USER || '').trim();
+const mongoPassword = String(process.env.MONGO_PASSWORD || '').trim();
+const mongoAuth = mongoUser && mongoPassword
+    ? `${encodeURIComponent(mongoUser)}:${encodeURIComponent(mongoPassword)}@`
+    : '';
+const mongoAuthSource = String(process.env.MONGO_AUTH_SOURCE || 'admin').trim();
+export const PATH_DB = `mongodb://${mongoAuth}${environment.MONGO_HOST}:${environment.MONGO_PORT}/${environment.MONGO_DB}`;
 
-// For PROD
-export const PATH_DB = 'mongodb://' + environment.MONGO_HOST + ':' + environment.MONGO_PORT + '/' + environment.MONGO_DB;
-
-export const database = mongoose.connect(`${PATH_DB}`, { useNewUrlParser: true, useUnifiedTopology: true,useCreateIndex:true, authSource: 'admin' });
+export const database = mongoose.connect(`${PATH_DB}`, {
+    useNewUrlParser: true,
+    useUnifiedTopology: true,
+    useCreateIndex: true,
+    authSource: mongoAuthSource,
+    serverSelectionTimeoutMS: Number(process.env.MONGO_SERVER_SELECTION_TIMEOUT_MS || 10000),
+} as any);

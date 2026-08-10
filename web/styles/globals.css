@@ -1,28 +1,62 @@
 @import url('https://cdn.jsdelivr.net/gh/lazywasabi/thai-web-fonts@7/fonts/LINESeedSansTH/LINESeedSansTH.css');
 
 :root {
+  /* Highway Command foundation. Raw values stay stable; semantic tokens below
+     choose the active light or dark member of the palette. */
+  --hc-day-canvas: #f3f6f8;
+  --hc-day-surface: #ffffff;
+  --hc-day-surface-raised: #f9fbfc;
+  --hc-day-surface-muted: #eaf0f3;
+  --hc-day-surface-hover: #e1eaee;
+  --hc-day-ink: #102a36;
+  --hc-day-ink-secondary: #4c6470;
+  --hc-day-ink-muted: #627684;
+  --hc-day-border: #d3dee3;
+  --hc-day-border-strong: #8fa6b1;
+  --hc-day-primary: #075d73;
+  --hc-day-primary-hover: #08728b;
+  --hc-day-on-primary: #ffffff;
+  --hc-night-canvas: #04090f;
+  --hc-night-surface: #08131d;
+  --hc-night-surface-raised: #0e1c28;
+  --hc-night-surface-muted: #10212e;
+  --hc-night-surface-hover: #142635;
+  --hc-night-ink: #e8f4f8;
+  --hc-night-ink-secondary: #b1c5ce;
+  --hc-night-ink-muted: #91a8b3;
+  --hc-night-border: #1b3645;
+  --hc-night-border-strong: #416879;
+  --hc-night-primary: #43d0e8;
+  --hc-night-primary-hover: #72e5f4;
+  --hc-night-on-primary: #031118;
+  --hc-brand-yellow: #f2b84b;
+  --hc-brand-yellow-hover: #ffd06c;
+  --hc-cyan-day: #00a8c5;
+  --hc-cyan-night: #43d0e8;
+  --hc-media-canvas: #01070d;
+
   /* Primitive tokens: stable values shared by every workspace view. */
-  --ds-color-black: #000000;
-  --ds-color-ink-950: #111111;
-  --ds-color-ink-700: #35463f;
-  --ds-color-ink-600: #53625c;
-  --ds-color-ink-500: #718079;
-  --ds-color-border-strong: #9aa69f;
-  --ds-color-border: #d9dfda;
-  --ds-color-surface-50: #f3f5f2;
-  --ds-color-surface-100: #f8fafc;
-  --ds-color-surface-0: #ffffff;
-  --ds-color-media-950: #0f172a;
-  --ds-color-blue-600: #2563eb;
-  --ds-color-blue-100: #dbeafe;
-  --ds-color-amber-700: #b45309;
-  --ds-color-amber-100: #fef3c7;
-  --ds-color-green-700: #15803d;
-  --ds-color-green-100: #dcfce7;
-  --ds-color-red-700: #b91c1c;
-  --ds-color-red-100: #fee2e2;
-  --ds-color-neutral-700: #475569;
-  --ds-color-neutral-100: #f1f5f9;
+  --ds-color-black: var(--hc-day-ink);
+  --ds-color-ink-950: var(--hc-day-ink);
+  --ds-color-ink-700: #38515e;
+  --ds-color-ink-600: var(--hc-day-ink-secondary);
+  --ds-color-ink-500: var(--hc-day-ink-muted);
+  --ds-color-border-strong: var(--hc-day-border-strong);
+  --ds-color-border: var(--hc-day-border);
+  --ds-color-surface-50: var(--hc-day-canvas);
+  --ds-color-surface-100: var(--hc-day-surface-muted);
+  --ds-color-surface-0: var(--hc-day-surface);
+  --ds-color-media-950: var(--hc-media-canvas);
+  --ds-color-blue-600: #08718b;
+  --ds-color-blue-100: #dff5f8;
+  --ds-color-amber-700: #925400;
+  --ds-color-amber-100: #fff4df;
+  --ds-color-green-700: #16734a;
+  --ds-color-green-100: #e9f7ef;
+  --ds-color-red-700: #b9363e;
+  --ds-color-red-100: #fff0f1;
+  --ds-color-neutral-700: var(--hc-day-ink-muted);
+  --ds-color-neutral-100: var(--hc-day-surface-muted);
   --ds-space-1: 4px;
   --ds-space-2: 8px;
   --ds-space-3: 12px;
@@ -45,19 +79,30 @@
   --ds-ease-standard: cubic-bezier(.2, .8, .2, 1);
   --ds-ease-emphasis: cubic-bezier(.2, 1, .3, 1);
   --ds-ease-linear: linear;
-  --ds-focus-ring: var(--ds-color-blue-600);
+  --ds-focus-ring: var(--hc-day-primary);
 
   /* Semantic tokens: describe intent, not the raw color value. */
   --ds-color-background: var(--ds-color-surface-50);
   --ds-color-surface: var(--ds-color-surface-0);
   --ds-color-surface-muted: var(--ds-color-surface-100);
+  --ds-color-surface-raised: var(--hc-day-surface-raised);
+  --ds-color-surface-hover: var(--hc-day-surface-hover);
   --ds-color-foreground: var(--ds-color-ink-950);
   --ds-color-foreground-secondary: var(--ds-color-ink-600);
   --ds-color-foreground-muted: var(--ds-color-ink-500);
   --ds-color-border-default: var(--ds-color-border);
   --ds-color-border-emphasis: var(--ds-color-border-strong);
-  --ds-color-primary: var(--ds-color-ink-950);
-  --ds-color-primary-hover: #27272a;
+  --ds-color-border-interactive: var(--hc-day-primary);
+  --ds-color-primary: var(--hc-day-primary);
+  --ds-color-primary-hover: var(--hc-day-primary-hover);
+  --ds-color-on-primary: var(--hc-day-on-primary);
+  --ds-color-on-success: #ffffff;
+  --ds-color-on-warning: #241602;
+  --ds-color-on-error: #ffffff;
+  --ds-overlay-backdrop: rgb(4 16 24 / .62);
+  --ds-grid-minor: #dce6ea;
+  --ds-grid-major: #a9bdc6;
+  --ds-glow-processing: rgb(0 168 197 / .18);
   --ds-color-status-success: var(--ds-color-green-700);
   --ds-color-status-success-bg: var(--ds-color-green-100);
   --ds-color-status-warning: var(--ds-color-amber-700);
@@ -96,7 +141,7 @@
   --ds-kpi-min-height: 96px;
   --ds-kpi-value-size: 23px;
   --ds-table-header-background: var(--ds-color-primary);
-  --ds-table-header-foreground: var(--ds-color-surface);
+  --ds-table-header-foreground: var(--ds-color-on-primary);
   --ds-table-font-size-header: 12px;
   --ds-table-font-size-body: 13px;
   --ds-table-font-size-label: 11px;
@@ -121,33 +166,33 @@
 
   /* Context tokens: the same system stays legible across light workspace,
      dark authentication and technical visualization surfaces. */
-  --ds-color-brand-yellow: #f8ba2a;
-  --ds-color-brand-yellow-hover: #ffd15c;
-  --ds-color-brand-cyan: #0ed8f5;
-  --ds-color-brand-cyan-muted: #67c3e7;
-  --ds-color-shell-surface: #ffffff;
-  --ds-color-shell-ink: #111111;
-  --ds-color-shell-ink-muted: #475569;
-  --ds-color-shell-border: #e2e8f0;
-  --ds-color-shell-active: #f1f5f9;
-  --ds-color-auth-background: #ffffff;
-  --ds-color-auth-surface: #ffffff;
-  --ds-color-auth-surface-muted: #f8fafc;
-  --ds-color-auth-border: #cbd5e1;
-  --ds-color-auth-foreground: #111111;
-  --ds-color-auth-muted: #64748b;
-  --ds-color-tech-background: #061426;
-  --ds-color-tech-surface: #0a203c;
-  --ds-color-tech-surface-muted: #102c49;
-  --ds-color-tech-border: #294761;
-  --ds-color-tech-foreground: #dce7ef;
-  --ds-color-tech-muted: #8295a5;
-  --ds-color-tech-grid: #20364e;
-  --ds-shadow-overlay: 0 24px 70px rgb(15 23 42 / .28);
+  --ds-color-brand-yellow: var(--hc-brand-yellow);
+  --ds-color-brand-yellow-hover: var(--hc-brand-yellow-hover);
+  --ds-color-brand-cyan: var(--hc-day-primary);
+  --ds-color-brand-cyan-muted: var(--hc-cyan-day);
+  --ds-color-shell-surface: var(--hc-day-surface);
+  --ds-color-shell-ink: var(--hc-day-ink);
+  --ds-color-shell-ink-muted: var(--hc-day-ink-muted);
+  --ds-color-shell-border: var(--hc-day-border);
+  --ds-color-shell-active: var(--hc-day-surface-muted);
+  --ds-color-auth-background: var(--hc-day-canvas);
+  --ds-color-auth-surface: var(--hc-day-surface);
+  --ds-color-auth-surface-muted: var(--hc-day-surface-muted);
+  --ds-color-auth-border: var(--hc-day-border);
+  --ds-color-auth-foreground: var(--hc-day-ink);
+  --ds-color-auth-muted: var(--hc-day-ink-muted);
+  --ds-color-tech-background: var(--hc-media-canvas);
+  --ds-color-tech-surface: #071722;
+  --ds-color-tech-surface-muted: #0d2230;
+  --ds-color-tech-border: #1d4052;
+  --ds-color-tech-foreground: #dcecf2;
+  --ds-color-tech-muted: #8da7b3;
+  --ds-color-tech-grid: #173448;
+  --ds-shadow-overlay: 0 24px 70px rgb(4 16 24 / .32);
   /* Shared component geometry. Keep these values identical across every
      workspace view; context-specific media surfaces are defined separately. */
-  --ds-shadow-card: none;
-  --ds-shadow-panel: none;
+  --ds-shadow-card: 0 4px 16px rgb(7 56 72 / .055);
+  --ds-shadow-panel: 0 10px 28px rgb(7 56 72 / .08);
   --ds-shadow-dialog: var(--ds-shadow-overlay);
   --ds-kpi-label-size: var(--ds-font-size-label);
   --ds-table-row-padding-block: 9px;
@@ -170,11 +215,11 @@
   --ds-camera-view-height: 195px;
   --ds-camera-object-fit: cover;
   --ds-camera-object-position: center;
-  --ds-realtime-chrome: #050505;
-  --ds-realtime-border: #1f2937;
-  --ds-realtime-header-foreground: #f8fafc;
-  --ds-realtime-media-surface: #020b14;
-  --ds-realtime-point-cloud-surface: #e8eff3;
+  --ds-realtime-chrome: #06121b;
+  --ds-realtime-border: #1b3b4c;
+  --ds-realtime-header-foreground: #e8f4f8;
+  --ds-realtime-media-surface: var(--hc-media-canvas);
+  --ds-realtime-point-cloud-surface: var(--hc-media-canvas);
   --ds-table-media-width: 152px;
   --ds-table-media-height: 86px;
   --ds-table-media-object-fit: cover;
@@ -210,6 +255,122 @@
   --ink-strong: var(--ui-text); --ink-muted: var(--ui-text-muted);
   --line: var(--ui-border); --line-strong: var(--ui-border-strong); --shadow-xs: var(--ds-shadow-card);
   color-scheme: light;
+}
+
+/* Blue Navy Glow: one semantic theme contract for the complete application.
+   Camera and point-cloud media keep their source colors; only application
+   surfaces, controls, charts and status chrome inherit these values. */
+html[data-theme='dark'] {
+  /* Compatibility aliases for legacy modules. New work uses the semantic
+     surface/foreground tokens and never relies on the word "black". */
+  --ds-color-black: var(--hc-night-ink);
+  --ds-color-ink-950: var(--hc-night-ink);
+  --ds-color-ink-700: var(--hc-night-ink-secondary);
+  --ds-color-ink-600: var(--hc-night-ink-secondary);
+  --ds-color-ink-500: var(--hc-night-ink-muted);
+  --ds-color-border-strong: var(--hc-night-border-strong);
+  --ds-color-border: var(--theme-dark-border, var(--hc-night-border));
+  --ds-color-surface-50: var(--theme-dark-background, var(--hc-night-canvas));
+  --ds-color-surface-100: var(--theme-dark-surface-muted, var(--hc-night-surface-muted));
+  --ds-color-surface-0: var(--theme-dark-surface, var(--hc-night-surface));
+  --ds-color-media-950: var(--hc-media-canvas);
+  --ds-color-blue-600: var(--hc-night-primary);
+  --ds-color-blue-100: #0d2d39;
+  --ds-color-amber-700: #ffc766;
+  --ds-color-amber-100: #302411;
+  --ds-color-green-700: #59dba5;
+  --ds-color-green-100: #0d2a22;
+  --ds-color-red-700: #ff8b94;
+  --ds-color-red-100: #34151c;
+  --ds-color-neutral-700: var(--hc-night-ink-muted);
+  --ds-color-neutral-100: var(--hc-night-surface-muted);
+  --ds-color-surface-raised: var(--hc-night-surface-raised);
+  --ds-color-surface-hover: var(--hc-night-surface-hover);
+  --ds-color-border-interactive: var(--hc-night-primary);
+  --ds-color-primary: var(--hc-night-primary);
+  --ds-color-primary-hover: var(--hc-night-primary-hover);
+  --ds-color-on-primary: var(--hc-night-on-primary);
+  --ds-color-on-success: #03150f;
+  --ds-color-on-warning: #241602;
+  --ds-color-on-error: #270307;
+  --ds-color-brand-cyan: var(--hc-cyan-night);
+  --ds-color-brand-cyan-muted: #72dbe9;
+  --ds-color-shell-surface: var(--theme-dark-surface, var(--hc-night-surface));
+  --ds-color-shell-ink: var(--hc-night-ink);
+  --ds-color-shell-ink-muted: var(--hc-night-ink-muted);
+  --ds-color-shell-border: var(--theme-dark-border, var(--hc-night-border));
+  --ds-color-shell-active: var(--hc-night-surface-hover);
+  --ds-color-auth-background: var(--theme-dark-background, var(--hc-night-canvas));
+  --ds-color-auth-surface: var(--theme-dark-surface, var(--hc-night-surface));
+  --ds-color-auth-surface-muted: var(--theme-dark-surface-muted, var(--hc-night-surface-muted));
+  --ds-color-auth-border: var(--theme-dark-border, var(--hc-night-border));
+  --ds-color-auth-foreground: var(--hc-night-ink);
+  --ds-color-auth-muted: var(--hc-night-ink-muted);
+  --ds-focus-ring: var(--hc-night-primary);
+  --ds-overlay-backdrop: rgb(1 6 11 / .82);
+  --ds-grid-minor: #122b3b;
+  --ds-grid-major: #245168;
+  --ds-glow-processing: rgb(67 208 232 / .2);
+  --ds-shadow-card: 0 6px 20px rgb(0 0 0 / .2);
+  --ds-shadow-panel: 0 12px 30px rgb(0 0 0 / .26);
+  --ds-shadow-overlay: 0 26px 80px rgb(0 0 0 / .62);
+  --ds-table-header-background: var(--hc-night-surface-raised);
+  --ds-table-header-foreground: var(--hc-night-ink);
+  color-scheme: dark;
+}
+
+html,
+body,
+#__next { transition: background-color var(--ds-duration-slow) var(--ds-ease-standard), color var(--ds-duration-normal) var(--ds-ease-standard); }
+
+html[data-theme='dark'] body {
+  background:
+    radial-gradient(circle at 82% 5%, rgb(14 216 245 / var(--theme-ambient-opacity, .06)), transparent 31rem),
+    var(--ds-color-background);
+}
+
+.theme-cursor-glow {
+  position: fixed;
+  z-index: 9999;
+  top: 0;
+  left: 0;
+  width: 380px;
+  height: 380px;
+  border-radius: 50%;
+  opacity: 0;
+  pointer-events: none;
+  background: radial-gradient(circle, rgb(14 216 245 / var(--theme-glow-opacity, .16)) 0%, rgb(37 99 235 / var(--theme-glow-edge-opacity, .05)) 24%, transparent 68%);
+  mix-blend-mode: screen;
+  transition: opacity var(--ds-duration-slow) ease;
+  will-change: transform;
+}
+
+html[data-theme='dark'] .theme-cursor-glow { opacity: .34; }
+
+html[data-theme='dark'] :where(button, a, [role='button']):where(:focus-visible, [aria-pressed='true'], [aria-selected='true']) {
+  text-shadow: 0 0 14px color-mix(in srgb, var(--ds-color-brand-cyan) 20%, transparent);
+}
+
+html[data-theme='dark'] :where(input, select, textarea) {
+  color-scheme: dark;
+}
+
+::selection { color: var(--ds-color-on-primary); background: var(--ds-color-primary); }
+
+:where(button, a, input, select, textarea, [role='button']):focus-visible {
+  outline: 2px solid var(--ds-focus-ring);
+  outline-offset: 2px;
+}
+
+* { scrollbar-color: var(--ds-color-border-emphasis) var(--ds-color-surface-muted); }
+
+@media (hover: none), (pointer: coarse), (prefers-reduced-motion: reduce) {
+  .theme-cursor-glow { display: none; }
+}
+
+@media print {
+  html[data-theme='dark'] { color-scheme: light; }
+  .theme-cursor-glow { display: none !important; }
 }
 * { box-sizing: border-box; }
 html, body { margin: 0; min-height: 100%; width: 100%; background: var(--ds-color-background); color: var(--ds-color-foreground); font-family: var(--font-ui); }

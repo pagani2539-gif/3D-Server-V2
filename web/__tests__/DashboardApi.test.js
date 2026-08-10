@@ -1,6 +1,15 @@
-import { dateInputWindow, exportReportTransactions, fetchDashboardData, fetchMeasurementStatistics, fetchReportSummary, fetchStatisticsOverview, fetchVehicleClassSummary, normalizeTransaction, classifyLprTransaction, readStatisticsFilters, resolveStatisticsGranularity, searchMeasurementTransactions, searchReportTransactions, writeStatisticsFilters } from '../lib/dashboardApi';
+import { bangkokStartOfDay, dateInputWindow, exportReportTransactions, fetchDashboardData, fetchMeasurementStatistics, fetchOperationsOverview, fetchReportSummary, fetchSensorAnalytics, fetchStatisticsOverview, fetchVehicleClassSummary, normalizeTransaction, classifyLprTransaction, readStatisticsFilters, resolveStatisticsGranularity, searchMeasurementTransactions, searchReportTransactions, todayInputWindow, writeStatisticsFilters } from '../lib/dashboardApi';
 
 describe('dashboard and transaction data mapping', () => {
+  it('rolls the current date at Bangkok midnight regardless of browser timezone', () => {
+    expect(todayInputWindow(new Date('2026-08-08T16:59:59.000Z'))).toMatchObject({ startDate: '2026-08-08', stopDate: '2026-08-08' });
+    expect(todayInputWindow(new Date('2026-08-08T17:00:00.000Z'))).toMatchObject({ startDate: '2026-08-09', stopDate: '2026-08-09' });
+  });
+
+  it('builds a Bangkok midnight boundary independently of browser timezone', () => {
+    expect(bangkokStartOfDay('2026-08-09').toISOString()).toBe('2026-08-08T17:00:00.000Z');
+  });
+
   it('uses the Thai vehicle class name for Thai UI copy', () => {
     expect(normalizeTransaction({ detailedClassName: 'Coach', detailedClassNameTh: 'รถโค้ช' }, 'th').type).toBe('รถโค้ช');
     expect(normalizeTransaction({ detailedClassName: 'Coach', detailedClassNameTh: 'รถโค้ช' }, 'en').type).toBe('Coach');
@@ -53,6 +62,18 @@ describe('dashboard and transaction data mapping', () => {
 
     expect(global.fetch.mock.calls[0][0]).toContain('/report-3d/summary');
     expect(JSON.parse(global.fetch.mock.calls[0][1].body)).toMatchObject({ startDate: '16-07-2026 00:00', stopDate: '16-07-2026 23:59', lane: 2 });
+  });
+
+  it('requests authenticated Operations telemetry and Sensor analytics', async () => {
+    global.fetch = jest.fn()
+      .mockResolvedValueOnce({ ok: true, json: async () => ({ data: { lanes: [{ lane: 1 }] } }) })
+      .mockResolvedValueOnce({ ok: true, json: async () => ({ data: { lanes: [{ lane: 1, averageGap: 10 }] } }) });
+
+    await expect(fetchOperationsOverview({ token: 'token', limit: 25 })).resolves.toMatchObject({ lanes: [{ lane: 1 }] });
+    await expect(fetchSensorAnalytics({ token: 'token', hours: 12 })).resolves.toMatchObject({ lanes: [{ lane: 1, averageGap: 10 }] });
+    expect(global.fetch.mock.calls[0][0]).toContain('/operations/overview?limit=25');
+    expect(global.fetch.mock.calls[1][0]).toContain('/operations/sensor-analytics?hours=12');
+    expect(global.fetch.mock.calls[0][1].headers.Authorization).toBe('Bearer token');
   });
 
   it('selects hourly, daily and monthly buckets from the requested date range', () => {

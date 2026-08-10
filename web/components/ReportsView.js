@@ -9,6 +9,7 @@ import { DesignButton, DesignField, MetricCard, PageHeader, StateMessage } from 
 import { splitDimensions } from './TransactionDetailDialog';
 import { useBodyScrollLock } from '../lib/bodyScrollLock';
 import StatisticsScope from './StatisticsScope';
+import PrintReportChrome from './PrintReportChrome';
 import { bangkokDateParts } from '../lib/reportMetrics';
 import styles from '../styles/WorkspaceViews.module.css';
 
@@ -273,7 +274,7 @@ export default function ReportsView({ token, transactionRevision = 0, mode = 'lp
     }
   }
 
-  return <section className={styles.page}>
+  return <section className={styles.page} data-print-document={isLprReport ? 'lpr-quality' : 'transaction-quality'} data-print-orientation="landscape">
     <PageHeader
       className={styles.pageHeader}
       eyebrow={isLprReport ? t('reports.eyebrow') : t('overview.qualityLabel')}
@@ -284,6 +285,13 @@ export default function ReportsView({ token, transactionRevision = 0, mode = 'lp
         <DesignButton icon="print" onClick={() => window.print()}>{t('reports.print')}</DesignButton>
       </>}
     />
+    <PrintReportChrome code={isLprReport ? 'RPT-3D-LPR' : 'RPT-3D-QUALITY'} eyebrow={isLprReport ? t('reports.eyebrow') : t('overview.qualityLabel')} title={isLprReport ? t('reports.title') : t('transactions.reportTitle')} subtitle={isLprReport ? t('reports.subtitle') : t('transactions.caption')} agency={t('brand.department')} system={t('brand.system')}
+      meta={[
+        { label: t('reports.selectedRange'), value: `${range.startDate} ${range.startTime} - ${range.stopDate} ${range.stopTime}` },
+        { label: t('reports.lane'), value: range.lane || t('reports.allLanes') },
+        { label: t('reports.records'), value: formatNumber(reportedTotal, lang) },
+      ]}
+      legend={[{ tone: 'success', label: statusMeta.complete.label }, { tone: 'warning', label: statusMeta.incomplete.label }, { tone: 'error', label: statusMeta.notRead.label }]}/>
     <StatisticsScope asOf={state.asOf} granularity={range.startDate === range.stopDate ? 'hour' : 'day'} source={state.statisticsSource} />
 
     <div className={styles.filters}>

@@ -1,4 +1,4 @@
-.tableCard { --table-ink: var(--ds-color-ink-950); --table-label-size: var(--ds-table-font-size-label); --table-value-size: var(--ds-table-font-size-value); --table-meta-size: var(--ds-table-font-size-meta); overflow: hidden; border: 1px solid var(--ui-border); color: var(--table-ink); background: #ffffff; box-shadow: none; font-family: var(--font-ui); }
+.tableCard { --table-ink: var(--ds-color-ink-950); --table-label-size: var(--ds-table-font-size-label); --table-value-size: var(--ds-table-font-size-value); --table-meta-size: var(--ds-table-font-size-meta); overflow: hidden; border: 1px solid var(--ui-border); color: var(--table-ink); background: var(--ds-color-surface); box-shadow: none; font-family: var(--font-ui); }
 .tableScroll { overflow-x: auto; scrollbar-color: var(--ui-border-strong) var(--ui-surface-muted); }
 .transactionTable { width: 100%; min-width: 1320px; table-layout: fixed; border-collapse: collapse; }
 .transactionTable th,
@@ -12,11 +12,11 @@
 .transactionTable th:nth-child(5) { width: 210px; }
 .transactionTable th:nth-child(6) { width: 190px; }
 .transactionTable th:nth-child(7) { width: 120px; }
-.transactionTable tbody tr { min-height: 108px; cursor: pointer; background: #ffffff; transition: background .12s ease; }
+.transactionTable tbody tr { min-height: 108px; cursor: pointer; background: var(--ds-color-surface); transition: background .12s ease; }
 .transactionTable tbody tr:hover,
-.transactionTable tbody tr:focus { background: #f1f5f9; }
+.transactionTable tbody tr:focus { background: var(--ds-color-surface-muted); }
 .transactionTable tbody tr:focus-visible { outline: 3px solid var(--status-processing); outline-offset: -3px; box-shadow: inset 4px 0 var(--status-processing); }
-.rowActive { background: #eff6ff; box-shadow: inset 4px 0 var(--ui-primary); }
+.transactionTable tbody tr.rowActive { background: var(--ds-color-status-processing-bg); box-shadow: inset 4px 0 var(--ui-primary); }
 .rowNew { animation: transaction-row-highlight 1.4s ease-out; }
 @keyframes transaction-row-highlight {
   0% { background: var(--ds-color-status-processing-bg); }
@@ -68,7 +68,7 @@
 .statusBadge strong { color: inherit; font-size: var(--table-label-size); line-height: 1.1; white-space: nowrap; }
 .status-complete { color: var(--ds-color-status-success); }
 .status-processing { color: var(--ds-color-status-warning); }
-.status-waiting { color: var(--ds-color-status-error); }
+.status-waiting { color: var(--ds-color-status-processing); background: var(--ds-color-status-processing-bg); }
 
 /* Final hierarchy pass: keep the table dense, but make the scan order obvious. */
 .transactionTable th,

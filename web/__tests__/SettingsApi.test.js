@@ -1,4 +1,4 @@
-import { canRestartApi, fetchSystemSettings, restartApi, validateDevice, validateDevices } from '../lib/settingsApi';
+import { canRestartApi, fetchStationConfig, fetchSystemSettings, restartApi, saveStation, validateDevice, validateDevices } from '../lib/settingsApi';
 
 const validDevice = {
   lane: 1,
@@ -16,19 +16,36 @@ describe('system configuration from API and validation', () => {
   it('uses device configuration returned by the Settings API without a hardcoded fallback', async () => {
     global.fetch = jest.fn()
       .mockResolvedValueOnce({ ok: true, json: async () => ({ data: [validDevice] }) })
-      .mockResolvedValueOnce({ ok: true, json: async () => ({ data: [] }) })
-      .mockResolvedValueOnce({ ok: true, json: async () => ({ data: null }) });
+      .mockResolvedValueOnce({ ok: true, json: async () => ({ data: { code: '01', name: '3D Station', ip: '10.0.0.1' } }) });
 
-    await expect(fetchSystemSettings('token')).resolves.toMatchObject({ devices: [validDevice] });
+    await expect(fetchSystemSettings('token')).resolves.toMatchObject({ devices: [validDevice], station: { code: '01' } });
+    expect(global.fetch.mock.calls.map(([url]) => url)).toEqual([
+      expect.stringContaining('/setting-device/getAll'),
+      expect.stringContaining('/station-config'),
+    ]);
   });
 
   it('returns no lanes when the Settings API has no saved configuration', async () => {
     global.fetch = jest.fn()
       .mockResolvedValueOnce({ ok: true, json: async () => ({ data: [] }) })
-      .mockResolvedValueOnce({ ok: true, json: async () => ({ data: [] }) })
       .mockResolvedValueOnce({ ok: true, json: async () => ({ data: null }) });
 
     await expect(fetchSystemSettings('token')).resolves.toMatchObject({ devices: [] });
+  });
+
+  it('stores station identity in the dedicated 3D station endpoint', async () => {
+    global.fetch = jest.fn().mockResolvedValueOnce({ ok: true, json: async () => ({ data: { code: 'S01' } }) });
+    await saveStation('token', { code: ' S01 ', name: ' Main ', ip: ' 10.0.0.2 ' });
+    expect(global.fetch.mock.calls[0][0]).toContain('/station-config');
+    expect(global.fetch.mock.calls[0][1]).toMatchObject({ method: 'PUT', body: JSON.stringify({ code: 'S01', name: 'Main', ip: '10.0.0.2' }) });
+  });
+
+  it('loads the station identity independently for the application header', async () => {
+    global.fetch = jest.fn().mockResolvedValueOnce({ ok: true, json: async () => ({ data: { code: '28', name: 'Main' } }) });
+
+    await expect(fetchStationConfig('token')).resolves.toMatchObject({ code: '28', name: 'Main' });
+    expect(global.fetch.mock.calls[0][0]).toContain('/station-config');
+    expect(global.fetch.mock.calls[0][1]).toMatchObject({ method: 'GET', cache: 'no-store' });
   });
 
   it('accepts the configured device shape and rejects invalid ports', () => {

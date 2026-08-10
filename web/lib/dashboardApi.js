@@ -1,15 +1,25 @@
 import { classifyLprStatus } from './reportMetrics';
+import { getStoredToken, notifyAuthExpired } from './authSession';
 
 function formatDateTime(date) {
   const pad = (value) => String(value).padStart(2, '0');
   return `${pad(date.getDate())}-${pad(date.getMonth() + 1)}-${date.getFullYear()} ${pad(date.getHours())}:${pad(date.getMinutes())}`;
 }
 
-export function todayInputWindow() {
-  const now = new Date();
-  const pad = (value) => String(value).padStart(2, '0');
-  const date = `${now.getFullYear()}-${pad(now.getMonth() + 1)}-${pad(now.getDate())}`;
+export function todayInputWindow(now = new Date()) {
+  const parts = new Intl.DateTimeFormat('en-US', {
+    timeZone: 'Asia/Bangkok',
+    year: 'numeric',
+    month: '2-digit',
+    day: '2-digit',
+  }).formatToParts(now);
+  const datePart = (type) => parts.find((part) => part.type === type)?.value || '';
+  const date = `${datePart('year')}-${datePart('month')}-${datePart('day')}`;
   return { startDate: date, stopDate: date, lane: '' };
+}
+
+export function bangkokStartOfDay(date) {
+  return new Date(`${date}T00:00:00+07:00`);
 }
 
 export function dateInputWindow(startDate, stopDate, startTime = '00:00', stopTime = '23:59') {
@@ -18,9 +28,10 @@ export function dateInputWindow(startDate, stopDate, startTime = '00:00', stopTi
   return { startDate: formatDateTime(start), stopDate: formatDateTime(stop) };
 }
 
-function getStoredToken() {
-  if (typeof window === 'undefined') return '';
-  return window.localStorage.getItem('3d-scanner-token') || window.sessionStorage.getItem('3d-scanner-token') || '';
+async function authenticatedFetch(url, options) {
+  const response = await fetch(url, options);
+  if (response.status === 401) notifyAuthExpired();
+  return response;
 }
 
 export function createStatisticsSnapshot() {
@@ -92,7 +103,7 @@ async function attachOverviewImages(transactions, apiUrl, headers, since, signal
   try {
     const overviewQuery = new URLSearchParams({ limit: '5000' });
     if (since instanceof Date && !Number.isNaN(since.getTime())) overviewQuery.set('since', since.toISOString());
-    const response = await fetch(`${apiUrl}/overview-snapshot/latest?${overviewQuery}`, { method: 'GET', headers, signal });
+    const response = await authenticatedFetch(`${apiUrl}/overview-snapshot/latest?${overviewQuery}`, { method: 'GET', headers, signal });
     const payload = await response.json().catch(() => ({}));
     if (!response.ok || !Array.isArray(payload?.data)) return transactions;
     const overviewByTransaction = new Map(payload.data.map((item) => [String(item.transactionId), item.pathOverviewImage]));
@@ -108,7 +119,7 @@ async function attachOverviewImages(transactions, apiUrl, headers, since, signal
 
 async function fetchOverviewCapabilities(apiUrl, headers, signal) {
   try {
-    const response = await fetch(`${apiUrl}/overview-snapshot/capabilities`, { method: 'GET', headers, signal });
+    const response = await authenticatedFetch(`${apiUrl}/overview-snapshot/capabilities`, { method: 'GET', headers, signal });
     const payload = await response.json().catch(() => ({}));
     if (!response.ok || !Array.isArray(payload?.data)) return [];
     return payload.data
@@ -122,7 +133,7 @@ async function fetchOverviewCapabilities(apiUrl, headers, signal) {
 
 async function fetchOverviewSummary(apiUrl, headers, windowRange, signal) {
   try {
-    const response = await fetch(`${apiUrl}/api/vehicle/getOverviewSummary`, {
+    const response = await authenticatedFetch(`${apiUrl}/api/vehicle/getOverviewSummary`, {
       method: 'POST', headers, body: JSON.stringify(windowRange), signal,
     });
     const payload = await response.json().catch(() => ({}));
@@ -172,7 +183,7 @@ function normalizeOverviewDashboardSummary(summary) {
 
 async function fetchOverviewDashboardSummary(apiUrl, headers, windowRange, signal) {
   try {
-    const response = await fetch(`${apiUrl}/api/vehicle/getOverviewDashboardSummary`, {
+    const response = await authenticatedFetch(`${apiUrl}/api/vehicle/getOverviewDashboardSummary`, {
       method: 'POST', headers, body: JSON.stringify(windowRange), signal,
     });
     const payload = await response.json().catch(() => ({}));
@@ -187,7 +198,7 @@ async function fetchOverviewDashboardSummary(apiUrl, headers, windowRange, signa
 
 async function requestVehicleClassSummary(apiUrl, headers, windowRange, signal) {
   try {
-    const response = await fetch(`${apiUrl}/report-3d/vehicle-class-summary`, {
+    const response = await authenticatedFetch(`${apiUrl}/report-3d/vehicle-class-summary`, {
       method: 'POST', headers, body: JSON.stringify(windowRange), signal,
     });
     const payload = await response.json().catch(() => ({}));
@@ -225,7 +236,7 @@ export async function fetchStatisticsOverview({ token = getStoredToken(), startD
   if (lane) query.lane = Number(lane);
   if (typeCar) query.typeCar = typeCar;
   if (detailedClassCode) query.detailedClassCode = detailedClassCode;
-  const response = await fetch(`${apiUrl}/report-3d/statistics-overview`, { method: 'POST', headers, body: JSON.stringify(query), signal });
+  const response = await authenticatedFetch(`${apiUrl}/report-3d/statistics-overview`, { method: 'POST', headers, body: JSON.stringify(query), signal });
   const payload = await response.json().catch(() => ({}));
   if (!response.ok) throw new Error(payload?.description || payload?.message || 'Statistics overview request failed');
   return payload?.data || null;
@@ -256,7 +267,7 @@ export async function fetchDashboardData(token = getStoredToken(), signal, filte
     signal,
   });
   let transactions = Array.isArray(transactionPage?.items) ? transactionPage.items : [];
-  const selectedStart = new Date(`${selectedFilters.startDate}T00:00:00`);
+  const selectedStart = bangkokStartOfDay(selectedFilters.startDate);
   transactions = await attachOverviewImages(transactions, apiUrl, headers, selectedStart, signal);
   let statisticsOverview = null;
   const [statisticsResult, overviewCapabilities] = await Promise.all([
@@ -307,10 +318,28 @@ export async function fetchSystemHealth({ token = getStoredToken(), signal } = {
   const apiUrl = process.env.NEXT_PUBLIC_API_URL || '/backend';
   const headers = { 'Content-Type': 'application/json' };
   if (token) headers.Authorization = `Bearer ${token}`;
-  const response = await fetch(`${apiUrl}/system/health`, { method: 'GET', headers, signal });
+  const response = await authenticatedFetch(`${apiUrl}/system/health`, { method: 'GET', headers, signal });
   const payload = await response.json().catch(() => ({}));
   if (!response.ok) throw new Error(payload?.description || payload?.message || 'System health request failed');
   return payload?.data || null;
+}
+
+async function fetchOperationsResource(path, token, signal) {
+  const apiUrl = process.env.NEXT_PUBLIC_API_URL || '/backend';
+  const headers = { 'Content-Type': 'application/json' };
+  if (token) headers.Authorization = `Bearer ${token}`;
+  const response = await authenticatedFetch(`${apiUrl}${path}`, { method: 'GET', headers, signal });
+  const payload = await response.json().catch(() => ({}));
+  if (!response.ok) throw new Error(payload?.description || payload?.message || 'Operations request failed');
+  return payload?.data || null;
+}
+
+export function fetchOperationsOverview({ token = getStoredToken(), limit = 100, signal } = {}) {
+  return fetchOperationsResource(`/operations/overview?limit=${encodeURIComponent(limit)}`, token, signal);
+}
+
+export function fetchSensorAnalytics({ token = getStoredToken(), hours = 24, signal } = {}) {
+  return fetchOperationsResource(`/operations/sensor-analytics?hours=${encodeURIComponent(hours)}`, token, signal);
 }
 
 export async function fetchTransactions({ token = getStoredToken(), startDate, stopDate, startTime = '00:00', stopTime = '23:59', lane = '', signal } = {}) {
@@ -319,7 +348,7 @@ export async function fetchTransactions({ token = getStoredToken(), startDate, s
   if (token) headers.Authorization = `Bearer ${token}`;
   const query = { ...dateInputWindow(startDate, stopDate, startTime, stopTime) };
   if (lane) query.lane = Number(lane);
-  const response = await fetch(`${apiUrl}/report-3d/transaction`, { method: 'POST', headers, body: JSON.stringify(query), signal });
+  const response = await authenticatedFetch(`${apiUrl}/report-3d/transaction`, { method: 'POST', headers, body: JSON.stringify(query), signal });
   const payload = await response.json().catch(() => ({}));
   if (!response.ok) throw new Error(payload?.description || payload?.message || 'Transaction request failed');
   const transactions = Array.isArray(payload?.data) ? payload.data : [];
@@ -341,7 +370,7 @@ export async function fetchReportSummary({ token = getStoredToken(), startDate, 
   if (status) query.status = status;
   if (lprStatus) query.lprStatus = lprStatus;
   if (transactionStatus) query.transactionStatus = transactionStatus;
-  const response = await fetch(`${apiUrl}/report-3d/summary`, { method: 'POST', headers, body: JSON.stringify(query), signal });
+  const response = await authenticatedFetch(`${apiUrl}/report-3d/summary`, { method: 'POST', headers, body: JSON.stringify(query), signal });
   const payload = await response.json().catch(() => ({}));
   if (!response.ok) throw new Error(payload?.description || payload?.message || 'Report summary request failed');
   return payload?.data || null;
@@ -361,7 +390,7 @@ export async function fetchMeasurementStatistics({ token = getStoredToken(), sta
   if (typeCar) query.typeCar = typeCar;
   if (detailedClassCode) query.detailedClassCode = detailedClassCode;
   if (measurementStatus) query.measurementStatus = measurementStatus;
-  const response = await fetch(`${apiUrl}/report-3d/measurement-statistics`, { method: 'POST', headers, body: JSON.stringify(query), signal });
+  const response = await authenticatedFetch(`${apiUrl}/report-3d/measurement-statistics`, { method: 'POST', headers, body: JSON.stringify(query), signal });
   const payload = await response.json().catch(() => ({}));
   if (!response.ok) throw new Error(payload?.description || payload?.message || 'Measurement statistics request failed');
   return payload?.data || null;
@@ -377,7 +406,7 @@ export async function searchMeasurementTransactions({ token = getStoredToken(), 
   if (typeCar) query.typeCar = typeCar;
   if (detailedClassCode) query.detailedClassCode = detailedClassCode;
   if (measurementStatus) query.measurementStatus = measurementStatus;
-  const response = await fetch(`${apiUrl}/report-3d/measurement-transactions/search`, { method: 'POST', headers, body: JSON.stringify(query), signal });
+  const response = await authenticatedFetch(`${apiUrl}/report-3d/measurement-transactions/search`, { method: 'POST', headers, body: JSON.stringify(query), signal });
   const payload = await response.json().catch(() => ({}));
   if (!response.ok) throw new Error(payload?.description || payload?.message || 'Measurement transaction search failed');
   return payload?.data || { items: [], page, pageSize, total: 0, totalPages: 0 };
@@ -398,7 +427,7 @@ export async function searchReportTransactions({ token = getStoredToken(), start
   if (province) query.province = province;
   if (typeCar) query.typeCar = typeCar;
   if (detailedClassCode) query.detailedClassCode = detailedClassCode;
-  const response = await fetch(`${apiUrl}/report-3d/transactions/search`, { method: 'POST', headers, body: JSON.stringify(query), signal });
+  const response = await authenticatedFetch(`${apiUrl}/report-3d/transactions/search`, { method: 'POST', headers, body: JSON.stringify(query), signal });
   const payload = await response.json().catch(() => ({}));
   if (!response.ok) throw new Error(payload?.description || payload?.message || 'Report transaction search failed');
   return payload?.data || { items: [], page, pageSize, total: 0, totalPages: 0 };
@@ -464,6 +493,15 @@ export function normalizeTransaction(item, lang = 'en') {
     expectedDirection: item.expectedDirection || '',
     directionStatus: item.directionStatus || '',
     wrongWayCandidate: Boolean(item.wrongWayCandidate),
+    gapMs: Number.isFinite(Number(item.gap)) ? Number(item.gap) : null,
+    headwayMs: Number.isFinite(Number(item.headway)) ? Number(item.headway) : null,
+    occupancyMs: Number.isFinite(Number(item.occupancy)) ? Number(item.occupancy) : null,
+    reflectivityIndex: Number.isFinite(Number(item.reflectivityIndex)) ? Number(item.reflectivityIndex) : null,
+    sensorPosition: item.sensorPosition || '',
+    sensorWrongWay: Boolean(item.sensorWrongWay),
+    stopAndGo: Boolean(item.stopAndGo),
+    heightAlarm: Boolean(item.heightAlarm),
+    axleCount: Number.isFinite(Number(item.axleCount)) ? Number(item.axleCount) : null,
     speed: Number.isFinite(Number(item.speed)) ? `${Number(item.speed)} km/h` : '—',
     dimensions: dimensions.join(' × '),
     timestamp: item.timestamp || item.stamp || null,

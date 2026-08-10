@@ -6,14 +6,30 @@ import fs from "fs";
 import { TransitModel } from "../model/sensor3d-config.model";
 import { Transaction3DModel } from "../model/transaction-3d.model";
 import { Report3DService } from "../service/report3d.service";
-import { Sensor3DService } from "../service/sensor3d.service";
 import { RuntimePaths } from "../config/runtime-paths";
+import { AuthenticationService } from "../service/authentication.service";
+import { HttpSecurity } from "../config/http-security";
 
 let socketIo: any;
 
 const attachSocket = (server: any) => {
     if (socketIo) return socketIo;
-    socketIo = io(server);
+    socketIo = io(server, {
+        allowRequest: (req: any, callback: (error: string | null, success: boolean) => void) => {
+            callback(null, HttpSecurity.isOriginAllowed(req && req.headers && req.headers.origin));
+        },
+    } as any);
+
+    socketIo.use((socket: any, next: any) => {
+        const queryToken = socket.handshake && socket.handshake.query && socket.handshake.query.token;
+        const headerToken = socket.handshake && socket.handshake.headers && socket.handshake.headers.authorization;
+        AuthenticationService.verifyIdToken(queryToken || headerToken)
+            .then((userData: any) => {
+                socket.userData = userData;
+                next();
+            })
+            .catch(() => next(new Error('Authentication failed')));
+    });
 
 
 
@@ -100,8 +116,6 @@ const SensorStream = (server: any) => {
                 id: data.fullDocument && data.fullDocument.id,
                 lane: data.fullDocument && data.fullDocument.lane
             }));
-            Sensor3DService.saveDatatoMainServer(data.fullDocument);
-            Sensor3DService.trigerToParking(data.fullDocument);
         }
     })
 }

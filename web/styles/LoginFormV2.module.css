@@ -19,7 +19,7 @@
 .loginHeader {
   display: grid;
   gap: 18px;
-  margin-bottom: 28px;
+  margin-bottom: 24px;
 }
 
 .loginMark {
@@ -66,7 +66,7 @@
 
 .form {
   display: grid;
-  gap: 16px;
+  gap: 14px;
 }
 
 .field {
@@ -77,14 +77,14 @@
 
 .field label {
   color: var(--login-muted-strong);
-  font-size: var(--ds-font-size-label);
+  font-size: var(--ds-font-size-caption);
   font-weight: 700;
   line-height: 1.3;
 }
 
 .field input {
   width: 100%;
-  min-height: var(--ds-control-height-primary);
+  min-height: 46px;
   box-sizing: border-box;
   padding: 0 14px;
   border: 1px solid var(--login-border);
@@ -97,6 +97,16 @@
     border-color var(--ds-duration-fast) var(--ds-ease-standard),
     box-shadow var(--ds-duration-fast) var(--ds-ease-standard),
     background-color var(--ds-duration-fast) var(--ds-ease-standard);
+}
+
+.field input[aria-invalid='true'] {
+  border-color: var(--ds-color-status-error);
+  background: color-mix(in srgb, var(--ds-color-status-error-bg) 42%, var(--login-surface));
+}
+
+.field input:disabled {
+  cursor: wait;
+  opacity: .7;
 }
 
 .field input::placeholder {
@@ -120,26 +130,31 @@
 }
 
 .passwordField input {
-  padding-right: 118px;
+  padding-right: 132px;
 }
 
 .passwordToggle {
   position: absolute;
   top: 50%;
-  right: 10px;
+  right: 2px;
   display: inline-flex;
   align-items: center;
   gap: 5px;
-  min-height: 32px;
-  padding: 0 7px;
+  min-height: 44px;
+  padding: 0 10px;
   border: 0;
   border-radius: var(--ds-radius-card-sm);
   color: var(--login-muted-strong);
   background: transparent;
   cursor: pointer;
   font: inherit;
-  font-size: var(--ds-font-size-label);
+  font-size: var(--ds-font-size-caption);
   transform: translateY(-50%);
+}
+
+.passwordToggle:disabled {
+  cursor: wait;
+  opacity: .55;
 }
 
 .passwordToggle:hover {
@@ -166,15 +181,45 @@
   gap: 8px;
   color: var(--login-muted-strong);
   cursor: pointer;
-  font-size: var(--ds-font-size-label);
+  min-height: 44px;
+  font-size: var(--ds-font-size-body-sm);
 }
 
 .remember input {
-  width: 18px;
-  height: 18px;
+  width: 20px;
+  height: 20px;
   margin: 0;
   accent-color: var(--login-primary);
   cursor: pointer;
+}
+
+.remember > span {
+  display: grid;
+  gap: 1px;
+}
+
+.remember b {
+  color: var(--login-muted-strong);
+  font-size: var(--ds-font-size-body-sm);
+  font-weight: 600;
+}
+
+.remember small {
+  color: var(--login-muted);
+  font-size: var(--ds-font-size-caption);
+  line-height: 1.35;
+}
+
+.remember input:disabled,
+.remember:has(input:disabled) {
+  cursor: wait;
+  opacity: .65;
+}
+
+.fieldError {
+  color: var(--ds-color-status-error);
+  font-size: var(--ds-font-size-caption);
+  line-height: var(--ds-line-height-body);
 }
 
 .error {
@@ -253,7 +298,7 @@
   margin: 20px 0 0;
   color: var(--login-muted);
   text-align: center;
-  font-size: var(--ds-font-size-label);
+  font-size: var(--ds-font-size-caption);
   line-height: var(--ds-line-height-body);
 }
 
@@ -283,12 +328,8 @@
     gap: 14px;
   }
 
-  .field input {
-    min-height: var(--ds-control-height);
-  }
-
   .passwordField input {
-    padding-right: 108px;
+    padding-right: 126px;
   }
 
   .passwordToggle span {
@@ -302,7 +343,5 @@
     align-items: flex-start;
   }
 
-  .remember {
-    font-size: var(--ds-font-size-body-sm);
-  }
+  .remember { align-items: center; }
 }

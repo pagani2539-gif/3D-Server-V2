@@ -1,27 +1,19 @@
-import { useCallback, useEffect, useMemo, useState } from 'react';
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { useLanguage } from '../lib/i18n';
-import { normalizeTransaction, searchReportTransactions } from '../lib/dashboardApi';
+import { normalizeTransaction, searchReportTransactions, todayInputWindow } from '../lib/dashboardApi';
 import { fetchConfiguredLanes } from '../lib/settingsApi';
 import TransactionDetailDialog, { buildTransactionStages } from './TransactionDetailDialog';
 import VehicleTransactionTable from './VehicleTransactionTable';
 import AppIcon from './AppIcon';
 import ActionFeedback from './ActionFeedback';
+import PrintReportChrome from './PrintReportChrome';
 import { DesignButton, DesignField, MetricCard, PageHeader, StateMessage } from './DesignSystemPrimitives';
 import styles from '../styles/TransactionsView.module.css';
 
-function initialDate(offset = 0) {
-  const date = new Date();
-  date.setDate(date.getDate() + offset);
-  const pad = (value) => String(value).padStart(2, '0');
-  // Use the local calendar date. ISO strings are UTC and can show the
-  // previous day in Asia/Bangkok during the first hours after midnight.
-  return `${date.getFullYear()}-${pad(date.getMonth() + 1)}-${pad(date.getDate())}`;
-}
-
 export default function TransactionsView({ token, transactionRevision = 0, request = null }) {
   const { t, lang } = useLanguage();
-  const [startDate, setStartDate] = useState(initialDate(0));
-  const [stopDate, setStopDate] = useState(initialDate(0));
+  const [startDate, setStartDate] = useState(() => todayInputWindow().startDate);
+  const [stopDate, setStopDate] = useState(() => todayInputWindow().stopDate);
   const [lane, setLane] = useState('');
   const [configuredLanes, setConfiguredLanes] = useState([]);
   const [query, setQuery] = useState('');
@@ -33,6 +25,10 @@ export default function TransactionsView({ token, transactionRevision = 0, reque
   const [pageInfo, setPageInfo] = useState({ total: 0, totalPages: 0 });
   const [selected, setSelected] = useState(null);
   const [status, setStatus] = useState({ loading: true, error: '', success: false });
+  const [hasNewData, setHasNewData] = useState(false);
+  const loadRequestRef = useRef({ id: 0, controller: null });
+  const seenTransactionRevisionRef = useRef(transactionRevision);
+  const todayDateRef = useRef(todayInputWindow().startDate);
 
   useEffect(() => {
     if (!request) return;
@@ -57,6 +53,11 @@ export default function TransactionsView({ token, transactionRevision = 0, reque
   }, [token]);
 
   const loadTransactions = useCallback(async (nextPage = 1) => {
+    const requestId = loadRequestRef.current.id + 1;
+    loadRequestRef.current.controller?.abort();
+    const controller = new AbortController();
+    loadRequestRef.current = { id: requestId, controller };
+    setHasNewData(false);
     setStatus({ loading: true, error: '', success: false });
     try {
       const statusMap = { complete: 'complete', review: 'processing', waiting: 'waiting' };
@@ -69,7 +70,9 @@ export default function TransactionsView({ token, transactionRevision = 0, reque
         pageSize: 50,
         search: appliedFilters.query,
         status: statusMap[appliedFilters.status] || '',
+        signal: controller.signal,
       });
+      if (loadRequestRef.current.id !== requestId) return;
       setItems(Array.isArray(result?.items) ? result.items : []);
       setPageInfo({
         total: Number(result?.total || 0),
@@ -78,13 +81,36 @@ export default function TransactionsView({ token, transactionRevision = 0, reque
       setPage(Number(result?.page || nextPage));
       setStatus({ loading: false, error: '', success: true });
     } catch (error) {
-      setStatus({ loading: false, error: t('common.dataError'), success: false });
+      if (error?.name !== 'AbortError' && loadRequestRef.current.id === requestId) {
+        setStatus({ loading: false, error: t('common.dataError'), success: false });
+      }
     }
   }, [appliedFilters, lane, startDate, stopDate, t, token]);
 
   useEffect(() => {
     loadTransactions(page);
-  }, [loadTransactions, page, reloadRevision, transactionRevision]);
+  }, [loadTransactions, page, reloadRevision]);
+
+  useEffect(() => () => loadRequestRef.current.controller?.abort(), []);
+
+  useEffect(() => {
+    if (seenTransactionRevisionRef.current === transactionRevision) return;
+    seenTransactionRevisionRef.current = transactionRevision;
+    const today = todayInputWindow().startDate;
+    const previousToday = todayDateRef.current;
+    const dayChanged = previousToday !== today;
+    todayDateRef.current = today;
+    if (dayChanged && startDate === previousToday && stopDate === previousToday) {
+      setStartDate(today);
+      setStopDate(today);
+      setPage(1);
+      setHasNewData(false);
+      return;
+    }
+    if (startDate !== today || stopDate !== today) return;
+    if (page === 1) loadTransactions(1);
+    else setHasNewData(true);
+  }, [loadTransactions, page, startDate, stopDate, transactionRevision]);
 
   const normalizedItems = useMemo(() => items.map((item) => normalizeTransaction(item, lang)), [items, lang]);
 
@@ -101,6 +127,7 @@ export default function TransactionsView({ token, transactionRevision = 0, reque
     const nextFilters = { query: query.trim(), status: statusFilter };
     setAppliedFilters(nextFilters);
     setPage(1);
+    setHasNewData(false);
     setReloadRevision((value) => value + 1);
   }, [query, statusFilter]);
 
@@ -131,11 +158,19 @@ export default function TransactionsView({ token, transactionRevision = 0, reque
   };
 
   return (
-    <section className={styles.page}>
+    <section className={styles.page} data-print-document="transaction-list" data-print-orientation="landscape">
       <PageHeader className={styles.intro} eyebrow={t('transactions.eyebrow')} title={t('transactions.title')} subtitle={t('transactions.subtitle')} actions={<>
         <DesignButton icon="print" onClick={() => window.print()}>{t('common.printPdf')}</DesignButton>
+        {hasNewData && <DesignButton icon="refresh" onClick={() => setPage(1)}>{t('transactions.newDataAvailable')}</DesignButton>}
         <DesignButton variant="primary" icon="refresh" onClick={() => loadTransactions(page)} disabled={status.loading} aria-busy={status.loading}>{status.loading ? t('common.loading') : t('common.refresh')}</DesignButton>
       </>} />
+      <PrintReportChrome code="RPT-3D-TRANSACTIONS" eyebrow={t('transactions.eyebrow')} title={t('transactions.reportTitle')} subtitle={t('transactions.subtitle')} agency={t('brand.department')} system={t('brand.system')}
+        meta={[
+          { label: t('reports.selectedRange'), value: `${startDate} - ${stopDate}` },
+          { label: t('transactions.lane'), value: lane || t('transactions.allLanesPrint') },
+          { label: t('transactions.results'), value: total.toLocaleString(lang === 'th' ? 'th-TH' : 'en-US') },
+        ]}
+        legend={[{ tone: 'success', label: t('transactions.complete') }, { tone: 'warning', label: t('transactions.needsReview') }, { tone: 'processing', label: t('transactions.waiting') }]}/>
       <ActionFeedback status={status.loading ? 'loading' : status.error ? 'error' : status.success ? 'success' : ''}>{status.loading ? t('common.updating') : status.error ? t('common.updateFailed') : status.success ? `${t('common.updated')} ${new Date().toLocaleTimeString(lang === 'th' ? 'th-TH' : 'en-US')}` : ''}</ActionFeedback>
 
       <div className={styles.summaryStrip} aria-live="polite">
