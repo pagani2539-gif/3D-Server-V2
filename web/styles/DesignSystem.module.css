@@ -109,12 +109,12 @@
   font-weight: var(--ds-font-weight-heading);
   cursor: pointer;
 }
-.buttonPrimary { min-height: var(--ds-control-height-primary); color: var(--ds-color-surface); border-color: var(--ds-color-primary); background: var(--ds-color-primary); }
+.buttonPrimary { min-height: var(--ds-control-height-primary); color: var(--ds-color-on-primary); border-color: var(--ds-color-primary); background: var(--ds-color-primary); }
 .buttonSecondary { color: var(--ds-color-foreground-secondary); background: var(--ds-color-surface-muted); }
 .buttonDanger { color: var(--ds-color-status-error); border-color: var(--ds-color-status-error); background: var(--ds-color-status-error-bg); }
 .button:hover:not(:disabled) { border-color: var(--ds-color-foreground); }
 .buttonPrimary:hover:not(:disabled) { border-color: var(--ds-color-primary-hover); background: var(--ds-color-primary-hover); }
-.buttonDanger:hover:not(:disabled) { color: var(--ds-color-surface); background: var(--ds-color-status-error); }
+.buttonDanger:hover:not(:disabled) { color: var(--ds-color-on-error); background: var(--ds-color-status-error); }
 .button:disabled { cursor: not-allowed; opacity: .55; }
 .button:focus-visible,
 .iconButton:focus-visible,

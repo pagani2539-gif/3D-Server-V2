@@ -154,3 +154,76 @@
 .summaryStrip { display: block; margin-bottom: var(--ds-space-4); }
 .summaryIntro { width: min(360px, 100%); border-top-width: 1px; border-left: 3px solid var(--ds-color-primary); box-shadow: none; }
 .filterBar { border-radius: var(--ds-radius-card-sm); background: var(--ds-color-surface-muted); }
+
+/* Transaction list PDF: evidence columns remain dominant and state colors
+   keep their operational meaning (ready, review, waiting). */
+@media print {
+  .page[data-print-document] {
+    page: reportLandscape;
+    width: 100%;
+    max-width: none;
+    display: block;
+    color: #1d2a30;
+    background: #fff;
+    font-family: 'LINE Seed Sans TH', Tahoma, Arial, sans-serif;
+    print-color-adjust: exact;
+    -webkit-print-color-adjust: exact;
+  }
+
+  .page[data-print-document] .intro,
+  .page[data-print-document] .filterBar,
+  .page[data-print-document] .summaryStrip,
+  .page[data-print-document] .printHeading,
+  .page[data-print-document] .resultMeta,
+  .page[data-print-document] .pagination,
+  .page[data-print-document] :global([class*="actionFeedback"]),
+  .page[data-print-document] :global([class*="StateMessage"]) { display: none !important; }
+
+  .page[data-print-document] :global([class*="tableCard"]) {
+    overflow: visible;
+    border: .3mm solid #cbd6d8;
+    border-radius: 0;
+    box-shadow: none;
+  }
+  .page[data-print-document] :global([class*="tableScroll"]) { overflow: visible; }
+  .page[data-print-document] :global([class*="transactionTable"]) { display: table !important; width: 100%; min-width: 0; table-layout: fixed; border-collapse: collapse; }
+  .page[data-print-document] :global([class*="transactionTable"]) thead { display: table-header-group !important; }
+  .page[data-print-document] :global([class*="transactionTable"]) tbody { display: table-row-group !important; padding: 0 !important; }
+  .page[data-print-document] :global([class*="transactionTable"]) tr { display: table-row !important; }
+  .page[data-print-document] :global([class*="transactionTable"]) tbody tr { min-height: 0; break-inside: avoid; }
+  .page[data-print-document] :global([class*="transactionTable"]) th {
+    display: table-cell !important;
+    padding: 1.8mm 1.5mm;
+    border: .3mm solid #173640;
+    color: #fff;
+    background: #173640;
+    font-size: 5.8pt;
+  }
+  .page[data-print-document] :global([class*="transactionTable"]) td {
+    display: table-cell !important;
+    grid-column: auto !important;
+    padding: 1.4mm;
+    border: .3mm solid #d7dfe1;
+    color: #26373d;
+    background: #fff;
+    font-size: 5.8pt;
+  }
+  .page[data-print-document] :global([class*="transactionTable"]) tbody tr:nth-child(even) td { background: #f7f9f9; }
+  .page[data-print-document] :global([class*="mediaFigure"]) { width: 22mm; margin: 0 auto; }
+  .page[data-print-document] :global([class*="mediaFigure"]) img,
+  .page[data-print-document] :global([class*="mediaFigure"] [class*="mediaFallback"]) { width: 22mm; height: 14mm; object-fit: cover; }
+  .page[data-print-document] :global([class*="ocrPreview"]) { width: 18mm; }
+  .page[data-print-document] :global([class*="ocrPreview"]) img,
+  .page[data-print-document] :global([class*="ocrPreview"] [class*="mediaFallback"]) { width: 18mm; height: 11mm; object-fit: contain; }
+  .page[data-print-document] :global([class*="vehicleCell"]) strong,
+  .page[data-print-document] :global([class*="identityRow"] > strong),
+  .page[data-print-document] :global([class*="dimensionCell"]) strong { font-size: 6.2pt; }
+  .page[data-print-document] :global([class*="vehicleCell"]) span,
+  .page[data-print-document] :global([class*="vehicleCell"]) small,
+  .page[data-print-document] :global([class*="dimensionCell"]) span,
+  .page[data-print-document] :global([class*="identityRow"] > span) { font-size: 5.2pt; }
+  .page[data-print-document] :global([class*="statusBadge"]) { border: .3mm solid currentColor; border-radius: 99px; padding: 1mm 1.5mm; font-size: 5.5pt; }
+  .page[data-print-document] :global([class*="status-complete"]) { color: #2e6f51; background: #f0f7f3; }
+  .page[data-print-document] :global([class*="status-processing"]) { color: #8d5618; background: #fff8ed; }
+  .page[data-print-document] :global([class*="status-waiting"]) { color: #356f9f; background: #f0f6fb; }
+}

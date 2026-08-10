@@ -7,6 +7,7 @@ import DailyTrendChart from './DailyTrendChart';
 import StatisticsScope from './StatisticsScope';
 import AppIcon from './AppIcon';
 import ActionFeedback from './ActionFeedback';
+import PrintReportChrome from './PrintReportChrome';
 import { DesignButton, DesignField, MetricCard, PageHeader, StateMessage } from './DesignSystemPrimitives';
 import styles from '../styles/WorkspaceViews.module.css';
 
@@ -102,11 +103,18 @@ export default function TransactionReportView({ token, transactionRevision = 0 }
   const summary = data.summary || {};
   const quality = summary.quality || {};
 
-  return <section className={styles.page}>
+  return <section className={styles.page} data-print-document="traffic-summary" data-print-orientation="landscape">
     <PageHeader className={styles.pageHeader} eyebrow={t('statistics.trafficEyebrow')} title={t('statistics.trafficTitle')} subtitle={t('statistics.trafficSubtitle')} actions={<>
       <DesignButton variant="primary" icon="download" onClick={exportCsv} disabled={exporting} aria-busy={exporting}>{exporting ? t('reports.exporting') : t('reports.export')}</DesignButton>
       <DesignButton icon="print" onClick={printReportPage}>{t('reports.print')}</DesignButton>
     </>} />
+    <PrintReportChrome code="RPT-3D-TRAFFIC" eyebrow={t('statistics.trafficEyebrow')} title={t('statistics.trafficTitle')} subtitle={t('statistics.trafficSubtitle')} agency={t('brand.department')} system={t('brand.system')}
+      meta={[
+        { label: t('reports.selectedRange'), value: `${range.startDate} ${range.startTime} - ${range.stopDate} ${range.stopTime}` },
+        { label: t('reports.lane'), value: range.lane || t('reports.allLanes') },
+        { label: t('statistics.snapshot'), value: data.asOf ? formatDateTime(new Date(data.asOf), lang) : t('common.loading') },
+      ]}
+      legend={[{ tone: 'success', label: t('transactions.complete') }, { tone: 'warning', label: t('overview.needsReview') }]}/>
     <ActionFeedback status={exportStatus}>{exportStatus === 'loading' ? t('reports.exporting') : exportStatus === 'error' ? t('common.updateFailed') : t('common.updated')}</ActionFeedback>
     <StatisticsScope asOf={data.asOf} granularity={range.startDate === range.stopDate ? 'hour' : 'day'} source={data.statisticsSource} />
     <div className={styles.filters}>

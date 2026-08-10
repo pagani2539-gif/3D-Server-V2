@@ -6,13 +6,18 @@
   },
     "scripts": {
         "typecheck:api": "npm --prefix api run typecheck",
+        "test:api": "npm --prefix api test",
         "build:api": "npm --prefix api run build",
         "test:compatibility": "npm --prefix api run test:compatibility",
         "test:migration-contract": "npm run build:api && node scripts/api-web-migration-contract-smoke.js",
         "test:web": "npm --prefix web test -- --runInBand",
         "build:web": "npm --prefix web run build",
         "build": "npm run build:api && npm run build:web",
-        "prod": "npm run build && npm --prefix api exec -- pm2 start pm2.yaml",
+        "preflight:production": "node api/scripts/production-preflight.js",
+        "configure:production": "node api/scripts/configure-production-env.js",
+        "smoke:production": "node api/scripts/production-smoke.js",
+        "release:verify": "npm run preflight:production && npm run test:api && npm run test:web && npm run build && npm run test:migration-contract",
+        "prod": "npm run preflight:production && npm run build && npm --prefix api exec -- pm2 start pm2.yaml --env production",
         "down": "npm --prefix api exec -- pm2 stop pm2.yaml && npm --prefix api exec -- pm2 del 3d-api && npm --prefix api exec -- pm2 del 3d-web",
         "monit": "npm --prefix api exec -- pm2 logs -f 3d-api"
     }

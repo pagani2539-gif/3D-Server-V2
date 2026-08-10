@@ -5,26 +5,30 @@ import jwt from "jsonwebtoken";
 import { environment } from "../constant/environment";
 
 const userDB = UserModel;
+const invalidPasswordHash = bcryptjs.hashSync('invalid-login-password', 8);
 
 const signIn = async (doc: any, user: any) => {
+    const result = await bcryptjs.compare(user.password, doc && doc.password || invalidPasswordHash);
+    if (!doc || !result) {
+        return {
+            status: 401,
+            message: 'signIn fail',
+            token: null,
+        };
+    }
 
-    const result = await bcryptjs.compare(user.password, doc.password);
     const token = await jwt.sign({
         id: doc._id,
         email: doc.email,
         username: doc.username,
         permission: doc.permission || 'user',
-    }, environment.JWT_SECRET, { expiresIn: "30d" });
+    }, environment.JWT_SECRET, { expiresIn: environment.JWT_EXPIRES_IN });
 
-    return (result) ? {
+    return {
         status: 200,
         message: 'signIn success',
         token: token
-    } : {
-            status: 401,
-            message: 'signIn fail',
-            token: null
-        };
+    };
 }
 
 const signUp = async (doc: any) => {
@@ -45,7 +49,7 @@ const signUp = async (doc: any) => {
         id: resultSave._id,
         email: doc.email,
         permission: doc.permission || 'user',
-    }, environment.JWT_SECRET, { expiresIn: "30d" });
+    }, environment.JWT_SECRET, { expiresIn: environment.JWT_EXPIRES_IN });
 
     return {
         status: 201,

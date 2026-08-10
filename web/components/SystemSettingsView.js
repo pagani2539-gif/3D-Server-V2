@@ -1,13 +1,11 @@
 import { useEffect, useState } from 'react';
-import { canRestartApi, fetchSystemSettings, removeDevice, restartApi, saveCentral, saveDevice, saveStation, validateDevices } from '../lib/settingsApi';
+import { canRestartApi, fetchSystemSettings, removeDevice, restartApi, saveDevice, saveStation, validateDevices } from '../lib/settingsApi';
 import { useLanguage } from '../lib/i18n';
 import AppIcon from './AppIcon';
 import { DesignButton, DesignField, PageHeader, StateMessage } from './DesignSystemPrimitives';
 import styles from '../styles/SystemSettingsView.module.css';
 import extra from '../styles/SystemSettingsExtras.module.css';
 import configStyles from '../styles/OverviewConfig.module.css';
-
-const emptyCentral = { type: 'central', name: 'central-1', url: '', username: '', password: '' };
 
 const LEGACY_CLASS_OPTIONS = [
   ['0', 'ไม่จำแนก', 'Not classified'],
@@ -49,8 +47,28 @@ function Field({ label, help, children, required = false }) {
 
 export default function SystemSettingsView({ token }) {
   const { t, lang } = useLanguage();
+  const localCopy = lang === 'th' ? {
+    title: 'ตั้งค่าระบบ 3D',
+    subtitle: 'ตั้งค่า Sensor, กล้อง LPR, กล้อง Overview, PCD และข้อมูลสถานีภายในระบบ',
+    stationHelp: 'ข้อมูลสถานีใช้สำหรับระบุแหล่งที่มาของ Transaction และแสดงใน Dashboard กับรายงาน',
+    stationCodeHelp: 'รหัสสถานีที่บันทึกพร้อม Transaction 3D',
+    stationIpHelp: 'IP ของสถานีสำหรับใช้อ้างอิงภายในระบบ 3D',
+    confirmStation: 'ยืนยันการเปลี่ยนข้อมูลสถานีสำหรับ Transaction ใหม่?',
+    stationSaved: 'บันทึกข้อมูลสถานีสำหรับระบบ 3D แล้ว',
+    laneSaved: 'บันทึกการตั้งค่าเลนแล้ว การเปลี่ยนการเชื่อมต่อมีผลหลัง API เริ่มใหม่',
+    note: 'การเปลี่ยน Sensor, กล้อง หรือ PCD จะถูกบันทึกทันที แต่ต้องเริ่ม API ใหม่เพื่อสร้างการเชื่อมต่อ Sensor ชุดใหม่',
+  } : {
+    title: '3D system settings',
+    subtitle: 'Configure Sensors, LPR cameras, Overview cameras, PCD and local station identity',
+    stationHelp: 'Station identity is stored with 3D transactions and shown in dashboards and reports',
+    stationCodeHelp: 'Station code stored with new 3D transactions',
+    stationIpHelp: 'Station IP retained as local 3D system metadata',
+    confirmStation: 'Confirm station identity for new transactions?',
+    stationSaved: '3D station identity saved',
+    laneSaved: 'Lane settings saved. Connection changes apply after the API restarts',
+    note: 'Sensor, camera and PCD changes are saved immediately, but the API must restart to create new Sensor connections',
+  };
   const [devices, setDevices] = useState([]);
-  const [central, setCentral] = useState(emptyCentral);
   const [station, setStation] = useState({ code: '', name: '', ip: '' });
   const [status, setStatus] = useState({ loading: true, saving: '', error: '', success: '' });
   const [activeTab, setActiveTab] = useState('lanes');
@@ -65,7 +83,6 @@ export default function SystemSettingsView({ token }) {
       const nextDevices = data.devices.map((item) => ({ ...item }));
       setDevices(nextDevices);
       setActiveLaneKey((current) => current && nextDevices.some((device) => getLaneKey(device) === current) ? current : getLaneKey(nextDevices[0]));
-      setCentral(data.central ? { ...data.central, password: '' } : emptyCentral);
       if (data.station) setStation({ ...data.station });
       setHasChanges(false);
       setStatus({ loading: false, saving: '', error: '', success: '' });
@@ -92,11 +109,6 @@ export default function SystemSettingsView({ token }) {
     markChanged();
   }
 
-  function updateCentral(key, value) {
-    setCentral((current) => ({ ...current, [key]: value }));
-    markChanged();
-  }
-
   function toggleDeviceArrayValue(index, key, value) {
     const device = devices[index];
     const current = normalizeStringArray(device?.[key]);
@@ -115,7 +127,7 @@ export default function SystemSettingsView({ token }) {
     const error = validateDevices(devices, index);
     if (error) { setStatus({ loading: false, saving: '', error, success: '' }); return; }
     setStatus({ loading: false, saving: `device-${index}`, error: '', success: '' });
-    try { await saveDevice(token, devices[index]); await load(); setStatus({ loading: false, saving: '', error: '', success: `${t('settings.saved')} ${t('common.lane')} ${devices[index].lane}. ${t('settings.note')}` }); }
+    try { await saveDevice(token, devices[index]); await load(); setStatus({ loading: false, saving: '', error: '', success: `${t('settings.saved')} ${t('common.lane')} ${devices[index].lane}. ${localCopy.laneSaved}` }); }
     catch (saveError) { setStatus({ loading: false, saving: '', error: saveError.message, success: '' }); }
   }
 
@@ -162,17 +174,9 @@ export default function SystemSettingsView({ token }) {
 
   async function handleStationSave(event) {
     event.preventDefault();
-    if (!window.confirm(t('settings.confirmStation'))) return;
+    if (!window.confirm(localCopy.confirmStation)) return;
     setStatus({ loading: false, saving: 'station', error: '', success: '' });
-    try { await saveStation(token, station); await load(); setStatus({ loading: false, saving: '', error: '', success: t('settings.stationSaved') }); }
-    catch (saveError) { setStatus({ loading: false, saving: '', error: saveError.message, success: '' }); }
-  }
-
-  async function handleCentralSave(event) {
-    event.preventDefault();
-    if (!window.confirm(t('settings.confirmCentral'))) return;
-    setStatus({ loading: false, saving: 'central', error: '', success: '' });
-    try { await saveCentral(token, central); await load(); setStatus({ loading: false, saving: '', error: '', success: t('settings.centralSaved') }); }
+    try { await saveStation(token, station); await load(); setStatus({ loading: false, saving: '', error: '', success: localCopy.stationSaved }); }
     catch (saveError) { setStatus({ loading: false, saving: '', error: saveError.message, success: '' }); }
   }
 
@@ -197,42 +201,27 @@ export default function SystemSettingsView({ token }) {
   const index = selectedLaneIndex;
 
   return <section className={styles.page} aria-busy={status.loading}>
-    <PageHeader className={styles.header} eyebrow={t('settings.eyebrow')} title={t('settings.title')} subtitle={t('settings.subtitle')} actions={<DesignButton variant="primary" icon="refresh" onClick={handleReload} disabled={status.loading} aria-busy={status.loading}>{status.loading ? t('common.loading') : t('settings.reload')}</DesignButton>} />
+    <PageHeader className={styles.header} eyebrow={t('settings.eyebrow')} title={localCopy.title} subtitle={localCopy.subtitle} actions={<DesignButton variant="primary" icon="refresh" onClick={handleReload} disabled={status.loading} aria-busy={status.loading}>{status.loading ? t('common.loading') : t('settings.reload')}</DesignButton>} />
     {status.error && <StateMessage kind="error" icon="circleX" title={t('common.dataError')}>{status.error}</StateMessage>}
     {status.success && <StateMessage kind="success" icon="circleCheck" title={t('common.complete')}>{status.success}</StateMessage>}
     {status.loading && <div className={extra.loading} role="status" aria-live="polite"><AppIcon name="refresh" size={15}/>{t('settings.loadingSettings')}</div>}
     {hasChanges && <div className={extra.unsaved} role="status" aria-live="polite"><AppIcon name="alertTriangle" size={15}/><span>{t('settings.unsavedChanges')}</span></div>}
 
-    <nav className={`${styles.tabs} ${extra.accessibleTabs}`} aria-label={t('settings.title')} role="tablist">
+    <nav className={`${styles.tabs} ${extra.accessibleTabs}`} aria-label={localCopy.title} role="tablist">
       <button id="settings-tab-lanes" type="button" role="tab" aria-controls="settings-panel-lanes" aria-selected={activeTab === 'lanes'} className={activeTab === 'lanes' ? styles.tabActive : ''} onClick={() => setActiveTab('lanes')}><AppIcon name="truck" size={16}/>{t('settings.laneManagement')}</button>
       <button id="settings-tab-station" type="button" role="tab" aria-controls="settings-panel-station" aria-selected={activeTab === 'station'} className={activeTab === 'station' ? styles.tabActive : ''} onClick={() => setActiveTab('station')}><AppIcon name="settings" size={16}/>{t('settings.stationInfo')}</button>
-      <button id="settings-tab-central" type="button" role="tab" aria-controls="settings-panel-central" aria-selected={activeTab === 'central'} className={activeTab === 'central' ? styles.tabActive : ''} onClick={() => setActiveTab('central')}><AppIcon name="send" size={16}/>{t('settings.centralTitle')}</button>
     </nav>
 
-    {activeTab === 'station' && <article id="settings-panel-station" className={styles.section} role="tabpanel" aria-labelledby="settings-tab-station"><div className={styles.sectionTitle}><div><span>{t('settings.stationIdentity')}</span><h2>{t('settings.stationInfo')}</h2><p>{t('settings.stationHelp')}</p></div><b className={styles.configured}>{t('settings.realValue')}</b></div>
+    {activeTab === 'station' && <article id="settings-panel-station" className={styles.section} role="tabpanel" aria-labelledby="settings-tab-station"><div className={styles.sectionTitle}><div><span>{t('settings.stationIdentity')}</span><h2>{t('settings.stationInfo')}</h2><p>{localCopy.stationHelp}</p></div><b className={styles.configured}>{t('settings.realValue')}</b></div>
       <form className={styles.formGrid} onSubmit={handleStationSave}>
         <div className={`${extra.formGroup} ${extra.compactGroup}`}>
-          <div className={extra.groupHeading}><div><span>{t('settings.stationInfo')}</span><small>{t('settings.stationHelp')}</small></div></div>
-        <Field required label={t('settings.stationCode')} help={t('settings.stationCodeHelp')}><input required value={station.code || ''} onChange={(e) => updateStation('code', e.target.value)}/></Field>
+          <div className={extra.groupHeading}><div><span>{t('settings.stationInfo')}</span><small>{localCopy.stationHelp}</small></div></div>
+        <Field required label={t('settings.stationCode')} help={localCopy.stationCodeHelp}><input required value={station.code || ''} onChange={(e) => updateStation('code', e.target.value)}/></Field>
         <Field required label={t('settings.stationName')} help={t('settings.stationNameHelp')}><input required value={station.name || ''} onChange={(e) => updateStation('name', e.target.value)}/></Field>
-        <Field label={t('settings.stationIp')} help={t('settings.stationIpHelp')}><input placeholder={t('settings.exampleIp')} value={station.ip || ''} onChange={(e) => updateStation('ip', e.target.value)}/></Field>
+        <Field label={t('settings.stationIp')} help={localCopy.stationIpHelp}><input placeholder={t('settings.exampleIp')} value={station.ip || ''} onChange={(e) => updateStation('ip', e.target.value)}/></Field>
         <div className={extra.readOnlyReference}><span>{t('settings.ocrEngine')}</span><strong>—</strong><small>{t('settings.ocrHelp')}</small></div>
         </div>
         <div className={styles.actions}><DesignButton type="submit" variant="primary" icon="save" disabled={status.saving === 'station'} aria-busy={status.saving === 'station'}>{status.saving === 'station' ? t('settings.saving') : t('settings.saveStation')}</DesignButton></div>
-      </form>
-    </article>}
-
-    {activeTab === 'central' && <article id="settings-panel-central" className={styles.section} role="tabpanel" aria-labelledby="settings-tab-central"><div className={styles.sectionTitle}><div><span>{t('settings.central')}</span><h2>{t('settings.centralTitle')}</h2><p>{t('settings.centralHelp')}</p></div><b className={central._id ? styles.configured : styles.missing}>{central._id ? t('settings.configured') : t('settings.missingConfig')}</b></div>
-      {!central._id && <div className={styles.warning}><AppIcon name="alertTriangle" size={16}/><span>{t('settings.centralWarning')}</span></div>}
-      <form className={styles.formGrid} onSubmit={handleCentralSave}>
-        <div className={`${extra.formGroup} ${extra.compactGroup}`}>
-          <div className={extra.groupHeading}><div><span>{t('settings.centralTitle')}</span><small>{t('settings.centralHelp')}</small></div></div>
-        <Field label={t('settings.connectionName')} help={t('settings.connectionNameHelp')}><input value={central.name} onChange={(e) => updateCentral('name', e.target.value)}/></Field>
-        <Field required label={t('settings.centralUrl')} help={t('settings.centralUrlHelp')}><input type="url" required placeholder="http://10.x.x.x:port/path" value={central.url} onChange={(e) => updateCentral('url', e.target.value)}/></Field>
-        <Field label={t('settings.username')} help={t('settings.usernameHelp')}><input autoComplete="off" value={central.username} onChange={(e) => updateCentral('username', e.target.value)}/></Field>
-        <Field label={t('settings.password')} help={t('settings.passwordHelp')}><input type="password" autoComplete="new-password" value={central.password} onChange={(e) => updateCentral('password', e.target.value)}/></Field>
-        </div>
-        <div className={styles.actions}><DesignButton type="submit" variant="primary" icon="save" disabled={status.saving === 'central'} aria-busy={status.saving === 'central'}>{status.saving === 'central' ? t('settings.saving') : t('settings.saveCentral')}</DesignButton></div>
       </form>
     </article>}
 
@@ -300,7 +289,7 @@ export default function SystemSettingsView({ token }) {
         <div className={`${styles.actions} ${extra.multiActions}`}><DesignButton variant="danger" icon={device._id ? 'trash' : 'close'} onClick={() => handleDeviceRemove(index)} disabled={Boolean(status.saving)} aria-busy={status.saving === `remove-${index}`}>{device._id ? t('settings.remove') : t('settings.cancelLane')}</DesignButton><DesignButton variant="primary" icon="save" onClick={() => handleDeviceSave(index)} disabled={Boolean(status.saving)} aria-busy={status.saving === `device-${index}`}>{status.saving === `device-${index}` ? t('settings.saving') : `${t('settings.save')} ${t('common.lane')} ${device.lane}`}</DesignButton>{restartAllowed && <DesignButton icon="refresh" onClick={() => handleDeviceSaveAndRestart(index)} disabled={Boolean(status.saving)} aria-busy={status.saving === 'restart-api'} aria-describedby="restart-api-note">{status.saving === 'restart-api' ? t('settings.restartingApi') : t('settings.saveAndRestart')}</DesignButton>}</div>
       </div>
     </article>}
-    <div id="restart-api-note" className={styles.restartNote}><AppIcon name="info" size={16}/><div><strong>{t('settings.noteTitle')}</strong><span>{t('settings.note')}</span>{restartAllowed && <span>{t('settings.restartHelp')}</span>}</div></div>
+    <div id="restart-api-note" className={styles.restartNote}><AppIcon name="info" size={16}/><div><strong>{t('settings.noteTitle')}</strong><span>{localCopy.note}</span>{restartAllowed && <span>{t('settings.restartHelp')}</span>}</div></div>
     </div>}
   </section>;
 }

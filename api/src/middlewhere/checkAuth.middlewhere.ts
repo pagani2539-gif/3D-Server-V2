@@ -2,14 +2,6 @@
 // import { Request, Response, NextFunction } from "express";
 import { AuthenticationService } from "../service/authentication.service";
 
-const checkAuth = (_req: any, res: any, next: any) => {
-    try {
-        next();
-    } catch (error) {
-        return res.status(401).json({ message: 'Authentication failed' });
-    }
-}
-
 const checkBasicAuth = (req: any, res: any, next: any) => {
 
     const headers = req.headers;
@@ -54,16 +46,17 @@ const checkToken = async (req: any, res: any, next: any) => {
 }
 
 const checkAdmin = (req: any, res: any, next: any) => {
-    const username = String(req.userData && req.userData.username || '').trim().toLowerCase();
     const permission = String(req.userData && req.userData.permission || '').trim().toLowerCase();
-    if (username === 'admin' || ['admin', 'administrator', 'superadmin'].indexOf(permission) >= 0) {
+    if (['admin', 'administrator', 'superadmin'].indexOf(permission) >= 0) {
         return next();
     }
     return res.status(403).json({ message: 'Administrator permission required' });
 }
 
 export const MiddleWhere = {
-    checkAuth: checkAuth,
+    // Keep the legacy middleware name so active route definitions and URLs do
+    // not change, but enforce the same verified Bearer token as new routes.
+    checkAuth: checkToken,
     checkBasicAuth: checkBasicAuth,
     checkToken: checkToken,
     checkAdmin: checkAdmin,

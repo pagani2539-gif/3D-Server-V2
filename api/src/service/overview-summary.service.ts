@@ -252,7 +252,7 @@ const getOverviewSummary = async (doc: any) => {
  * Additive contract for the redesigned Overview screen.
  * Keep getOverviewSummary unchanged because the legacy client consumes its
  * response shape. This adapter gives the new client stable semantic sections
- * without changing Sensor, FTP, Socket.IO or WIM behavior.
+ * without changing Sensor TCP/XML, PCD HTTP, or Socket.IO behavior.
  */
 const getOverviewDashboardSummary = async (doc: any) => {
     const summary = await getOverviewSummary(doc);

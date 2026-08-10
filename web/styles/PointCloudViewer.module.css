@@ -537,3 +537,96 @@
 .message,
 .fallback,
 .controlNotice { font-size: var(--ds-font-size-body-sm); }
+
+/* Point-cloud imagery is a theme-independent technical surface. This keeps
+   the renderer palette stable while the surrounding application theme moves
+   between light and dark. Screen scoping preserves the print treatment. */
+@media screen {
+  .viewer {
+    color: var(--ds-color-tech-foreground);
+    border-color: var(--ds-realtime-border);
+  }
+
+  .viewerControls {
+    border-bottom-color: var(--ds-color-tech-border);
+    background: var(--ds-color-tech-surface) !important;
+  }
+
+  .modeGroup,
+  .presetGroup,
+  .sideGroup {
+    border-right-color: var(--ds-color-tech-border);
+  }
+
+  .viewerControls button,
+  .backControl {
+    color: var(--ds-color-tech-foreground) !important;
+    border-color: var(--ds-color-tech-border) !important;
+    background: var(--ds-color-tech-surface-muted) !important;
+  }
+
+  .viewerControls button:hover:not(:disabled),
+  .backControl:hover:not(:disabled) {
+    color: #dff8ff !important;
+    border-color: var(--ds-color-brand-cyan-muted) !important;
+    background: #12354d !important;
+  }
+
+  .viewerControls button.activeControl {
+    color: var(--hc-night-on-primary) !important;
+    border-color: var(--ds-color-brand-cyan) !important;
+    background: var(--ds-color-brand-cyan) !important;
+    box-shadow: inset 0 -2px #4da7c6;
+  }
+
+  .frame,
+  .staticFrame,
+  .frame:fullscreen {
+    background: var(--ds-realtime-media-surface) !important;
+  }
+
+  .staticLegend,
+  .fallback,
+  .rendererBadge,
+  .heightLegend,
+  .pointCount,
+  .directionHint,
+  .interactionHint,
+  .controlNotice {
+    color: var(--ds-color-tech-foreground);
+    border-color: var(--ds-color-tech-border);
+    background: rgb(5 13 24 / .9);
+    box-shadow: 0 8px 24px rgb(0 0 0 / .3);
+  }
+
+  .staticLegend strong,
+  .staticLegendScale span,
+  .heightLegend b,
+  .pointCount,
+  .directionHint span,
+  .controlNotice {
+    color: var(--ds-color-tech-foreground);
+  }
+
+  .heightLegend small,
+  .directionHint b,
+  .interactionHint {
+    color: var(--ds-color-tech-muted);
+  }
+
+  .open3dButton {
+    color: var(--ds-color-tech-foreground);
+    border-color: var(--ds-color-tech-border);
+    background: rgb(5 13 24 / .88);
+  }
+
+  .open3dButton:hover {
+    color: var(--hc-night-on-primary);
+    border-color: var(--ds-color-brand-cyan);
+    background: var(--ds-color-brand-cyan);
+  }
+
+  .frame:focus-visible {
+    outline-color: var(--ds-color-brand-cyan);
+  }
+}

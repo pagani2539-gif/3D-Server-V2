@@ -119,13 +119,13 @@
 }
 
 .listHeader > div + button {
-  color: var(--ds-color-surface);
+  color: var(--ds-color-on-primary);
   border-color: var(--ds-color-primary);
   background: var(--ds-color-primary);
 }
 
 .listHeader > div + button:hover:not(:disabled) {
-  color: var(--ds-color-surface);
+  color: var(--ds-color-on-primary);
   border-color: var(--ds-color-primary-hover);
   background: var(--ds-color-primary-hover);
 }
@@ -137,7 +137,7 @@
 }
 
 .dangerButton:hover:not(:disabled) {
-  color: var(--ds-color-surface);
+  color: var(--ds-color-on-error);
   border-color: var(--ds-color-status-error);
   background: var(--ds-color-status-error);
 }
@@ -147,7 +147,7 @@
   background: var(--ds-color-status-warning-bg);
 }
 .multiActions .restartButton:hover:not(:disabled) {
-  color: var(--ds-color-surface);
+  color: var(--ds-color-on-warning);
   border-color: var(--ds-color-status-warning);
   background: var(--ds-color-status-warning);
 }

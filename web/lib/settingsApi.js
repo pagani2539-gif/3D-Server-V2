@@ -1,3 +1,5 @@
+import { notifyAuthExpired } from './authSession';
+
 const API_URL = process.env.NEXT_PUBLIC_API_URL || '/backend';
 
 function headers(token) {
@@ -25,7 +27,7 @@ async function request(path, options, token) {
   if (response.status === 401) {
     const error = new Error(payload?.description || payload?.message || 'Authentication expired');
     error.status = 401;
-    if (typeof window !== 'undefined') window.dispatchEvent(new Event('3d-auth-expired'));
+    notifyAuthExpired();
     throw error;
   }
   if (!response.ok) throw new Error(payload?.description || payload?.message || `Request failed (${response.status})`);
@@ -33,16 +35,18 @@ async function request(path, options, token) {
 }
 
 export async function fetchSystemSettings(token, signal) {
-  const [devices, central, station] = await Promise.all([
+  const [devices, station] = await Promise.all([
     request('/setting-device/getAll', { method: 'GET', signal }, token),
-    request('/setting-third-party/getByType?type=central', { method: 'GET', signal }, token),
-    request('/parking/get-first', { method: 'GET', signal }, token),
+    fetchStationConfig(token, signal),
   ]);
   return {
     devices: Array.isArray(devices) ? devices : [],
-    central: Array.isArray(central) && central.length ? central[0] : null,
     station: station || null,
   };
+}
+
+export async function fetchStationConfig(token, signal) {
+  return request('/station-config', { method: 'GET', signal, cache: 'no-store' }, token);
 }
 
 function normalizeConfiguredLanes(devices) {
@@ -132,21 +136,12 @@ export async function removeDevice(token, id) {
 }
 
 export async function saveStation(token, station) {
-  if (!station?._id) throw new Error('ไม่พบข้อมูลสถานีในฐานข้อมูล');
   if (!String(station.code || '').trim()) throw new Error('กรุณาระบุรหัสสถานี');
   if (!String(station.name || '').trim()) throw new Error('กรุณาระบุชื่อสถานี');
   const body = {
-    _id: station._id, code: String(station.code).trim(), name: String(station.name).trim(), ip: String(station.ip || '').trim(),
-    status: station.status !== false, proviceCode: station.proviceCode || '', empty: Number(station.empty || 0),
-    parking: Number(station.parking || 0), reserve: Number(station.reserve || 0), disconnect: Number(station.disconnect || 0),
+    code: String(station.code).trim(),
+    name: String(station.name).trim(),
+    ip: String(station.ip || '').trim(),
   };
-  return request('/parking/update', { method: 'POST', body: JSON.stringify(body) }, token);
-}
-
-export async function saveCentral(token, central) {
-  const url = String(central.url || '').trim();
-  try { new URL(url); } catch (_) { throw new Error('WIM / Central URL ไม่ถูกต้อง'); }
-  const body = { ...(central._id ? { id: central._id } : {}), type: 'central', name: central.name || 'central-1', url, username: central.username || '' };
-  if (!central._id || central.password) body.password = central.password || '';
-  return request('/setting-third-party/' + (central._id ? 'update' : 'add'), { method: central._id ? 'POST' : 'PUT', body: JSON.stringify(body) }, token);
+  return request('/station-config', { method: 'PUT', body: JSON.stringify(body) }, token);
 }

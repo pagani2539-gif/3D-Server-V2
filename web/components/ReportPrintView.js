@@ -5,6 +5,7 @@ import { formatNumber, useLanguage } from '../lib/i18n';
 import { DesignButton, DesignField, PageHeader, StateMessage } from './DesignSystemPrimitives';
 import VehicleTransactionTable from './VehicleTransactionTable';
 import TransactionDetailDialog, { buildTransactionStages } from './TransactionDetailDialog';
+import PrintReportChrome from './PrintReportChrome';
 import styles from '../styles/ReportPrintView.module.css';
 
 const DEFAULT_RANGE = {
@@ -123,7 +124,7 @@ export default function ReportPrintView({ token, onBack }) {
     runSearch(nextRange);
   }
 
-  return <section className={styles.workspace}>
+  return <section className={styles.workspace} data-print-document="prepared-transaction-report" data-print-orientation="landscape">
     <div className={styles.screenOnly}>
       <PageHeader
         className={styles.pageHeader}
@@ -161,6 +162,13 @@ export default function ReportPrintView({ token, onBack }) {
 
     {!state.loading && !state.error && rows.length > 0 && <div className={styles.printOutput}>
       <section className={styles.tableSection}>
+        <PrintReportChrome code="RPT-3D-PREPARED" eyebrow={t('reports.printEyebrow')} title={t('reports.printTitle')} subtitle={t('reports.printSubtitle')} agency={t('brand.department')} system={t('brand.system')}
+          meta={[
+            { label: t('reports.selectedRange'), value: `${range.startDate} ${range.startTime} - ${range.stopDate} ${range.stopTime}` },
+            { label: t('reports.lane'), value: range.lane || t('reports.allLanes') },
+            { label: t('reports.records'), value: formatNumber(rows.length, lang) },
+          ]}
+          legend={[{ tone: 'success', label: t('transactions.complete') }, { tone: 'warning', label: t('transactions.needsReview') }]}/>
         <div className={styles.printHeading}><span>{t('reports.printTable')}</span><h2>{t('statistics.trafficTitle')}</h2><p>{range.startDate} {range.startTime} — {range.stopDate} {range.stopTime}</p></div>
         <VehicleTransactionTable rows={rows} onRowClick={setSelected} ariaLabel={t('transactions.caption')} />
       </section>

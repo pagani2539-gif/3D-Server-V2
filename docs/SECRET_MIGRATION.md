@@ -13,8 +13,9 @@ No real credential values belong in this file, `.env.example`, or source code.
 
 ## Migration order
 
-1. Create a long random `JWT_SECRET`.
-2. Put the new values in the production environment/secret store or the
+1. Optionally create a long random `JWT_SECRET`; when blank, the application
+   creates a persistent random value under the ignored `.runtime/secrets/` path.
+2. Put any explicitly managed values in the production environment/secret store or the
    untracked repository-root `.env` used by the API process. Do not paste them
    into Git, chat, or `pm2.yaml`.
 3. Build the API and verify it starts without `[secret-config] Missing` errors.
@@ -22,18 +23,18 @@ No real credential values belong in this file, `.env.example`, or source code.
 5. Treat existing JWTs as invalid after the JWT secret cutover; users must log
    in again.
 
-JWT is required at startup in production. Local development uses a safe
-development-only fallback when `JWT_SECRET` is not provided. Basic Auth values
-are required only when the protected account creation endpoint is used.
+Production JWT material is generated automatically when not explicitly managed.
+Local development uses a development-only fallback. Basic Auth values are
+required only when the protected account creation endpoint is used.
 
 During migration, `JWT_KEY` is accepted as a temporary compatibility fallback
 when `JWT_SECRET` has not yet been configured. Replace it with `JWT_SECRET`
 before the next security rotation.
 
-Production never creates a default `admin / 1234` account and never uses
-`1234` as a default Basic Auth or sensor/third-party password. For local
-development only, set `NODE_ENV=development` and `DEV_SEED_ADMIN=true` to
-create `admin / 1234` when that username does not already exist. The seed does
-not overwrite an existing user. Create production administrators and change
-their passwords through the supported user-management flow, and provide Basic
-Auth credentials through the environment.
+On an empty production database, the application creates `admin` with a random
+password stored in `.runtime/bootstrap/initial-admin.txt`. Change it after the
+first login and delete the credential file. Existing users are never modified.
+
+For local development only, `DEV_SEED_ADMIN=true` requires an explicit
+`DEV_ADMIN_PASSWORD` containing at least eight characters. Development seed and
+Basic Auth credentials never have a hardcoded password fallback.

@@ -9,22 +9,16 @@ import { environment } from "../constant/environment";
 const getAll = async (keyword = '', pageSize = 10, pageIndex = 1) => {
 
     const partition = await partitionDocument(pageSize, pageIndex);
-    console.log('keyword', keyword);
-    console.log('partition', JSON.stringify(partition));
-
     let docTotal = await UserModel.countDocuments();
-    console.log('docTotal', docTotal);
 
     let docResultTotal = await UserModel
     .find({ email: { $regex: '.*' + keyword + '.*' } })
     .countDocuments();
-    console.log('docResultTotal', docResultTotal);
-
     const data = await UserModel
-        .find({ email: { $regex: '.*' + keyword + '.*' } })
-        .skip(partition.start)
-        .limit(partition.pageSize);
-    console.log('data', data);
+    .find({ email: { $regex: '.*' + keyword + '.*' } })
+    .select({ password: 0, tokens: 0 })
+    .skip(partition.start)
+    .limit(partition.pageSize);
 
 
 
@@ -34,7 +28,7 @@ const getAll = async (keyword = '', pageSize = 10, pageIndex = 1) => {
 }
 
 const get = async (id: any) => {
-    const result = await UserModel.findById(id)
+    const result = await UserModel.findById(id).select({ password: 0, tokens: 0 })
     return result;
 }
 
@@ -44,6 +38,7 @@ const add = async (doc: any) => {
     const userModel = new UserModel({
         _id: new mongoose.Types.ObjectId(),
         email: doc.email,
+        username: doc.username,
         permission: doc.permission,
         password: _password,
     });

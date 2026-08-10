@@ -21,38 +21,29 @@ const serverSource = read(path.join(sourceRoot, 'server.ts'));
 const socketSource = read(path.join(sourceRoot, 'feature', 'transit-data.feature.ts'));
 const sensorServiceSource = read(path.join(sourceRoot, 'service', 'sensor3d.service.ts'));
 const pcdHttpSource = read(path.join(sourceRoot, 'service', 'pcd-http.service.ts'));
+const authMiddlewareSource = read(path.join(sourceRoot, 'middlewhere', 'checkAuth.middlewhere.ts'));
 const pm2Source = read(path.join(repositoryRoot, 'pm2.yaml'));
+const rootPackage = JSON.parse(read(path.join(repositoryRoot, 'package.json')));
 const webPackage = JSON.parse(read(path.join(webRoot, 'package.json')));
 
 const mountedRoutes = unique(
   Array.from(indexSource.matchAll(/app\.use\(\s*['"]([^'"]+)['"]/g), (match) => match[1])
 ).sort();
 const expectedMountedRoutes = [
-  '/address',
   '/api',
   '/auth',
-  '/category',
-  '/contact',
-  '/content',
-  '/counter',
   '/file',
+  '/operations',
   '/overview-snapshot',
-  '/parking',
-  '/product',
-  '/provice',
   '/public',
-  '/report',
   '/report-3d',
-  '/sensor',
   '/sensor-3d',
-  '/setting',
   '/setting-device',
-  '/setting-third-party',
-  '/slide',
+  '/station-config',
   '/system',
   '/user',
 ].sort();
-assert.deepStrictEqual(mountedRoutes, expectedMountedRoutes, 'Mounted HTTP route prefixes changed');
+assert.deepStrictEqual(mountedRoutes, expectedMountedRoutes, '3D-only mounted HTTP route prefixes changed');
 
 assert.ok(/const PORT = 3210\b/.test(serverSource), 'API port changed from 3210');
 assert.ok(/name\s*:\s*['"]3d-api['"]/.test(pm2Source), 'PM2 API process name changed');
@@ -60,6 +51,13 @@ assert.ok(/name\s*:\s*['"]3d-web['"]/.test(pm2Source), 'PM2 Web process name cha
 assert.ok(/start -p 3220/.test(pm2Source), 'Web production port changed from 3220');
 assert.ok(String(webPackage.scripts.dev).includes('-p 3221'), 'Web development port changed from 3221');
 assert.ok(String(webPackage.scripts.start).includes('-p 3220'), 'Web start port changed from 3220');
+assert.ok(String(rootPackage.scripts.prod).includes('preflight:production'), 'Production start must run the release preflight');
+assert.ok(String(rootPackage.scripts.prod).includes('--env production'), 'Production start must select PM2 production environment');
+assert.ok(!indexSource.includes('cors({ origin: true })'), 'Production API must not reflect every CORS origin');
+assert.ok(authMiddlewareSource.includes('checkAuth: checkToken'), 'Legacy checkAuth name must verify JWT');
+assert.ok(socketSource.includes('socketIo.use('), 'Socket.IO handshake authentication is missing');
+assert.ok(serverSource.indexOf('await DeploymentPreflightService.run()') < serverSource.indexOf('await listen()'), 'Deployment preflight must finish before the API listens');
+assert.ok(serverSource.indexOf('await database') < serverSource.indexOf('await listen()'), 'MongoDB connection must finish before the API listens');
 
 const socketEvents = unique(
   Array.from(socketSource.matchAll(/\.emit\(\s*['"]([^'"]+)['"]/g), (match) => match[1])
@@ -70,38 +68,17 @@ assert.deepStrictEqual(
   'Socket.IO event names changed'
 );
 
-const wimFunction = sensorServiceSource.slice(
-  sensorServiceSource.indexOf('const saveDatatoMainServer'),
-  sensorServiceSource.indexOf('// Function S3D-08')
-);
-const expectedWimMappings = {
-  Id: "data['id']",
-  pcdImg: "data['pathPCDImage']",
-  lpr: "data['pathImage']",
-  licensePlateNumber: "data['license_plate']",
-  licensePlateProvince: "data['province']",
-  lane: "data['lane']",
-  vehicleType: "data['typeCar']",
-  width: "data['width']",
-  height: "data['hight']",
-  length: "data['long']",
-  stationId: "data['stationId']",
-  stationIp: "data['stationIp']",
-};
-for (const [field, expression] of Object.entries(expectedWimMappings)) {
-  assert.ok(
-    wimFunction.includes(`${field}: ${expression}`),
-    `WIM mapping changed for ${field}`
-  );
+for (const forbidden of [
+  'saveDatatoMainServer',
+  'trigerToParking',
+  'SettingThirdPartyService',
+  'StatusService.trickPacking',
+  'wimDeliveryState',
+]) {
+  assert.ok(!sensorServiceSource.includes(forbidden), `Retired outbound integration remains in Sensor3DService: ${forbidden}`);
 }
-assert.ok(
-  /timeStamp:\s*moment\(data\['timestamp'\]\)\.toDate\(\)\.getTime\(\)/.test(wimFunction),
-  'WIM timestamp mapping or millisecond conversion changed'
-);
-assert.ok(
-  /HttpService\.post\(`\$\{element\.url\}`,\s*params,\s*\{\}\)/.test(wimFunction),
-  'WIM POST destination call changed'
-);
+assert.ok(!socketSource.includes('saveDatatoMainServer'), 'Transaction stream must not send data to WIM/Central');
+assert.ok(!socketSource.includes('trigerToParking'), 'Transaction stream must not send data to Parking');
 
 assert.ok(
   pcdHttpSource.includes('export const PCDHttpService = { fetchExactPCD };'),
@@ -139,7 +116,6 @@ assert.strictEqual(
 );
 
 for (const asset of [
-  ['json', 'provice.json'],
   ['image', 'logo.jpg'],
   ['pdf-template', 'transaction.html'],
   ['xml', 'begin.xml'],
@@ -158,7 +134,13 @@ console.log(JSON.stringify({
   contracts: {
     mountedRouteCount: mountedRoutes.length,
     socketEvents,
-    wimFields: [...Object.keys(expectedWimMappings), 'timeStamp'],
+    outboundBusinessIntegrations: [],
+    security: {
+      authenticatedHttp: true,
+      authenticatedSocket: true,
+      restrictedCors: true,
+      failFastStartup: true,
+    },
     apiPort: 3210,
     webPort: 3220,
     webDevPort: 3221,

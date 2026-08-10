@@ -15,7 +15,7 @@ const add = async (req:Request,res:Response)=>{
         return res.status(400).json({"message":validate.message});
     }
 
-    const checkUsername = await AuthenticationService.checkEmail(user.email);
+    const checkUsername = await AuthenticationService.checkUsername(user.username);
     if (checkUsername) {
         return HandleErrorTemplate(res, 409, 'Username SignUp Arleady');
     }
@@ -55,7 +55,7 @@ const getAll = async (req:Request,res:Response)=>{
 }
 
 const get = async (req:Request,res:Response)=>{
-    const id = req.params.id;
+    const id = req.params.id || req.query.id;
     try {
         const result = await UsersService.get(id);
         return res.status(200).json(result);        
@@ -65,7 +65,7 @@ const get = async (req:Request,res:Response)=>{
 }
 
 const changePassword = async (req:Request,res:Response)=>{
-    const userData:any = await AuthenticationService.getUserByToken(req);
+    const userData:any = (req as any).userData;
     if(!userData){
         return res.status(400).json({"message":'token fail'});
     }
@@ -96,7 +96,7 @@ const changePassword = async (req:Request,res:Response)=>{
 }
 
 const remove = async (req:Request,res:Response)=>{
-    const id = req.params.id;
+    const id = req.params.id || req.query.id;
     try {
         const result = await UsersService.remove(id);
         return res.status(200).json(result);        

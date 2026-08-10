@@ -2,6 +2,7 @@ import mongoose from "mongoose";
 
 export interface Transaction3D  {
     _id?: string,
+    eventKey?: string,
     id_vehicle:String,
     pathPCD: string,
     pathPCDImage: string,
@@ -34,6 +35,17 @@ export interface Transaction3D  {
     hight: number,
     stamp: Date,
     timestamp?: Date,
+    gap?: number,
+    headway?: number,
+    occupancy?: number,
+    reflectivityIndex?: number,
+    reflectivityPosition?: number,
+    sensorPosition?: string,
+    sensorWrongWay?: boolean,
+    stopAndGo?: boolean,
+    heightAlarm?: boolean,
+    axleCount?: number,
+    sensorAttributes?: { [key: string]: string },
 }
 
 export interface Sensor3D  {
@@ -83,6 +95,7 @@ export interface TransitEnd {
 
 export const Transaction3DSchema = new mongoose.Schema({
     id: mongoose.Schema.Types.ObjectId,
+    eventKey: { type: String, select: false },
     id_vehicle:{type:String},
     pathPCD: { type: String },
     pathPCDImage: { type: String },
@@ -115,11 +128,19 @@ export const Transaction3DSchema = new mongoose.Schema({
     width: { type: Number },
     long: { type: Number },
     hight: { type: Number },
+    gap: { type: Number },
+    headway: { type: Number },
+    occupancy: { type: Number },
+    reflectivityIndex: { type: Number },
+    reflectivityPosition: { type: Number },
+    sensorPosition: { type: String },
+    sensorWrongWay: { type: Boolean },
+    stopAndGo: { type: Boolean },
+    heightAlarm: { type: Boolean },
+    axleCount: { type: Number },
+    sensorAttributes: { type: mongoose.Schema.Types.Mixed, select: false },
     stamp: { type: Date, required: true, default: new Date },
     timestamp: { type: Date, required: true, default: new Date,index: true  },
-    // Internal delivery guard; excluded from normal API payloads.
-    wimDeliveryState: { type: String, select: false },
-    wimDeliveryAt: { type: Date, select: false },
 })
 
 // Report queries commonly constrain Lane/type and sort within a time window.
@@ -127,6 +148,7 @@ export const Transaction3DSchema = new mongoose.Schema({
 // verified compound indexes for the filtered report paths.
 Transaction3DSchema.index({ lane: 1, timestamp: -1 });
 Transaction3DSchema.index({ typeCar: 1, timestamp: -1 });
+Transaction3DSchema.index({ eventKey: 1 }, { unique: true, sparse: true, name: 'uidx_transaction_event_key', background: true });
 
 export const Transaction3DModel = mongoose.model('transaction_3ds',Transaction3DSchema);
 

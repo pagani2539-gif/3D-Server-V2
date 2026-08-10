@@ -6,8 +6,7 @@ node_modules/
 .codex/
 
 # Local environment and credentials
-.env
-.env.*
+.env*
 !.env.example
 web/.env.local
 
@@ -28,12 +27,16 @@ uploads/
 dump/
 backup/
 .tmp/
+tmp/
+output/
+.runtime/
 
 # Logs and local files
 *.log
 logs.text
 .npm-cache/
 runtime-logs/
+docs/runtime-analysis/*.json
 three-d-only/artifacts/
 
 # OS/editor files

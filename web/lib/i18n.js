@@ -23,11 +23,12 @@ const translations = {
     login: {
       eyebrow: 'สำนักงานควบคุมน้ำหนักยานพาหนะ กรมทางหลวง', title: 'ยินดีต้อนรับ',
       subtitle: 'เข้าสู่ระบบเพื่อดูข้อมูลการตรวจวัดแบบเรียลไทม์', username: 'ชื่อผู้ใช้งาน', password: 'รหัสผ่าน',
-      usernamePlaceholder: 'กรอกชื่อผู้ใช้งาน', passwordPlaceholder: 'กรอกรหัสผ่าน', remember: 'จดจำการเข้าสู่ระบบ',
+      usernamePlaceholder: 'กรอกชื่อผู้ใช้งาน', passwordPlaceholder: 'กรอกรหัสผ่าน', remember: 'จดจำอุปกรณ์นี้', rememberHint: 'คงการเข้าสู่ระบบไว้หลังปิดเบราว์เซอร์',
       submit: 'เข้าสู่ระบบ', authenticating: 'กำลังตรวจสอบ…',
-      required: 'กรุณากรอกชื่อผู้ใช้งานและรหัสผ่าน', invalid: 'ชื่อผู้ใช้งานหรือรหัสผ่านไม่ถูกต้อง',
-      unavailable: 'ไม่สามารถเชื่อมต่อระบบได้ กรุณาลองใหม่อีกครั้ง', secure: 'การเชื่อมต่อสำหรับเจ้าหน้าที่ที่ได้รับอนุญาตเท่านั้น',
-      showPassword: 'แสดงรหัสผ่าน', hidePassword: 'ซ่อนรหัสผ่าน', copyright: '© 2026 กรมทางหลวง สงวนลิขสิทธิ์',
+      required: 'กรุณากรอกชื่อผู้ใช้งานและรหัสผ่าน', usernameRequired: 'กรุณากรอกชื่อผู้ใช้งาน', passwordRequired: 'กรุณากรอกรหัสผ่าน', invalid: 'ชื่อผู้ใช้งานหรือรหัสผ่านไม่ถูกต้อง',
+      rateLimit: 'ลองเข้าสู่ระบบหลายครั้งเกินไป กรุณารอสักครู่แล้วลองใหม่', unavailable: 'ไม่สามารถเชื่อมต่อระบบได้ กรุณาลองใหม่อีกครั้ง', timeout: 'ระบบใช้เวลาตอบสนองนานเกินไป กรุณาลองใหม่', retry: 'ลองอีกครั้ง', secure: 'การเชื่อมต่อสำหรับเจ้าหน้าที่ที่ได้รับอนุญาตเท่านั้น',
+      showPassword: 'แสดงรหัสผ่าน', hidePassword: 'ซ่อนรหัสผ่าน', logoAlt: 'ตราสำนักงานควบคุมน้ำหนักยานพาหนะ กรมทางหลวง', copyrightOwner: 'กรมทางหลวง สงวนลิขสิทธิ์',
+      system_checking: 'กำลังตรวจสอบระบบ', system_ready: 'เชื่อมต่อระบบแล้ว', system_degraded: 'ระบบทำงานได้บางส่วน', system_unavailable: 'ไม่สามารถเชื่อมต่อระบบ',
     },
     dashboard: {
       eyebrow: 'ภาพรวมการปฏิบัติงาน', title: 'ระบบตรวจวัดขนาดยานพาหนะแบบ 3 มิติ',
@@ -93,7 +94,7 @@ const translations = {
     },
     reports: {
       eyebrow: 'วิเคราะห์คุณภาพการอ่านป้ายทะเบียน', title: 'สรุปผลการอ่านป้ายทะเบียน', subtitle: 'เลือกช่วงเวลาเพื่อตรวจสอบคุณภาพการอ่านป้ายทะเบียนจากธุรกรรมจริง',
-      print: 'พิมพ์ / PDF', export: 'ส่งออก CSV', exporting: 'กำลังส่งออก…', insights: 'ข้อมูลเชิงลึก', dailyTrend: 'แนวโน้มรายวัน', laneCount: 'เลน', ftpClassCode: 'รหัสคลาส FTP',
+      print: 'พิมพ์ / PDF', export: 'ส่งออก CSV', exporting: 'กำลังส่งออก…', insights: 'ข้อมูลเชิงลึก', dailyTrend: 'แนวโน้มรายวัน', laneCount: 'เลน', ftpClassCode: 'รหัสคลาส Sensor',
       startDate: 'วันเริ่มต้น', startTime: 'เวลาเริ่มต้น', stopDate: 'วันสิ้นสุด', stopTime: 'เวลาสิ้นสุด',
       lane: 'เลน', allLanes: 'ทุกเลน', target: 'จำนวนเป้าหมาย', targetHelp: 'จำนวนที่ผู้ใช้ต้องการนับ', systemDetected: 'ตรวจพบจากระบบ',
       selectedRange: 'เฉพาะช่วงเวลาที่เลือก', complete: 'อ่านได้ครบถ้วน', incomplete: 'อ่านได้ไม่ครบถ้วน', notRead: 'อ่านป้ายทะเบียนไม่ได้', pending: 'ยังไม่ได้บันทึกผลนับ',
@@ -110,29 +111,25 @@ const translations = {
       notificationEyebrow: 'ศูนย์คุณภาพข้อมูล', notificationTitle: 'การแจ้งเตือน', notificationSubtitle: 'รายการวันนี้ที่หลักฐาน PCD, LPR, ภาพรวม หรือ OCR ยังไม่ครบ',
       time: 'เวลา', plate: 'ทะเบียน', issue: 'ปัญหาที่พบ', noIncomplete: 'ไม่พบรายการข้อมูลไม่ครบในวันนี้', inspect: 'ตรวจสอบ', missingLpr: 'ไม่มีภาพ LPR', missingPcd: 'ไม่มีข้อมูลจุด 3 มิติ', missingOverview: 'ไม่มีภาพรวมรถ', missingOcr: 'OCR อ่านทะเบียนไม่ได้', missingProvince: 'อ่านจังหวัดไม่ได้',
       deviceEyebrow: 'สถานะระบบ', deviceTitle: 'สถานะอุปกรณ์และบริการ', deviceSubtitle: 'แสดงเฉพาะสถานะที่อนุมานได้จากข้อมูลล่าสุด และจะไม่รายงานว่า “ปกติ” หากไม่มี telemetry',
-      deviceCamera: 'กล้อง LPR', deviceLidar: 'LiDAR / PCD', deviceOcr: 'ระบบ OCR', deviceDatabase: 'ฐานข้อมูล', deviceSocket: 'Socket.IO', deviceWim: 'WIM / ส่วนกลาง',
+      deviceCamera: 'กล้อง LPR', deviceLidar: 'LiDAR / PCD', deviceOcr: 'ระบบ OCR', deviceDatabase: 'ฐานข้อมูล', deviceSocket: 'Socket.IO',
       latestData: 'พบข้อมูลล่าสุดวันนี้', noTelemetry: 'ไม่มีข้อมูล telemetry โดยตรง', working: 'มีการทำงานล่าสุด', unknown: 'ไม่ทราบสถานะ',
       discoveredLanes: 'เลนที่ตรวจพบ', lanesFound: 'เลนที่พบในข้อมูลวันนี้', noLane: 'ยังไม่พบข้อมูลเลนวันนี้',
-      preferencesEyebrow: 'การตั้งค่าผู้ใช้งาน', preferencesTitle: 'ตั้งค่า', preferencesSubtitle: 'การตั้งค่าที่ผู้ใช้ปรับได้โดยไม่กระทบ Sensor, FTP หรือ WIM',
+      preferencesEyebrow: 'การตั้งค่าผู้ใช้งาน', preferencesTitle: 'ตั้งค่า', preferencesSubtitle: 'การตั้งค่าที่ผู้ใช้ปรับได้โดยไม่กระทบการรับข้อมูล 3D',
       account: 'บัญชีผู้ใช้งาน', operator: 'ผู้ปฏิบัติงาน · สิทธิ์ผู้ปฏิบัติงาน', language: 'ภาษา', languageHint: 'เปลี่ยนภาษาได้จากตัวเลือกบนแถบด้านบน',
       integration: 'การตั้งค่าระบบเชื่อมต่อ', readOnly: 'อ่านอย่างเดียว · ติดต่อผู้ดูแลระบบเพื่อเปลี่ยนแปลง', refresh: 'รีเฟรช',
     },
     settings: {
-      eyebrow: 'การตั้งค่าผู้ดูแลระบบ', title: 'ตั้งค่าระบบเชื่อมต่อ', subtitle: 'ค่าจริงของสถานีนี้ พร้อมคำอธิบายผลกระทบก่อนแก้ไข', reload: 'โหลดค่าใหม่',
-      stationIdentity: 'ข้อมูลประจำสถานี', stationInfo: 'ข้อมูลประจำสถานี', stationHelp: 'ใช้ระบุสถานีที่สร้าง Transaction และส่งค่า stationId/stationIp ไปยัง WIM',
-      stationCode: 'รหัสสถานี', stationCodeHelp: 'รหัสสถานีที่ส่งในฟิลด์ stationId ของ WIM', stationName: 'ชื่อสถานี', stationNameHelp: 'ชื่อสถานีที่แสดงบน Dashboard, Transaction และรายงาน',
-      stationIp: 'IP ของสถานี', stationIpHelp: 'IP ประจำสถานีที่ส่งในฟิลด์ stationIp ของ WIM ไม่ใช่ IP ของ Sensor', exampleIp: 'เช่น 10.1.28.100',
+      eyebrow: 'การตั้งค่าผู้ดูแลระบบ', title: 'ตั้งค่าระบบ 3D', subtitle: 'ค่าจริงของสถานีและอุปกรณ์ 3D พร้อมคำอธิบายผลกระทบก่อนแก้ไข', reload: 'โหลดค่าใหม่',
+      stationIdentity: 'ข้อมูลประจำสถานี', stationInfo: 'ข้อมูลประจำสถานี', stationHelp: 'ใช้ระบุสถานีที่สร้าง Transaction 3D',
+      stationCode: 'รหัสสถานี', stationCodeHelp: 'รหัสสถานีที่บันทึกพร้อม Transaction 3D', stationName: 'ชื่อสถานี', stationNameHelp: 'ชื่อสถานีที่แสดงบน Dashboard, Transaction และรายงาน',
+      stationIp: 'IP ของสถานี', stationIpHelp: 'IP ประจำสถานีสำหรับใช้อ้างอิงภายในระบบ 3D ไม่ใช่ IP ของ Sensor', exampleIp: 'เช่น 10.1.28.100',
       ocrEngine: 'ระบบ OCR', ocrHelp: 'บริการอ่านข้อความป้ายทะเบียน ปัจจุบันตั้งค่าที่ backend และต้องรีสตาร์ตเมื่อมีการเปลี่ยนแปลง', saveStation: 'บันทึกข้อมูลสถานี',
-      central: 'WIM / ส่วนกลาง', centralTitle: 'ปลายทางข้อมูลส่วนกลาง', centralHelp: 'ใช้ส่ง Transaction ที่มี PCD, LPR และ OCR ครบแล้วไปยังระบบ WIM ด้วย HTTP POST',
-      configured: 'ตั้งค่าแล้ว', missingConfig: 'ยังไม่ได้ตั้งค่า', centralWarning: 'ระบบยังไม่ส่งข้อมูล WIM เพราะไม่มี Central URL กรุณาใช้ URL จริงจากผู้ดูแล WIM ห้ามใส่ placeholder',
-      connectionName: 'ชื่อการเชื่อมต่อ', connectionNameHelp: 'ชื่อสำหรับให้ผู้ดูแลจำได้ ไม่มีผลต่อ WIM payload', centralUrl: 'WIM / Central URL', centralUrlHelp: 'ปลายทางรับข้อมูลรถที่ประมวลผลสมบูรณ์แล้ว',
-      username: 'ชื่อผู้ใช้งาน', usernameHelp: 'ข้อมูลยืนยันตัวตนที่จัดเก็บไว้กับการเชื่อมต่อ (ถ้ามี)', password: 'รหัสผ่าน', passwordHelp: 'เว้นว่างเพื่อใช้รหัสเดิม หรือกรอกค่าใหม่เมื่อต้องการเปลี่ยน', saveCentral: 'บันทึกการตั้งค่า WIM',
       laneManagement: 'การจัดการเลน', allLanes: 'ช่องจราจรทั้งหมด', laneManagementHelp: 'เพิ่มได้ตามจำนวน Sensor จริง แต่เลนและ Sensor IP/Port ห้ามซ้ำกัน', addLane: '+ เพิ่มเลน',
       laneConfiguration: 'การตั้งค่าเลน', laneHelp: 'หมายเลขช่องจราจรที่ข้อมูลชุดนี้เป็นของ', sensorIp: 'IP ของ Sensor', sensorIpHelp: 'IP ของเครื่องตรวจวัด 3 มิติที่ส่ง TCP/XML', sensorPort: 'พอร์ต Sensor', sensorPortHelp: 'พอร์ต TCP สำหรับรับเหตุการณ์จาก Sensor',
       cameraUrl: 'URL กล้อง / LPR', cameraUrlHelp: 'URL สำหรับเรียกรับภาพรถและป้ายทะเบียน', overviewSnapshot: 'เปิดภาพรวมรถ', overviewHelp: 'ถ่ายภาพรถเต็มคันเมื่อได้รับเหตุการณ์ transit_begin โดยเก็บแยกจาก LPR', overviewCameraUrl: 'URL กล้องภาพรวม', overviewCameraHelp: 'จัดเก็บภาพของเลนนี้ไว้ที่ public/overview/images/.../Lane', overviewDelay: 'หน่วงเวลาภาพรวม (มิลลิวินาที)', overviewDelayHelp: 'หน่วงเวลา 0–10000 มิลลิวินาทีเพื่อให้รถอยู่กลางภาพ',
-      pcdUrl: 'URL เซิร์ฟเวอร์ PCD', pcdUrlHelp: 'URL ของ Sensor ที่ใช้ค้นหาหรือดาวน์โหลดไฟล์ Point Cloud', classIds: 'รหัสประเภทรถ', classIdsHelp: 'รหัสประเภทรถที่เลนนี้ยอมรับ คั่นด้วยเครื่องหมายจุลภาค', detailedClassCode: 'รหัสคลาส FTP แบบละเอียด', detailedClassCodeHelp: 'รหัสคลาสแบบละเอียด (เช่น 500, 525, 528) เว้นว่างเพื่อใช้การกรองด้วย class_id เดิม', expectedDirection: 'ทิศทาง Sensor ที่คาดไว้', expectedDirectionHelp: 'ทิศทางดิบของ Sensor เช่น I หรือ O เว้นว่างจนกว่าจะยืนยันทิศทางปกติของเลนนี้',
-      save: 'บันทึก', remove: 'ลบเลน', cancelLane: 'ยกเลิกเลนใหม่', noteTitle: 'หมายเหตุการใช้งาน', note: 'การเปลี่ยน Sensor IP, Port, Camera หรือ PCD จะถูกบันทึกทันที แต่ต้องรีสตาร์ต backend เพื่อสร้างการเชื่อมต่อ Sensor ใหม่ ส่วน WIM URL ใช้กับ Transaction ใหม่เท่านั้น และจะไม่ส่งข้อมูลเก่าย้อนหลัง',
-      realValue: 'ค่าจริง', saving: 'กำลังบันทึก…', saved: 'บันทึกแล้ว', loadFailed: 'โหลดการตั้งค่าไม่สำเร็จ', validation: 'กรุณาตรวจสอบข้อมูลการตั้งค่า', minimumLane: 'ต้องเหลือเลนที่บันทึกไว้อย่างน้อย 1 รายการ', confirmRemove: 'ยืนยันลบ', removeImpact: 'หลัง restart ระบบจะหยุดรับข้อมูลจากเลนนี้', confirmStation: 'ยืนยันข้อมูลสถานีหรือไม่? Station ID และ Station IP ใน WIM payload ของ Transaction ใหม่จะเปลี่ยนตามค่านี้', stationSaved: 'บันทึกข้อมูลสถานีแล้ว Transaction ใหม่จะใช้ค่านี้ทันที', confirmCentral: 'ยืนยันปลายทาง WIM นี้หรือไม่? Transaction ใหม่จะถูกส่งไปยัง URL ที่ระบุ', centralSaved: 'บันทึก WIM / Central แล้ว Transaction ใหม่จะใช้ค่านี้ทันที',
+      pcdUrl: 'URL เซิร์ฟเวอร์ PCD', pcdUrlHelp: 'URL HTTP ของ Sensor ที่ใช้ค้นหาหรือดาวน์โหลดไฟล์ Point Cloud', classIds: 'รหัสประเภทรถ', classIdsHelp: 'รหัสประเภทรถที่เลนนี้ยอมรับ คั่นด้วยเครื่องหมายจุลภาค', detailedClassCode: 'รหัสคลาส Sensor แบบละเอียด', detailedClassCodeHelp: 'รหัสคลาสแบบละเอียด (เช่น 500, 525, 528) เว้นว่างเพื่อใช้การกรองด้วย class_id เดิม', expectedDirection: 'ทิศทาง Sensor ที่คาดไว้', expectedDirectionHelp: 'ทิศทางดิบของ Sensor เช่น I หรือ O เว้นว่างจนกว่าจะยืนยันทิศทางปกติของเลนนี้',
+      save: 'บันทึก', remove: 'ลบเลน', cancelLane: 'ยกเลิกเลนใหม่', noteTitle: 'หมายเหตุการใช้งาน', note: 'การเปลี่ยน Sensor IP, Port, Camera หรือ PCD จะถูกบันทึกทันที แต่ต้องรีสตาร์ต backend เพื่อสร้างการเชื่อมต่อ Sensor ใหม่',
+      realValue: 'ค่าจริง', saving: 'กำลังบันทึก…', saved: 'บันทึกแล้ว', loadFailed: 'โหลดการตั้งค่าไม่สำเร็จ', validation: 'กรุณาตรวจสอบข้อมูลการตั้งค่า', minimumLane: 'ต้องเหลือเลนที่บันทึกไว้อย่างน้อย 1 รายการ', confirmRemove: 'ยืนยันลบ', removeImpact: 'หลัง restart ระบบจะหยุดรับข้อมูลจากเลนนี้', confirmStation: 'ยืนยันข้อมูลสถานีสำหรับ Transaction ใหม่หรือไม่?', stationSaved: 'บันทึกข้อมูลสถานีแล้ว Transaction ใหม่จะใช้ค่านี้ทันที',
     },
     pointCloud: {
       tools: 'เครื่องมือข้อมูลจุด', fit: 'จัดข้อมูลจุดให้พอดีหน้าจอ', zoomIn: 'ซูมเข้า', zoomOut: 'ซูมออก', reset: 'รีเซ็ตมุมมองข้อมูลจุด', fullscreen: 'เปิดข้อมูลจุดเต็มจอ',
@@ -145,7 +142,7 @@ const translations = {
       height: 'ความสูง', forward: 'ทิศทางรถ', interaction3d: 'ลากเพื่อหมุน · คลิกขวาเพื่อเลื่อน · เลื่อนเมาส์เพื่อซูม', interaction2d: 'เลือกมุมมอง · กด +/− เพื่อซูม',
     },
     loginPreview: {
-      console: 'คอนโซลเครือข่ายเรียลไทม์', detected: 'ป้ายทะเบียนที่ตรวจพบ', length: 'ความยาว', width: 'ความกว้าง', height: 'ความสูง', speed: 'ความเร็ว', metrics: 'ค่าตรวจวัดยานพาหนะ',
+      console: 'ตัวอย่างความสามารถของระบบ', demo: 'ข้อมูลตัวอย่าง', detected: 'ตัวอย่างป้ายทะเบียน', length: 'ความยาว', width: 'ความกว้าง', height: 'ความสูง', speed: 'ความเร็ว', metrics: 'ค่าตรวจวัดยานพาหนะ',
       dimensionTitle: 'ระบบตรวจวัดขนาดยานพาหนะแบบ 3 มิติ', dimensionSubtitle: 'เพื่อการบริหารจัดการโครงข่ายทางหลวงอย่างมีประสิทธิภาพ', live: 'สด', dimensionMap: 'แผนผังขนาดรถ', demoVehicle: 'เซนเซอร์ 3D · รถตัวอย่าง',
       detection: 'ตรวจจับแบบเรียลไทม์', measurement: 'ตรวจวัดขนาด 3 มิติ', storage: 'จัดเก็บข้อมูลปลอดภัย', analytics: 'วิเคราะห์ข้อมูล', province: 'กรุงเทพมหานคร',
     },
@@ -165,10 +162,12 @@ const translations = {
     },
     login: {
       eyebrow: 'Department of Highways Weight Control Office', title: 'Welcome', subtitle: 'Sign in to monitor vehicle measurement data in real time', username: 'Username', password: 'Password',
-      usernamePlaceholder: 'Enter your username', passwordPlaceholder: 'Enter your password', remember: 'Remember this device',
+      usernamePlaceholder: 'Enter your username', passwordPlaceholder: 'Enter your password', remember: 'Remember this device', rememberHint: 'Stay signed in after closing the browser',
       submit: 'Sign in', authenticating: 'Authenticating…',
-      required: 'Enter your username and password', invalid: 'The username or password is incorrect', unavailable: 'The system is unavailable. Please try again.', secure: 'For authorized operations staff only',
-      showPassword: 'Show password', hidePassword: 'Hide password', copyright: '© 2026 Department of Highways. All rights reserved.',
+      required: 'Enter your username and password', usernameRequired: 'Enter your username', passwordRequired: 'Enter your password', invalid: 'The username or password is incorrect',
+      rateLimit: 'Too many sign-in attempts. Wait a moment and try again.', unavailable: 'The system is unavailable. Please try again.', timeout: 'The system took too long to respond. Please try again.', retry: 'Try again', secure: 'For authorized operations staff only',
+      showPassword: 'Show password', hidePassword: 'Hide password', logoAlt: 'Department of Highways Weight Control Office emblem', copyrightOwner: 'Department of Highways. All rights reserved.',
+      system_checking: 'Checking system connection', system_ready: 'System connected', system_degraded: 'System partially available', system_unavailable: 'Unable to connect to system',
     },
     dashboard: {
       eyebrow: 'Operations overview', title: '3D Vehicle Measurement System', subtitle: 'Monitor measurement stations and vehicle data at a glance', activeStations: 'Active stations', vehiclesToday: 'Vehicles today', lanesOnline: 'Lanes online', alerts: 'Alerts',
@@ -189,13 +188,16 @@ const translations = {
       eyebrow: 'Analytics & LPR quality', title: 'License plate reading summary', subtitle: 'Choose a time range to review license plate reading quality from real transactions', print: 'Print / PDF', startDate: 'Start date', startTime: 'Start time', stopDate: 'End date', stopTime: 'End time', lane: 'Lane', allLanes: 'All lanes', target: 'Target count', targetHelp: 'Number of vehicles the user wants to report', systemDetected: 'Detected by the system', selectedRange: 'Selected range only', complete: 'Read completely', incomplete: 'Partially read', notRead: 'Plate not read', pending: 'Not yet counted', targetPercent: 'of target', enterTarget: 'Enter target count', readingQuality: 'READING QUALITY', ratio: 'Reading result ratio', records: 'records', manualLabel: 'MANUAL COUNT', manualSummary: 'User-entered summary', note: 'Note', notePlaceholder: 'e.g. Recounted from camera images', overTarget: 'Entered count is greater than the target', saveSummary: 'Save summary', saving: 'Saving…', saved: 'Summary saved successfully', saveFailed: 'Unable to save the summary', laneComparison: 'LANE COMPARISON', compareByLane: 'Compare results by lane', successful: 'Complete', hourlyTrend: 'HOURLY TREND', byTime: 'Results by time', transactionDetail: 'TRANSACTION DETAIL', allResults: 'All reading results', dateTime: 'Date and time', plate: 'Plate', province: 'Province', result: 'Reading result', image: 'Image', loading: 'Loading data…', noRangeData: 'No data in this time range', openPlateImage: 'Open plate image', plateImage: 'Plate image', closeImage: 'Close image', closeHint: 'Click outside or press Esc to close', invalidRange: 'Please provide all dates and times', endBeforeStart: 'End time must be later than start time', readComplete: 'Read completely', readIncomplete: 'Partially read', readNot: 'Plate not read'
     },
     utility: {
-      notificationEyebrow: 'DATA QUALITY CENTER', notificationTitle: 'Notifications', notificationSubtitle: 'Today’s items with incomplete PCD, LPR, overview or OCR evidence', time: 'Time', plate: 'Plate', issue: 'Issue', noIncomplete: 'No incomplete records today', inspect: 'Inspect', missingLpr: 'Missing LPR image', missingPcd: 'Missing point-cloud data', missingOverview: 'Missing overview image', missingOcr: 'OCR could not read the plate', missingProvince: 'Province not detected', deviceEyebrow: 'SYSTEM STATUS', deviceTitle: 'Device and service status', deviceSubtitle: 'Only status inferred from recent data is shown; the system will not report “normal” without telemetry', deviceCamera: 'LPR camera', deviceLidar: 'LiDAR / PCD', deviceOcr: 'OCR engine', deviceDatabase: 'Database', deviceSocket: 'Socket.IO', deviceWim: 'WIM / Central', latestData: 'Recent data found today', noTelemetry: 'No direct telemetry', working: 'Recent activity detected', unknown: 'Status unknown', discoveredLanes: 'DISCOVERED LANES', lanesFound: 'Lanes found in today’s data', noLane: 'No lane data today', preferencesEyebrow: 'USER PREFERENCES', preferencesTitle: 'Settings', preferencesSubtitle: 'User preferences that do not affect Sensor, FTP or WIM', account: 'User account', operator: 'Operator · Operator access', language: 'Language', languageHint: 'Change language from the selector in the top bar', integration: 'Integration settings', readOnly: 'Read-only · Contact an administrator to change this', refresh: 'Refresh'
+      notificationEyebrow: 'DATA QUALITY CENTER', notificationTitle: 'Notifications', notificationSubtitle: 'Today’s items with incomplete PCD, LPR, overview or OCR evidence', time: 'Time', plate: 'Plate', issue: 'Issue', noIncomplete: 'No incomplete records today', inspect: 'Inspect', missingLpr: 'Missing LPR image', missingPcd: 'Missing point-cloud data', missingOverview: 'Missing overview image', missingOcr: 'OCR could not read the plate', missingProvince: 'Province not detected', deviceEyebrow: 'SYSTEM STATUS', deviceTitle: 'Device and service status', deviceSubtitle: 'Only status inferred from recent data is shown; the system will not report “normal” without telemetry', deviceCamera: 'LPR camera', deviceLidar: 'LiDAR / PCD', deviceOcr: 'OCR engine', deviceDatabase: 'Database', deviceSocket: 'Socket.IO', latestData: 'Recent data found today', noTelemetry: 'No direct telemetry', working: 'Recent activity detected', unknown: 'Status unknown', discoveredLanes: 'DISCOVERED LANES', lanesFound: 'Lanes found in today’s data', noLane: 'No lane data today', preferencesEyebrow: 'USER PREFERENCES', preferencesTitle: 'Settings', preferencesSubtitle: 'User preferences that do not affect 3D data ingestion', account: 'User account', operator: 'Operator · Operator access', language: 'Language', languageHint: 'Change language from the selector in the top bar', integration: '3D system settings', readOnly: 'Read-only · Contact an administrator to change this', refresh: 'Refresh'
     },
     settings: {
-      eyebrow: 'ADMIN CONFIGURATION', title: 'Integration settings', subtitle: 'Current station values with impact notes before editing', reload: 'Reload values', stationIdentity: 'STATION IDENTITY', stationInfo: 'Station identity', stationHelp: 'Identifies which station creates transactions and sends stationId/stationIp to WIM', stationCode: 'Station code', stationCodeHelp: 'Station code sent in the WIM stationId field', stationName: 'Station name', stationNameHelp: 'Name shown on Dashboard, Transactions and Reports', stationIp: 'Station IP', stationIpHelp: 'Station IP sent in the WIM stationIp field, not the Sensor IP', exampleIp: 'e.g. 10.1.28.100', ocrEngine: 'OCR engine', ocrHelp: 'Plate-text service; currently configured in the backend and requires a restart after changes', saveStation: 'Save station data', central: 'WIM / CENTRAL', centralTitle: 'Central data destination', centralHelp: 'Sends transactions with complete PCD, LPR and OCR to WIM using HTTP POST', configured: 'Configured', missingConfig: 'Not configured', centralWarning: 'WIM data is not being sent because the Central URL is missing. Use the real URL from the WIM administrator; do not use a placeholder', connectionName: 'Connection name', connectionNameHelp: 'A memorable name for administrators; it does not affect the WIM payload', centralUrl: 'WIM / Central URL', centralUrlHelp: 'Destination for completed vehicle data', username: 'Username', usernameHelp: 'Identity data stored with the connection, if any', password: 'Password', passwordHelp: 'Leave blank to keep the existing password, or enter a new one', saveCentral: 'Save WIM configuration', laneManagement: 'LANE MANAGEMENT', allLanes: 'All lanes', laneManagementHelp: 'Add lanes to match the real Sensors; Lane and Sensor IP/Port must be unique', addLane: '+ Add Lane', laneConfiguration: 'LANE CONFIGURATION', laneHelp: 'Lane number represented by this configuration', sensorIp: 'Sensor IP', sensorIpHelp: 'IP address of the 3D measurement device sending TCP/XML', sensorPort: 'Sensor port', sensorPortHelp: 'TCP port for Sensor events', cameraUrl: 'Camera / LPR URL', cameraUrlHelp: 'URL used to retrieve vehicle and plate images', overviewSnapshot: 'Enable overview snapshot', overviewHelp: 'Capture a full-vehicle image on transit_begin, separately from LPR', overviewCameraUrl: 'Overview camera URL', overviewCameraHelp: 'Store this lane’s image under public/overview/images/.../Lane', overviewDelay: 'Overview delay (ms)', overviewDelayHelp: 'Delay 0–10000 ms so the vehicle is centered in the image', pcdUrl: 'PCD server URL', pcdUrlHelp: 'Sensor URL used to find or download point-cloud files', classIds: 'Vehicle class IDs', classIdsHelp: 'Vehicle class IDs accepted by this lane, separated by commas', save: 'Save', remove: 'Remove lane', cancelLane: 'Cancel new lane', noteTitle: 'Usage note', note: 'Changing the Sensor IP, Port, Camera or PCD is saved immediately, but the backend must restart to create a new Sensor connection. The WIM URL applies only to new transactions and does not resend old data', realValue: 'Current value', saving: 'Saving…', saved: 'Saved', loadFailed: 'Unable to load settings', validation: 'Please check the configuration values', minimumLane: 'At least one saved lane must remain', confirmRemove: 'Confirm removal', removeImpact: 'After restart, the system will stop receiving data from this lane', confirmStation: 'Confirm station data? Station ID and Station IP in the WIM payload for new transactions will change', stationSaved: 'Station data saved. New transactions will use these values immediately', confirmCentral: 'Confirm this WIM destination? New transactions will be sent to the specified URL', centralSaved: 'WIM / Central saved. New transactions will use this destination immediately'
+      eyebrow: 'ADMIN CONFIGURATION', title: '3D system settings', subtitle: 'Current station and 3D device values with impact notes before editing', reload: 'Reload values',
+      stationIdentity: 'STATION IDENTITY', stationInfo: 'Station identity', stationHelp: 'Identifies which station creates 3D transactions', stationCode: 'Station code', stationCodeHelp: 'Station code stored with new 3D transactions', stationName: 'Station name', stationNameHelp: 'Name shown on Dashboard, Transactions and Reports', stationIp: 'Station IP', stationIpHelp: 'Station IP retained as local 3D metadata, not the Sensor IP', exampleIp: 'e.g. 10.1.28.100',
+      ocrEngine: 'OCR engine', ocrHelp: 'Plate-text service; currently configured in the backend and requires a restart after changes', saveStation: 'Save station data', configured: 'Configured', missingConfig: 'Not configured',
+      laneManagement: 'LANE MANAGEMENT', allLanes: 'All lanes', laneManagementHelp: 'Add lanes to match the real Sensors; Lane and Sensor IP/Port must be unique', addLane: '+ Add Lane', laneConfiguration: 'LANE CONFIGURATION', laneHelp: 'Lane number represented by this configuration', sensorIp: 'Sensor IP', sensorIpHelp: 'IP address of the 3D measurement device sending TCP/XML', sensorPort: 'Sensor port', sensorPortHelp: 'TCP port for Sensor events', cameraUrl: 'Camera / LPR URL', cameraUrlHelp: 'URL used to retrieve vehicle and plate images', overviewSnapshot: 'Enable overview snapshot', overviewHelp: 'Capture a full-vehicle image on transit_begin, separately from LPR', overviewCameraUrl: 'Overview camera URL', overviewCameraHelp: 'Store this lane’s image under public/overview/images/.../Lane', overviewDelay: 'Overview delay (ms)', overviewDelayHelp: 'Delay 0–10000 ms so the vehicle is centered in the image', pcdUrl: 'PCD server URL', pcdUrlHelp: 'Sensor HTTP URL used to find or download point-cloud files', classIds: 'Vehicle class IDs', classIdsHelp: 'Vehicle class IDs accepted by this lane, separated by commas', save: 'Save', remove: 'Remove lane', cancelLane: 'Cancel new lane', noteTitle: 'Usage note', note: 'Changing the Sensor IP, Port, Camera or PCD is saved immediately, but the backend must restart to create a new Sensor connection', realValue: 'Current value', saving: 'Saving…', saved: 'Saved', loadFailed: 'Unable to load settings', validation: 'Please check the configuration values', minimumLane: 'At least one saved lane must remain', confirmRemove: 'Confirm removal', removeImpact: 'After restart, the system will stop receiving data from this lane', confirmStation: 'Confirm station identity for new transactions?', stationSaved: 'Station data saved. New transactions will use these values immediately'
     },
     pointCloud: { tools: 'Point-cloud tools', fit: 'Fit point cloud to view', zoomIn: 'Zoom in', zoomOut: 'Zoom out', reset: 'Reset point-cloud view', fullscreen: 'Open point-cloud view in full screen', heightLegend: 'Point-cloud height colors', lowHigh: 'Low → high', calculating: 'Calculating bounding box…', noData: 'No point-cloud data', fallback: 'Showing fallback image', view: 'Point-cloud views', isometric: 'Isometric', oblique: 'Oblique projection', obliqueShort: 'OBLQ', top: 'Top', front: 'Front', side: 'Side', resetTop: 'Reset', loading: 'Building 3D model…', drag: 'Drag to rotate', pan: 'Right-click to pan', scroll: 'Hold Alt and scroll to zoom', orthographic: 'Orthographic · preserves proportions', inspection: '3D POINT-CLOUD INSPECTION', close: 'Close', displayMode: 'Display mode', measurement: 'Measurement', realistic: 'Realistic', views: 'Standard views', cameraSide: 'Camera side', frontSide: 'Front of vehicle', rearSide: 'Rear of vehicle', cameraTools: 'Camera tools', iso: 'Isometric', home: 'Reset camera', loadError: 'Unable to load point-cloud data', fullscreenUnavailable: 'Full-screen mode is not available in this browser', webglFallback: 'WebGL is not available on this device. Showing the 2D fallback.', building3d: 'Building 3D model…', webgl3d: '3D WebGL', canvasFallback: '2D Canvas', height: 'Height', forward: 'Vehicle direction', interaction3d: 'Drag to rotate · Right-click to pan · Scroll to zoom', interaction2d: 'Choose a view · Press +/− to zoom' },
-    loginPreview: { console: 'Real-time network console', detected: 'Detected license plate', length: 'Length', width: 'Width', height: 'Height', speed: 'Speed', metrics: 'Vehicle metrics', dimensionTitle: '3D Vehicle Dimension Measurement System', dimensionSubtitle: 'For efficient highway network operations', live: 'LIVE', dimensionMap: 'DIMENSION MAP', demoVehicle: '3D SENSOR · DEMO VEHICLE', detection: 'REAL-TIME DETECTION', measurement: '3D MEASUREMENT', storage: 'SECURE STORAGE', analytics: 'DATA ANALYTICS', province: 'Bangkok' },
+    loginPreview: { console: 'System capability preview', demo: 'DEMO DATA', detected: 'Example license plate', length: 'Length', width: 'Width', height: 'Height', speed: 'Speed', metrics: 'Vehicle measurements', dimensionTitle: '3D Vehicle Dimension Measurement System', dimensionSubtitle: 'For efficient highway network operations', live: 'LIVE', dimensionMap: 'DIMENSION MAP', demoVehicle: '3D SENSOR · DEMO VEHICLE', detection: 'REAL-TIME DETECTION', measurement: '3D MEASUREMENT', storage: 'SECURE STORAGE', analytics: 'DATA ANALYTICS', province: 'Bangkok' },
     profile: { operator: 'Operator', accountSettings: 'Account settings' },
   },
 };
@@ -210,8 +212,8 @@ translations.en.reports.exporting = 'Exporting…';
 translations.en.reports.insights = 'Insights';
 translations.en.reports.dailyTrend = 'Daily trend';
 translations.en.reports.laneCount = 'lanes';
-translations.en.reports.ftpClassCode = 'FTP class code';
-translations.en.settings.detailedClassCode = 'Detailed FTP class code';
+translations.en.reports.ftpClassCode = 'Sensor class code';
+translations.en.settings.detailedClassCode = 'Detailed Sensor class code';
 translations.en.settings.detailedClassCodeHelp = 'Optional detailed class codes, for example 500, 525, 528. Leave empty to keep legacy class_id filtering';
 translations.en.settings.expectedDirection = 'Expected Sensor direction';
 translations.en.settings.expectedDirectionHelp = 'Optional raw Sensor direction such as I or O. Leave empty until the normal direction for this Lane is confirmed';
@@ -231,7 +233,7 @@ translations.th.statistics = {
   trafficSubtitle: 'สรุปจำนวนรถ แนวโน้มรายชั่วโมงหรือรายวัน เลน ประเภทรถ และคุณภาพข้อมูลในช่วงที่เลือก',
   classEyebrow: 'สถิติประเภทรถ',
   classTitle: 'รายงานประเภทยานพาหนะ',
-  classSubtitle: 'แยกกลุ่มและรหัสประเภทรถจากข้อมูล FTP/PCD พร้อมแสดงความครอบคลุมของข้อมูล',
+  classSubtitle: 'แยกกลุ่มและรหัสประเภทรถจากข้อมูล Sensor/PCD พร้อมแสดงความครอบคลุมของข้อมูล',
   timezone: 'เขตเวลา',
   snapshot: 'จุดตัดข้อมูล',
   granularity: 'ความละเอียด',
@@ -263,7 +265,7 @@ translations.en.statistics = {
   trafficSubtitle: 'Summarize vehicle volume, hourly or daily trends, lanes, vehicle classes and data quality for the selected range',
   classEyebrow: 'VEHICLE CLASS STATISTICS',
   classTitle: 'Vehicle class report',
-  classSubtitle: 'Break down FTP/PCD vehicle groups and codes with explicit data coverage',
+  classSubtitle: 'Break down Sensor/PCD vehicle groups and codes with explicit data coverage',
   timezone: 'Time zone',
   snapshot: 'Data snapshot',
   granularity: 'Granularity',
@@ -287,6 +289,32 @@ translations.en.statistics = {
   legacy: 'Legacy data',
   unknown: 'Unknown',
 };
+Object.assign(translations.en.utility, {
+  deviceSubtitle: 'Direct Sensor telemetry, recent artifact activity and service reachability are shown together', deviceSensor: '3D Sensor TCP', deviceOverview: 'Overview camera', processingTitle: 'PROCESSING RECOVERY', processing24h: 'Processing states in the last 24 hours', noProcessing: 'No processing activity recorded', laneTelemetry: 'SENSOR TELEMETRY', laneStatus: 'Live status by lane', connection: 'Connection', lastEvent: 'Last event', received: 'Events received', discards: 'Discarded transits', parseErrors: 'Stream errors', noLaneTelemetry: 'No Sensor telemetry has been recorded', sensorAnalytics: 'SENSOR DATA', sensorAnalytics24h: 'Additional Sensor measurements in the last 24 hours', avgGap: 'Avg gap (ms)', avgHeadway: 'Avg headway (ms)', avgOccupancy: 'Avg occupancy (ms)', avgReflectivity: 'Avg reflectivity', avgAxles: 'Avg axles', wrongWay: 'Wrong way', stopAndGo: 'Stop & go', heightAlarm: 'Height alarm', noSensorAnalytics: 'New Sensor fields will appear after transactions are processed by this version',
+});
+Object.assign(translations.th.utility, {
+  deviceSubtitle: 'แสดงข้อมูลสถานะจากอุปกรณ์ตรวจวัดโดยตรง ร่วมกับกิจกรรมไฟล์ล่าสุดและสถานะบริการ', deviceSensor: 'อุปกรณ์ตรวจวัดสามมิติ (TCP)', deviceOverview: 'กล้องภาพรวม', processingTitle: 'การกู้คืนงานประมวลผล', processing24h: 'สถานะงานประมวลผลใน 24 ชั่วโมงล่าสุด', noProcessing: 'ยังไม่มีข้อมูลงานประมวลผล', laneTelemetry: 'สถานะอุปกรณ์ตรวจวัด', laneStatus: 'สถานะจริงแยกตามช่องจราจร', connection: 'การเชื่อมต่อ', lastEvent: 'เหตุการณ์ล่าสุด', received: 'เหตุการณ์ที่รับแล้ว', discards: 'รายการที่อุปกรณ์ยกเลิก', parseErrors: 'ข้อผิดพลาดของข้อมูลขาเข้า', noLaneTelemetry: 'ยังไม่มีข้อมูลสถานะจากอุปกรณ์ตรวจวัด', sensorAnalytics: 'ข้อมูลจากอุปกรณ์ตรวจวัด', sensorAnalytics24h: 'ข้อมูลวัดเพิ่มเติมใน 24 ชั่วโมงล่าสุด', avgGap: 'ช่วงว่างจากรถคันก่อนเฉลี่ย (มิลลิวินาที)', avgHeadway: 'ช่วงเวลาหัวรถถึงหัวรถเฉลี่ย (มิลลิวินาที)', avgOccupancy: 'เวลาครอบครองเขตตรวจจับเฉลี่ย (มิลลิวินาที)', avgReflectivity: 'ดัชนีการสะท้อนกลับเฉลี่ย', avgAxles: 'จำนวนเพลาเฉลี่ย', wrongWay: 'ย้อนศร', stopAndGo: 'หยุดแล้วเคลื่อนต่อ', heightAlarm: 'แจ้งเตือนความสูง', noSensorAnalytics: 'ข้อมูลใหม่จะแสดงเมื่อมีรถผ่านหลังใช้งานรุ่นนี้',
+});
+Object.assign(translations.en.live, {
+  sensorGap: 'Time gap from previous vehicle',
+  sensorHeadway: 'Front-to-front headway',
+  sensorOccupancy: 'Detection-zone occupancy time',
+  sensorReflectivity: 'Reflectivity index',
+  sensorAxles: 'Axle count',
+  meterUnit: 'm',
+  secondUnit: 's',
+  notReported: 'Not reported',
+});
+Object.assign(translations.th.live, {
+  sensorGap: 'ช่วงว่างจากรถคันก่อน',
+  sensorHeadway: 'ช่วงเวลาหัวรถถึงหัวรถ',
+  sensorOccupancy: 'เวลาที่รถอยู่ในเขตตรวจจับ',
+  sensorReflectivity: 'ดัชนีการสะท้อนกลับ',
+  sensorAxles: 'จำนวนเพลา',
+  meterUnit: 'เมตร',
+  secondUnit: 'วินาที',
+  notReported: 'ไม่มีข้อมูล',
+});
 translations.en.utility.healthy = 'Healthy';
 translations.th.statistics.dataSource = 'แหล่งข้อมูลสถิติ';
 translations.th.statistics.source_raw = 'ข้อมูลธุรกรรมโดยตรง';
@@ -335,13 +363,13 @@ translations.en.settings.loadingSettings = 'Loading settings from the system';
 translations.en.settings.confirmReload = 'You have unsaved changes. Reload and discard them?';
 translations.th.settings.saveAndRestart = 'บันทึกและ Restart API';
 translations.th.settings.restartingApi = 'กำลัง Restart API…';
-translations.th.settings.confirmRestart = 'ยืนยันบันทึกและ Restart API หรือไม่? ควรทำเมื่อไม่มีรถกำลังประมวลผล เพื่อไม่ให้ Transaction หรือการส่ง WIM ถูกขัดจังหวะ';
+translations.th.settings.confirmRestart = 'ยืนยันบันทึกและ Restart API หรือไม่? ควรทำเมื่อไม่มีรถกำลังประมวลผล เพื่อไม่ให้ Transaction ถูกขัดจังหวะ';
 translations.th.settings.restartComplete = 'บันทึกและ Restart API สำเร็จ ระบบใช้ค่ากล้องล่าสุดแล้ว';
 translations.th.settings.restartFailed = 'บันทึกค่าแล้ว แต่ Restart API ไม่สำเร็จ กรุณาตรวจสอบ PM2 และลองใหม่';
 translations.th.settings.restartHelp = 'ใช้ “บันทึกและ Restart API” ในช่วงที่ไม่มีรถผ่าน ระบบจะรอจนยืนยันว่า API process ใหม่ออนไลน์แล้ว';
 translations.en.settings.saveAndRestart = 'Save and restart API';
 translations.en.settings.restartingApi = 'Restarting API…';
-translations.en.settings.confirmRestart = 'Save and restart the API? Do this only when no vehicle is being processed to avoid interrupting a transaction or WIM delivery.';
+translations.en.settings.confirmRestart = 'Save and restart the API? Do this only when no vehicle is being processed to avoid interrupting a transaction.';
 translations.en.settings.restartComplete = 'Saved and restarted the API. The latest camera settings are active.';
 translations.en.settings.restartFailed = 'Settings were saved, but the API did not restart. Check PM2 and try again.';
 translations.en.settings.restartHelp = 'Use “Save and restart API” only when no vehicle is passing. The page waits until a new API process is confirmed online.';
@@ -400,6 +428,9 @@ translations.en.reports.printLoading = 'Preparing records for printing…';
 translations.en.reports.printEmpty = 'No records are available to print';
 translations.th.nav.printReports = 'จัดพิมพ์รายงาน';
 translations.en.nav.printReports = 'Print reports';
+
+translations.th.transactions.newDataAvailable = '\u0e21\u0e35\u0e02\u0e49\u0e2d\u0e21\u0e39\u0e25\u0e43\u0e2b\u0e21\u0e48 \u00b7 \u0e44\u0e1b\u0e2b\u0e19\u0e49\u0e32\u0e25\u0e48\u0e32\u0e2a\u0e38\u0e14';
+translations.en.transactions.newDataAvailable = 'New data available · Go to latest';
 
 const LanguageContext = createContext(null);
 

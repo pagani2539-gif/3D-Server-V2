@@ -5,7 +5,8 @@ import fs from "fs";
 
 import { Report3D } from "../model/report3d.model"
 import { Transaction3DModel } from "../model/transaction-3d.model";
-import { UploadFlieService } from "./upload-file.server";
+import { ReportFileService } from "./report-file.service";
+import { ReportPdfHeader, ReportPdfPresenter } from "./report-pdf.presenter";
 
 import moment from "moment-timezone";
 import { DateTimeService } from "../common/datetime-service";
@@ -411,57 +412,49 @@ const postTransactionTemp = async (doc: Report3D) => {
         ? { timestamp: { $gte: objectDate.startDate.toDate(), $lte: objectDate.stopDate.toDate() }, lane: doc.lane }
         : { timestamp: { $gte: objectDate.startDate.toDate(), $lte: objectDate.stopDate.toDate() } }
 
-    const allTransaction = await Transaction3DModel.find(condition).countDocuments();
     const transactionAll: any = await Transaction3DModel.find(condition).sort({ 'timestamp': -1 });
 
-    let i = 0;
     let tableRow: any[] = [];
-    for (const transaction of transactionAll) {
-        let lpr;
-        lpr = await readfile(transaction.pathImage);
-        let img = lpr.toString('base64');
-        tableRow[i] = {
-            no: i + 1,
-            pathPCD: transaction.pathPCD,
-            pathImage: img,
-            license_plate: transaction.license_plate,
-            province: transaction.province,
-            typeCar: CarType[transaction.typeCar].type_name_th,
-            date: moment(transaction.stamp).add(543, 'year').format('DD-MM-YYYY').toString(),
-            time: moment(transaction.stamp).add(17, 'hour').format('HH:mm:ss').toString(),
-            station: transaction.station,
-            lane: transaction.lane,
-            width: transaction.width / 1000,
-            long: transaction.long / 1000,
-            hight: transaction.hight / 1000,
-        }
-
-        i++;
+    for (let index = 0; index < transactionAll.length; index++) {
+        tableRow[index] = await ReportPdfPresenter.presentReportPdfTransaction(
+            transactionAll[index],
+            index + 1,
+            readfile,
+        );
     }
 
-    let tableHead = {
-        title: 'Report 3D',
-        startDate: objectDate.startDate.add(543, 'year').format('DD/MM/YYYY HH:mm').toString(),
-        stopDate: objectDate.stopDate.add(543, 'year').format('DD/MM/YYYY HH:mm').toString(),
-        allTransaction: allTransaction
+    const formatReportDate = (value: moment.Moment) => {
+        const buddhistYear = value.year() + 543;
+        return `${value.format('DD/MM')}/${buddhistYear} ${value.format('HH:mm')}`;
     }
+    const tableHead: ReportPdfHeader = {
+        title: 'รายงานการตรวจวัดยานพาหนะด้วยระบบ 3D',
+        startDate: formatReportDate(objectDate.startDate),
+        stopDate: formatReportDate(objectDate.stopDate),
+        allTransaction: transactionAll.length,
+        generatedAt: formatReportDate(moment().tz('Asia/Bangkok')),
+    };
 
     const logo = fs.readFileSync(RuntimePaths.assetPath('image', 'logo.jpg'));
     const img = logo.toString('base64');
 
-    const tableData = await groubTable(7, tableHead, tableRow, img);
-
-    const dataPdf = {
-        data: tableData
-    }
+    const dataPdf = ReportPdfPresenter.buildReportPdf(tableHead, tableRow, img, 4);
 
     const templateHtml = fs.readFileSync(RuntimePaths.assetPath('pdf-template', 'transaction.html'), 'utf8');
 
     const template = handlebars.compile(templateHtml);
     const html = template(dataPdf);
-    const options = { format: 'A4' };
+    const options = {
+        format: 'A4',
+        border: {
+            top: '8mm',
+            right: '8mm',
+            bottom: '8mm',
+            left: '8mm',
+        },
+    };
     const PDF = await createPDF(html, options);
-    const hashId = await UploadFlieService.add({ contentType: 'application/pdf', file: PDF });
+    const hashId = await ReportFileService.add({ contentType: 'application/pdf', file: PDF });
     return hashId._id;
 }
 
@@ -471,26 +464,6 @@ const createPDF = (html: any, options: any) => new Promise(((resolve, reject) =>
         else { resolve(buffer); }
     });
 }));
-
-const groubTable = (pageSize: number, tableHead: any, data: any[], img: string) => {
-    let result: any[] = [];
-    let page = Math.ceil(data.length / pageSize);
-
-    for (let index = 0; index < page; index++) {
-        let start = index * pageSize;
-        let end = +start + pageSize;
-        result[index] = {
-            logo: img,
-            title: tableHead.title,
-            startDate: tableHead.startDate,
-            stopDate: tableHead.stopDate,
-            allTransaction: tableHead.allTransaction,
-            table: data.slice(start, end)
-        }
-    }
-
-    return result;
-}
 
 const readfile = async (path: any) => {
     try {

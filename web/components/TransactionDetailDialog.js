@@ -5,6 +5,7 @@ import PointCloudViewer from './PointCloudViewer';
 import { getTransactionStatus } from './VehicleTransactionTable';
 import AppIcon from './AppIcon';
 import { DesignButton, DesignIconButton, StatusBadge } from './DesignSystemPrimitives';
+import PrintReportChrome from './PrintReportChrome';
 import styles from '../styles/OperationsDashboard.module.css';
 import detailStyles from '../styles/RealtimeDetail.module.css';
 
@@ -26,6 +27,16 @@ export function pipelineSummary(stages, t) {
 export function splitDimensions(value) {
   const parts = String(value || EMPTY_VALUE).split(/\s*[\u00D7x]\s*/);
   return parts.length === 3 ? parts : [EMPTY_VALUE, EMPTY_VALUE, EMPTY_VALUE];
+}
+
+export function formatMillisecondsAsSeconds(value, lang) {
+  if (value === null || value === undefined || value === '') return value;
+  const milliseconds = Number(value);
+  if (!Number.isFinite(milliseconds)) return value;
+  return (milliseconds / 1000).toLocaleString(lang === 'en' ? 'en-US' : 'th-TH', {
+    minimumFractionDigits: 0,
+    maximumFractionDigits: 3,
+  });
 }
 
 function formatVehicleClass(value, lang) {
@@ -124,14 +135,34 @@ export default function TransactionDetailDialog({ vehicle, stages = [], token, i
   const province = vehicle.province || EMPTY_VALUE;
   const station = vehicle.station || EMPTY_VALUE;
   const statusLabel = status === 'complete' ? t('common.complete') : t('common.processing');
-  const measurementItems = [
-    [t('table.length'), 'length', dialogDimensions[0]],
-    [t('table.width'), 'width', dialogDimensions[1]],
-    [t('table.height'), 'height', dialogDimensions[2]],
+  const axleCount = vehicle.axleCount === null || vehicle.axleCount === undefined
+    ? null
+    : Number(vehicle.axleCount) > 0 ? vehicle.axleCount : t('live.notReported');
+  const dimensionItems = [
+    [t('table.length'), 'length', dialogDimensions[0], t('live.meterUnit')],
+    [t('table.width'), 'width', dialogDimensions[1], t('live.meterUnit')],
+    [t('table.height'), 'height', dialogDimensions[2], t('live.meterUnit')],
   ];
+  const sensorItems = [
+    [t('live.sensorGap'), 'clock', formatMillisecondsAsSeconds(vehicle.gapMs, lang), t('live.secondUnit')],
+    [t('live.sensorHeadway'), 'clock', formatMillisecondsAsSeconds(vehicle.headwayMs, lang), t('live.secondUnit')],
+    [t('live.sensorOccupancy'), 'activity', formatMillisecondsAsSeconds(vehicle.occupancyMs, lang), t('live.secondUnit')],
+    [t('live.sensorReflectivity'), 'lidar', vehicle.reflectivityIndex, ''],
+    [t('live.sensorAxles'), 'vehicle', axleCount, ''],
+  ].filter(([, , value]) => value !== null && value !== undefined);
 
   return <div className={detailStyles.dialogBackdrop} role="presentation" onMouseDown={(event) => { if (event.target === event.currentTarget) onClose(); }}>
-    <section ref={dialogRef} className={detailStyles.detailDialog} role="dialog" aria-modal="true" aria-labelledby="vehicle-detail-title" aria-describedby="vehicle-detail-meta" onMouseDown={(event) => event.stopPropagation()}>
+    <section ref={dialogRef} className={detailStyles.detailDialog} data-print-document="vehicle-detail" data-print-orientation="portrait" role="dialog" aria-modal="true" aria-labelledby="vehicle-detail-title" aria-describedby="vehicle-detail-meta" onMouseDown={(event) => event.stopPropagation()}>
+      <PrintReportChrome code="RPT-3D-VEHICLE" eyebrow={t('transactions.detailEyebrow')} title={`${t('transactions.detail')} ${plate}`} subtitle={`${province} - ${t('common.lane')} ${vehicle.lane || EMPTY_VALUE}`} agency={t('brand.department')} system={t('brand.system')}
+        meta={[
+          { label: t('common.station'), value: station },
+          { label: t('common.timestamp'), value: vehicle.timestamp ? formatDateTime(vehicle.timestamp, lang) : EMPTY_VALUE },
+          { label: t('live.transactionId'), value: vehicle.id || EMPTY_VALUE },
+        ]}
+        legend={[
+          { tone: status === 'complete' ? 'success' : 'processing', label: statusLabel },
+          ...(!vehicle.hasPcd || !vehicle.hasLpr || !vehicle.hasOcr ? [{ tone: 'warning', label: t('transactions.needsReview') }] : []),
+        ]}/>
       <header className={detailStyles.dialogHeader}>
         <div className={detailStyles.dialogIdentity}>
           {!isLive && <span className={`${detailStyles.dialogTag} ${detailStyles.dialogTagHistory}`}>
@@ -177,7 +208,11 @@ export default function TransactionDetailDialog({ vehicle, stages = [], token, i
           </div>
           <div className={detailStyles.dialogMeasurements}>
             <span><Icon name="ruler"/>{t('live.measurements')}</span>
-            <div>{measurementItems.map(([label, icon, value]) => <div key={label}><small><Icon name={icon}/>{label}</small><strong>{value} <em>m</em></strong></div>)}</div>
+            <div className={detailStyles.dialogPrimaryMeasurements}>{dimensionItems.map(([label, icon, value, unit]) => <div key={label}><small><Icon name={icon}/>{label}</small><strong>{value} {unit && <em>{unit}</em>}</strong></div>)}</div>
+            {sensorItems.length > 0 && <>
+              <span className={detailStyles.dialogSensorHeading}><Icon name="activity"/>{t('utility.sensorAnalytics')}</span>
+              <div className={detailStyles.dialogSensorMeasurements}>{sensorItems.map(([label, icon, value, unit]) => <div key={label}><small><Icon name={icon}/>{label}</small><strong>{value} {unit && <em>{unit}</em>}</strong></div>)}</div>
+            </>}
           </div>
           <div className={detailStyles.dialogIdentityLine}><span><Icon name="database"/>{t('live.transactionId')}</span><strong title={vehicle.id || ''}>{vehicle.id || EMPTY_VALUE}</strong></div>
         </aside>
@@ -190,22 +225,6 @@ export default function TransactionDetailDialog({ vehicle, stages = [], token, i
           <PointCloudViewer transactionId={vehicle.id} fallbackImage={vehicle.pcdImage} token={token} label={plate}/>
         </section>
 
-        <section className={detailStyles.dialogEvidence} aria-label={t('live.printEvidence')}>
-          <figure className={detailStyles.dialogEvidenceCard}>
-            <figcaption className={detailStyles.dialogSectionHead}><span><Icon name="camera"/>{t('live.overviewSnapshot')}</span></figcaption>
-            <div className={detailStyles.dialogEvidenceMedia}>{vehicle.overviewImage ? <img data-pdf-image="overview" src={vehicle.overviewImage} alt={`${t('live.overviewSnapshot')} ${plate}`} /> : <div className={detailStyles.dialogEmpty}><Icon name={vehicle.overviewExpected === false ? 'cameraOff' : 'camera'}/>{vehicle.overviewExpected === false ? t('live.overviewDisabled') : t('live.noImageOverview')}</div>}</div>
-          </figure>
-          <figure className={detailStyles.dialogEvidenceCard}>
-            <figcaption className={detailStyles.dialogSectionHead}><span><Icon name="lpr"/>{t('live.lprSource')}</span></figcaption>
-            <div className={detailStyles.dialogEvidenceMedia}>{vehicle.lprImage ? <img data-pdf-image="lpr" src={vehicle.lprImage} alt={`${t('live.lprSource')} ${plate}`} /> : <div className={detailStyles.dialogEmpty}><Icon name="lpr"/>{t('live.noImageLpr')}</div>}</div>
-          </figure>
-          <figure className={detailStyles.dialogEvidenceCard}>
-            <figcaption className={detailStyles.dialogSectionHead}><span><Icon name="ocr"/>{t('live.ocrEvidence')}</span></figcaption>
-            <div className={detailStyles.dialogOcrImage}>{vehicle.lprCropImage ? <img data-pdf-image="ocr" src={vehicle.lprCropImage} alt={`OCR ${plate}`} /> : <div className={detailStyles.dialogEmpty}><Icon name="ocr"/>{t('live.noImageCrop')}</div>}</div>
-            <div className={detailStyles.dialogOcrResult}><span>{t('transactions.plate')}</span><strong>{plate}</strong><small className={detailStyles.provinceText}>{province}</small></div>
-          </figure>
-        </section>
-
         <section className={detailStyles.dialogPipeline} aria-label={t('live.pipeline')} aria-live="polite">
           <div className={detailStyles.dialogSectionHead}>
             <span><Icon name="lidar"/>{t('live.pipeline')}</span>
@@ -216,6 +235,22 @@ export default function TransactionDetailDialog({ vehicle, stages = [], token, i
             <span className={detailStyles.dialogStageIcon}><Icon name={icon}/></span>
             <span className={detailStyles.dialogStageCopy}><strong>{label}</strong><small>{stageStatusLabel(state, t)}</small></span>
           </li>)}</ol>
+        </section>
+
+        <section className={detailStyles.dialogEvidence} aria-label={t('live.printEvidence')}>
+          <figure className={detailStyles.dialogEvidenceCard}>
+            <figcaption className={detailStyles.dialogSectionHead}><span><Icon name="camera"/>{t('live.overviewSnapshot')}</span><b className={detailStyles.dialogEvidenceState} data-state={vehicle.overviewImage ? 'ready' : vehicle.overviewExpected === false ? 'disabled' : 'waiting'}>{vehicle.overviewImage ? t('common.complete') : vehicle.overviewExpected === false ? t('live.stageDisabled') : t('common.waiting')}</b></figcaption>
+            <div className={detailStyles.dialogEvidenceMedia}>{vehicle.overviewImage ? <img data-pdf-image="overview" src={vehicle.overviewImage} alt={`${t('live.overviewSnapshot')} ${plate}`} /> : <div className={detailStyles.dialogEmpty}><Icon name={vehicle.overviewExpected === false ? 'cameraOff' : 'camera'}/>{vehicle.overviewExpected === false ? t('live.overviewDisabled') : t('live.noImageOverview')}</div>}</div>
+          </figure>
+          <figure className={detailStyles.dialogEvidenceCard}>
+            <figcaption className={detailStyles.dialogSectionHead}><span><Icon name="lpr"/>{t('live.lprSource')}</span><b className={detailStyles.dialogEvidenceState} data-state={vehicle.lprImage ? 'ready' : 'waiting'}>{vehicle.lprImage ? t('common.complete') : t('common.waiting')}</b></figcaption>
+            <div className={detailStyles.dialogEvidenceMedia}>{vehicle.lprImage ? <img data-pdf-image="lpr" src={vehicle.lprImage} alt={`${t('live.lprSource')} ${plate}`} /> : <div className={detailStyles.dialogEmpty}><Icon name="lpr"/>{t('live.noImageLpr')}</div>}</div>
+          </figure>
+          <figure className={detailStyles.dialogEvidenceCard}>
+            <figcaption className={detailStyles.dialogSectionHead}><span><Icon name="ocr"/>{t('live.ocrEvidence')}</span><b className={detailStyles.dialogEvidenceState} data-state={vehicle.lprCropImage ? 'ready' : 'waiting'}>{vehicle.lprCropImage ? t('common.complete') : t('common.waiting')}</b></figcaption>
+            <div className={detailStyles.dialogOcrImage}>{vehicle.lprCropImage ? <img data-pdf-image="ocr" src={vehicle.lprCropImage} alt={`OCR ${plate}`} /> : <div className={detailStyles.dialogEmpty}><Icon name="ocr"/>{t('live.noImageCrop')}</div>}</div>
+            <div className={detailStyles.dialogOcrResult}><span>{t('transactions.plate')}</span><strong>{plate}</strong><small className={detailStyles.provinceText}>{province}</small></div>
+          </figure>
         </section>
         <section className={detailStyles.dialogPrintEvidence} aria-label={t('live.printEvidence')}>
           <div className={detailStyles.dialogPrintEvidenceCard}><strong>{t('live.overviewSnapshot')}</strong>{vehicle.overviewImage ? <img data-pdf-image="overview-print" src={vehicle.overviewImage} alt={`${t('live.overviewSnapshot')} ${plate}`} /> : <div className={detailStyles.dialogEmpty}>{vehicle.overviewExpected === false ? t('live.overviewDisabled') : t('live.noImageOverview')}</div>}</div>

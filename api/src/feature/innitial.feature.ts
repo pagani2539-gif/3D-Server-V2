@@ -1,78 +1,8 @@
-import mongoose from "mongoose";
-import { ParkingModel, ParkStats } from "../model/parking-stats.model";
-
 import cron from "node-cron"
 import moment from "moment";
-import { ParkingSetting } from "../constant/parking-setting";
-import { ProviceService } from "../service/provice.service";
 import { Sensor3DService } from "../service/sensor3d.service";
-import { SettingThirdPartyService } from "../service/setting-third-party.service";
 import { ReportDailySummaryService } from "../service/report-daily-summary.service";
-
-const setUpParkingStats = async () => {
-    let parkStats: ParkStats = {
-        code: ParkingSetting.code,
-        name: ParkingSetting.name,
-        empty: 0,
-        parking: 0,
-        reserve: 0,
-        disconnect: 0,
-        timeUpdateData: new Date
-    }
-
-    let count = await ParkingModel.countDocuments();
-    console.log('parking-count', count);
-    if (count == 0) {
-        let model = new ParkingModel({
-            _id: new mongoose.Types.ObjectId(),
-            ...parkStats
-        })
-        model.save().then(() => {
-            setUpThirdPartyParking()
-            setUpThirdPartyCentral()
-            setProvice()
-        })
-    }
-}
-
-const setProvice = async () => {
-    const result = await ProviceService.importByFile();
-    return result
-}
-
-const setUpThirdPartyParking = async () => {
-
-    let doc: any = {
-        type: "parking",
-        name: "parking-1",
-        url: "http://domain:port/parking",
-        username: "",
-        password: ""
-    }
-
-    let result = await SettingThirdPartyService.getByType('parking')
-    console.log('ThirdPartyParking', result.length);
-    if (result.length == 0) {
-        SettingThirdPartyService.add(doc)
-    }
-}
-
-const setUpThirdPartyCentral= async () => {
-
-    let doc: any = {
-        type: "central",
-        name: "central-1",
-        url: "http://domain:port/central",
-        username: "",
-        password: ""
-    }
-
-    let result = await SettingThirdPartyService.getByType('central')
-    console.log('ThirdPartyCentral', result.length);
-    if (result.length == 0) {
-        SettingThirdPartyService.add(doc)
-    }
-}
+import { StationConfigService } from "../service/station-config.service";
 
 const getSensorData = async () => {
     let date = new Date();
@@ -97,15 +27,10 @@ const startDailyReportingSummary = () => {
 
 
 const startServer = async () => {
-    setUpParkingStats().then(() => {
-        getSensorData()
-        startDailyReportingSummary()
-        console.log('InitialFeature success');
-
-    }).catch((err) => {
-        console.log('InitialFeature Error', err);
-
-    })
+    await StationConfigService.ensure();
+    await getSensorData();
+    startDailyReportingSummary();
+    console.log('InitialFeature success');
 }
 
 

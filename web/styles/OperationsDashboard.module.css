@@ -27,7 +27,7 @@
 .headerStatus .online { color: var(--ds-color-status-success); }
 .headerStatus .online i { background: var(--ds-color-status-success); box-shadow: 0 0 0 4px var(--ds-color-status-success-bg); }
 .headerStatus time { min-width: 88px; color: var(--ds-color-foreground); font-size: var(--ds-font-size-detail-value); font-weight: var(--ds-font-weight-value); font-variant-numeric: tabular-nums; }
-.headerStatus button { min-height: var(--ds-control-height-primary); display: inline-flex; align-items: center; gap: var(--ds-space-2); border: var(--ds-border-width-default) solid var(--ds-color-primary); border-radius: var(--ds-radius-control); padding: 0 var(--ds-control-padding-inline); color: var(--ds-color-surface); background: var(--ds-color-primary); font: inherit; font-size: var(--ds-font-size-body-sm); font-weight: var(--ds-font-weight-heading); cursor: pointer; }
+.headerStatus button { min-height: var(--ds-control-height-primary); display: inline-flex; align-items: center; gap: var(--ds-space-2); border: var(--ds-border-width-default) solid var(--ds-color-primary); border-radius: var(--ds-radius-control); padding: 0 var(--ds-control-padding-inline); color: var(--ds-color-on-primary); background: var(--ds-color-primary); font: inherit; font-size: var(--ds-font-size-body-sm); font-weight: var(--ds-font-weight-heading); cursor: pointer; }
 .headerStatus button:hover:not(:disabled) { background: var(--ds-color-primary-hover); }
 .workspace > [class*="actionFeedback"] { grid-area: error; justify-self: end; min-height: 24px; margin-top: -8px; }
 
@@ -531,3 +531,49 @@ li.disabled { border-color: var(--ds-color-border-default); color: var(--ds-colo
 .cameraPanel,
 .pointCloudPanel { border-radius: var(--ds-radius-card-sm); box-shadow: none; }
 .recentSlot :global(.recentVehicles) { border-radius: var(--ds-radius-card-sm); box-shadow: none; }
+
+/* Realtime evidence is a theme-independent technical surface. Camera imagery
+   and point-cloud colors stay untouched in both modes; only app chrome changes. */
+@media screen {
+  .pointCloudPanel,
+  .cameraPanel {
+    border-color: var(--ds-realtime-border);
+    background: var(--ds-realtime-media-surface);
+  }
+
+  .panelTop {
+    color: var(--ds-realtime-header-foreground);
+    border-bottom-color: var(--ds-realtime-border);
+    background: linear-gradient(180deg, var(--ds-color-tech-surface) 0%, var(--ds-realtime-chrome) 100%);
+  }
+
+  .panelTop strong {
+    color: var(--ds-realtime-header-foreground);
+    border-left-color: var(--ds-color-tech-border);
+  }
+
+  .viewerMeta {
+    color: var(--ds-color-tech-muted);
+  }
+
+  .viewerMeta span {
+    border-color: var(--ds-color-tech-border);
+    background: var(--ds-color-tech-surface);
+  }
+
+  .viewerMeta .readyMeta {
+    color: #6ee7b7;
+    border-color: #24775e;
+    background: #0a3026;
+  }
+
+  .viewerMeta .waitingMeta {
+    color: var(--ds-color-tech-muted);
+  }
+
+  .recording {
+    color: var(--ds-color-tech-foreground);
+    border-color: var(--ds-color-tech-border);
+    background: var(--ds-color-tech-surface-muted);
+  }
+}

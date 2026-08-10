@@ -5,7 +5,7 @@ export interface DetailedVehicleClass {
     group: string,
 }
 
-// Detailed FTP/CMK codes are keyed by string. The legacy CarType array only
+// Detailed Sensor/CMK codes are keyed by string. The legacy CarType array only
 // covers normalized class_id values 0-9.
 export const DetailedVehicleClasses: DetailedVehicleClass[] = [
     { code: '0', name: 'Not classified', nameTh: 'ไม่จำแนก', group: 'unknown' },

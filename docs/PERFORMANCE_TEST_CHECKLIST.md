@@ -1,74 +1,45 @@
-# 3D Service Performance Test Checklist
+# 3D performance and compatibility checklist
 
-## Build และ Scope
+## Static and automated checks
 
-- [ ] ยืนยัน `node --version` เป็น Node.js 24 (`>=24 <25`) ตาม runtime ที่โครงการตั้งใจรองรับ
-- [ ] TypeScript compile ผ่านด้วย Node.js 24
-- [ ] ไม่เปลี่ยน Sensor TCP/XML, PCD path, Socket event หรือ WIM contract
-- [ ] Git diff มีเฉพาะ optimization, test และ timing log ที่เกี่ยวข้อง
+- [ ] API TypeScript typecheck passes.
+- [ ] API and Web production builds pass.
+- [ ] Web unit tests pass.
+- [ ] Migration-contract smoke test passes.
+- [ ] Active route prefixes match the 3D-only allowlist.
+- [ ] Runtime source contains no retired WIM/Central, Parking, Counter, or generic third-party sender.
 
-## Performance Baseline
+## Sensor and transaction correctness
 
-| Metric | Before | After | Target |
-| --- | ---: | ---: | ---: |
-| `transit_end` ถึง PCD ready median | | | |
-| `transit_end` ถึง PCD ready p95 | | | |
-| PCD parse/transform median | | | |
-| OCR median/p95 | | | |
-| MongoDB save ถึง `station` emit median/p95 | | | |
-| หลังไฟล์พร้อมถึง web emit | | | <= 1.5 s |
-| เปิด PCD ปกติ | | | <= 500 ms |
-| เปิด PCD ใหญ่ p95 | | | กำหนดก่อน release |
+- [ ] `transit_begin` and `transit_end` correlate to the correct lane and vehicle ID.
+- [ ] One intended input creates exactly one MongoDB transaction.
+- [ ] Transaction ordering is unchanged under simultaneous lanes.
+- [ ] Station identity comes from `station_config` and is present on new transactions.
 
-## PCD
+## PCD HTTP
 
-- [ ] Response ยังเป็น `{ header: {}, data: [...] }`
-- [ ] Point values ตรงกับ golden result
-- [ ] Large PCD ไม่มี quadratic slowdown
-- [ ] Missing/partial/malformed file ไม่ทำให้ service crash
-- [ ] ไม่อ่านไฟล์ก่อน upload เสร็จ
-- [ ] เปิด Transaction เดิมได้ผลเหมือนเดิม
+- [ ] Sensor authentication succeeds with the configured credentials.
+- [ ] Exact transaction/file identity is validated before accepting content.
+- [ ] Fast, slow, partial, missing, stale, and mismatched responses are tested.
+- [ ] Large representative PCD files preserve point data and generated image output.
+- [ ] Stored PCD/image paths match golden fixtures.
 
-## Web และ Socket.IO
+## LPR, OCR, and Overview
 
-- [ ] `/sensor-3d/pcd` และ query parameter เดิม
-- [ ] `summary-type` payload ตรงเดิม
-- [ ] `station` payload ตรงเดิม
-- [ ] `graph` payload ตรงเดิม
-- [ ] หนึ่ง Transaction แสดงหนึ่งครั้ง
+- [ ] LPR source image belongs to the same transaction/lane.
+- [ ] OCR success, unreadable plate, timeout, and failure cases are tested.
+- [ ] OCR crop and province/plate fields remain correctly mapped.
+- [ ] Overview enabled, disabled, delayed, unavailable, and timeout cases are tested.
 
-## Sensor และ PCD acquisition
+## API, reports, and realtime UI
 
-- [ ] TCP/XML behavior เดิม
-- [ ] PCD filename/directory convention เดิม
-- [ ] `pcdServer` HTTP endpoint และ credential/timeout ทำงานตาม environment
-- [ ] Local PCD ที่มีอยู่ถูกตรวจ identity ก่อนใช้
-- [ ] PCD HTTP mismatch/missing/invalid/timeout ถูกเก็บเป็น pending ตาม behavior เดิม
-- [ ] Timeout ไม่ส่ง WIM ที่ข้อมูลไม่ครบ
+- [ ] Active HTTP route names and consumed response shapes are unchanged.
+- [ ] Socket.IO events remain `data`, `graph`, `station`, and `summary-type`.
+- [ ] Dashboard, transactions, reports, health, and settings load with all configured lanes.
+- [ ] Report totals equal lane/type/time breakdown totals.
 
-## WIM
+## Performance evidence
 
-- [ ] URL lookup และ POST เดิม
-- [ ] Field set, values และ types ตรงเดิม
-- [ ] Timestamp unit/value ตรงเดิม
-- [ ] หนึ่ง Transaction ส่งหนึ่งครั้ง
-- [ ] Ordering ตรงเดิม
-- [ ] ไม่ส่ง partial PCD/LPR/OCR
-
-## MongoDB
-
-- [ ] Aggregation ตรงกับ count แบบเดิม
-- [ ] ประเภทรถที่ไม่มีข้อมูลเป็นศูนย์และเรียงแบบเดิม
-- [ ] Hour buckets/timestamps ตรงเดิม
-- [ ] `explain()` ใช้ index ที่ตั้งใจ
-- [ ] ประเมินเวลาและ disk impact ตอนสร้าง index
-
-## Load, Rollback และ Sign-off
-
-- [ ] ทดสอบรถต่อเนื่องและพร้อมกันทุก lane
-- [ ] HTTP/Socket ยังตอบสนองระหว่าง PCD ใหญ่
-- [ ] CPU/memory กลับสู่ปกติหลังทดสอบ
-- [ ] ไม่มี MongoDB Transaction หรือ WIM ซ้ำ
-- [ ] แต่ละ optimization แยก commit และ rollback ได้
-- [ ] 3D owner, Web owner, WIM owner และ Operations ลงนามก่อน release
-
+- [ ] Record sample size, environment, median, p95, and failure count.
+- [ ] Compare before/after PCD, OCR, MongoDB, and total transaction duration.
+- [ ] Record remaining bottlenecks separately from completed improvements.

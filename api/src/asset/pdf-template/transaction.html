@@ -1,173 +1,660 @@
 <!DOCTYPE html>
-<html>
+<html lang="th">
 
 <head>
-    <title>{{ title }}</title>
+    <meta charset="utf-8">
+    <title>รายงานการตรวจวัดยานพาหนะด้วยระบบ 3D</title>
     <style>
-        table.minimalistBlack {
-            border: 3px solid #000000;
+        * { box-sizing: border-box; }
+        html, body {
+            margin: 0;
+            padding: 0;
+            color: #1d2a30;
+            background: #ffffff;
+            font-family: Tahoma, Arial, sans-serif;
+            font-size: 10px;
+        }
+
+        .pdf-page {
+            position: relative;
             width: 100%;
-            /* text-align: left; */
-            border-collapse: collapse;
+            height: 277mm;
             overflow: hidden;
-            /* margin-top: 3rem;
-            margin-bottom: 3rem; */
-            /* margin-left: 2rem; */
-            /* margin-right: 2rem; */
+            page-break-after: always;
         }
-        
-        table.minimalistBlack td,
-        table.minimalistBlack th {
-            border: 1px solid #000000;
-            /* padding: 5px 4px; */
+        .pdf-page:last-child { page-break-after: auto; }
+
+        .brand-table, .scope-table, .kpi-table, .coverage-table,
+        .detail-header, .card-heading, .card-body, .evidence-table,
+        .dimension-table, .footer-table {
+            width: 100%;
+            border-collapse: collapse;
         }
-        
-        table.minimalistBlack tbody td {
-            font-size: 13px;
-            white-space: unset;
+
+        .brand-table td { vertical-align: middle; }
+        .brand-logo-cell { width: 25mm; }
+        .brand-logo {
+            display: block;
+            width: auto;
+            max-width: 21mm;
+            height: auto;
+            max-height: 21mm;
+            margin: 0 auto;
         }
-        
-        table.minimalistBlack tr:nth-child(even) {
-            background: #F5F5F5;
+        .brand-agency {
+            margin: 0;
+            color: #173640;
+            font-size: 17px;
+            font-weight: bold;
+            line-height: 1.25;
         }
-        
-        table.minimalistBlack thead {
-            background: #CFCFCF;
-            border-bottom: 3px solid #000000;
+        .brand-unit {
+            margin: 1mm 0 0;
+            color: #637178;
+            font-size: 10px;
         }
-        
-        table.minimalistBlack thead th {
+        .brand-context {
+            width: 48mm;
+            color: #2b5b62;
+            font-size: 9px;
+            font-weight: bold;
+            line-height: 1.45;
+            text-align: right;
+        }
+        .brand-rule {
+            height: 2.2mm;
+            margin-top: 3mm;
+            background: #173640;
+            border-right: 36mm solid #c49a2c;
+        }
+
+        .hero {
+            margin-top: 7mm;
+            padding: 5mm 6mm;
+            border-left: 4mm solid #2b6b70;
+            background: #edf3f3;
+        }
+        .hero-kicker {
+            margin: 0 0 1.5mm;
+            color: #2b6b70;
+            font-size: 9px;
+            font-weight: bold;
+            letter-spacing: 0.8px;
+        }
+        .hero-title {
+            margin: 0;
+            color: #142d35;
+            font-size: 23px;
+            line-height: 1.25;
+        }
+        .hero-description {
+            margin: 2mm 0 0;
+            color: #53646b;
+            font-size: 10px;
+            line-height: 1.55;
+        }
+
+        .scope-table {
+            margin-top: 4mm;
+            border: 1px solid #c6d0d4;
+            table-layout: fixed;
+        }
+        .scope-table td {
+            width: 33.333%;
+            padding: 2.5mm 3mm;
+            border-right: 1px solid #d7dfe2;
+            vertical-align: top;
+        }
+        .scope-table td:last-child { border-right: 0; }
+        .field-label {
+            display: block;
+            margin-bottom: 1mm;
+            color: #718087;
+            font-size: 8px;
+            font-weight: bold;
+        }
+        .field-value {
+            display: block;
+            color: #18343c;
+            font-size: 10px;
+            font-weight: bold;
+            line-height: 1.4;
+        }
+
+        .section-heading {
+            margin: 5mm 0 2mm;
+            color: #173640;
+            font-size: 12px;
+            font-weight: bold;
+        }
+        .section-heading small {
+            margin-left: 2mm;
+            color: #7b898f;
+            font-size: 8px;
+            font-weight: normal;
+        }
+
+        .kpi-table {
+            table-layout: fixed;
+            border-spacing: 2mm 0;
+            border-collapse: separate;
+            margin: 0 -2mm;
+        }
+        .kpi-table td {
+            width: 33.333%;
+            padding: 3mm;
+            border: 1px solid #ccd6d9;
+            background: #ffffff;
+            vertical-align: top;
+        }
+        .kpi-table td.kpi-ready { border-top: 2.2mm solid #3d7a5d; }
+        .kpi-table td.kpi-review { border-top: 2.2mm solid #bf7d2b; }
+        .kpi-table td.kpi-total { border-top: 2.2mm solid #2b6b70; }
+        .kpi-label {
+            display: block;
+            color: #67767c;
+            font-size: 8px;
+            font-weight: bold;
+        }
+        .kpi-value {
+            display: block;
+            margin-top: 1mm;
+            color: #172e36;
+            font-size: 23px;
+            font-weight: bold;
+            line-height: 1.1;
+        }
+        .kpi-unit {
+            margin-left: 1mm;
+            color: #6c7a80;
+            font-size: 8px;
+            font-weight: normal;
+        }
+
+        .coverage-table {
+            table-layout: fixed;
+            border: 1px solid #ccd6d9;
+        }
+        .coverage-table td {
+            width: 25%;
+            padding: 2.5mm;
+            border-right: 1px solid #d7dfe2;
+            vertical-align: top;
+        }
+        .coverage-table td:last-child { border-right: 0; }
+        .coverage-label {
+            display: block;
+            min-height: 7mm;
+            color: #586970;
+            font-size: 8px;
+            line-height: 1.35;
+        }
+        .coverage-value {
+            color: #173640;
             font-size: 15px;
             font-weight: bold;
-            color: #000000;
-            /* text-align: left; */
         }
-        
-        table.minimalistBlack tfoot {
+        .coverage-rate {
+            float: right;
+            margin-top: 1mm;
+            color: #2b6b70;
+            font-size: 9px;
+            font-weight: bold;
+        }
+
+        .summary-columns {
+            width: 100%;
+            margin-top: 4mm;
+            border-collapse: collapse;
+        }
+        .summary-columns > tbody > tr > td {
+            width: 50%;
+            padding: 0;
+            vertical-align: top;
+        }
+        .summary-columns > tbody > tr > td:first-child { padding-right: 2mm; }
+        .summary-columns > tbody > tr > td:last-child { padding-left: 2mm; }
+        .summary-panel {
+            height: 52mm;
+            padding: 3mm;
+            border: 1px solid #ccd6d9;
+            background: #fbfcfc;
+        }
+        .panel-title {
+            margin: 0 0 2.5mm;
+            color: #274b53;
+            font-size: 10px;
+            font-weight: bold;
+        }
+        .class-row {
+            margin-bottom: 2.2mm;
+        }
+        .class-meta {
+            margin-bottom: 0.8mm;
+            color: #53646b;
+            font-size: 8px;
+        }
+        .class-meta strong { color: #1c3840; }
+        .class-meta span { float: right; }
+        .bar-track {
+            width: 100%;
+            height: 2.2mm;
+            overflow: hidden;
+            background: #e2e8ea;
+        }
+        .bar-fill {
+            height: 100%;
+            background: #2b6b70;
+        }
+        .scope-block {
+            margin-bottom: 3mm;
+            padding-bottom: 2.5mm;
+            border-bottom: 1px solid #e1e6e8;
+        }
+        .scope-block:last-child { border-bottom: 0; }
+        .scope-block strong {
+            display: block;
+            margin-bottom: 0.8mm;
+            color: #173640;
+            font-size: 9px;
+        }
+        .scope-block span {
+            color: #5d6d73;
+            font-size: 8px;
+            line-height: 1.45;
+        }
+        .empty-summary {
+            padding: 12mm 4mm;
+            color: #718087;
+            text-align: center;
+        }
+        .boundary-note {
+            margin-top: 4mm;
+            padding: 2.5mm 3mm;
+            color: #596a70;
+            background: #f6f2e7;
+            border-left: 2mm solid #c49a2c;
+            font-size: 8px;
+            line-height: 1.5;
+        }
+
+        .detail-header td { vertical-align: middle; }
+        .detail-logo-cell { width: 16mm; }
+        .detail-logo {
+            display: block;
+            width: auto;
+            max-width: 13mm;
+            height: auto;
+            max-height: 13mm;
+        }
+        .detail-title {
+            margin: 0;
+            color: #173640;
             font-size: 14px;
             font-weight: bold;
-            color: #000000;
-            background: #CFCFCF;
-            border-top: 3px solid #000000;
         }
-        
-        table.minimalistBlack tfoot td {
-            font-size: 14px;
+        .detail-subtitle {
+            margin: 0.8mm 0 0;
+            color: #6b797f;
+            font-size: 8px;
         }
-        
-        table.minimalistBlack th.center {
+        .detail-range {
+            width: 58mm;
+            color: #3f555c;
+            font-size: 8px;
+            line-height: 1.45;
+            text-align: right;
+        }
+        .detail-rule {
+            height: 1.5mm;
+            margin: 2mm 0 3mm;
+            background: #173640;
+            border-right: 27mm solid #c49a2c;
+        }
+
+        .transaction-card {
+            height: 54mm;
+            margin-bottom: 3mm;
+            overflow: hidden;
+            border: 1px solid #aebcc1;
+            page-break-inside: avoid;
+        }
+        .card-heading {
+            height: 8mm;
+            background: #edf3f3;
+            border-bottom: 1px solid #c7d2d5;
+        }
+        .card-heading td {
+            padding: 1.4mm 2.5mm;
+            vertical-align: middle;
+        }
+        .card-sequence {
+            width: 15mm;
+            color: #2b6b70;
+            font-size: 9px;
+            font-weight: bold;
+        }
+        .card-id {
+            color: #68777d;
+            font-size: 7px;
+            word-break: break-all;
+        }
+        .card-time {
+            width: 35mm;
+            color: #2f4850;
+            font-size: 8px;
+            text-align: right;
+        }
+        .quality-cell {
+            width: 27mm;
+            text-align: right;
+        }
+        .quality-badge {
+            display: inline-block;
+            min-width: 22mm;
+            padding: 1mm 1.5mm;
+            color: #ffffff;
+            border-radius: 2mm;
+            font-size: 7px;
+            font-weight: bold;
             text-align: center;
         }
-        
-        table.minimalistBlack td.center {
+        .quality-ready { background: #3d7a5d; }
+        .quality-review { background: #b9772b; }
+
+        .card-body {
+            height: 36mm;
+            table-layout: fixed;
+        }
+        .card-body td {
+            padding: 2mm;
+            vertical-align: middle;
+        }
+        .vehicle-image-cell {
+            width: 39mm;
+            border-right: 1px solid #d9e0e2;
+            background: #f5f7f7;
             text-align: center;
         }
-        
-        table.minimalistBlack th.title {
-            font-size: 22px;
-        }
-        /* p {
-            display: block;
-            margin-block-start: 0px;
-            margin-block-end: 0px;
-            margin-inline-start: 0px;
-            margin-inline-end: 0px;
-        } */
-        
-        .paper-a4 {
-            height: 29.7cm;
-            display: block;
-        }
-        
-        .logo {
-            display: block;
-            margin-left: auto;
-            margin-right: auto;
-            height: 2.5cm;
-            margin-top: 0.3cm;
-        }
-        
-        .lpr {
-            display: block;
-            margin: auto;
-            height: 2cm;
-        }
-        
-        .header {
+        .lpr-frame {
+            width: 33mm;
+            height: 24mm;
+            margin: 0 auto;
+            line-height: 24mm;
             text-align: center;
         }
+        .lpr-image {
+            display: inline-block;
+            width: auto;
+            max-width: 33mm;
+            height: auto;
+            max-height: 24mm;
+            vertical-align: middle;
+        }
+        .missing-image {
+            color: #718087;
+            background: #edf0f1;
+            border: 1px dashed #aeb9bd;
+            font-size: 8px;
+        }
+        .vehicle-info-cell { width: auto; }
+        .plate-number {
+            margin: 0;
+            color: #142f37;
+            font-size: 17px;
+            font-weight: bold;
+            line-height: 1.15;
+        }
+        .plate-province {
+            margin: 1mm 0 2.2mm;
+            color: #5e6e74;
+            font-size: 9px;
+        }
+        .facts-table {
+            width: 100%;
+            border-collapse: collapse;
+            table-layout: fixed;
+        }
+        .facts-table td {
+            width: 50%;
+            padding: 0 2mm 1.2mm 0;
+            color: #5f6f75;
+            font-size: 7px;
+            vertical-align: top;
+        }
+        .facts-table strong {
+            display: block;
+            margin-top: 0.5mm;
+            color: #223e46;
+            font-size: 8px;
+            line-height: 1.25;
+        }
+        .dimension-cell {
+            width: 48mm;
+            border-left: 1px solid #d9e0e2;
+            background: #fbfcfc;
+        }
+        .dimension-title {
+            margin: 0 0 2mm;
+            color: #2b6b70;
+            font-size: 8px;
+            font-weight: bold;
+            text-align: center;
+        }
+        .dimension-table { table-layout: fixed; }
+        .dimension-table td {
+            width: 33.333%;
+            padding: 1mm 0;
+            border-right: 1px solid #dfe5e7;
+            color: #66767c;
+            font-size: 7px;
+            text-align: center;
+        }
+        .dimension-table td:last-child { border-right: 0; }
+        .dimension-table strong {
+            display: block;
+            margin-bottom: 0.5mm;
+            color: #173640;
+            font-size: 12px;
+        }
+        .speed-line {
+            margin-top: 2mm;
+            color: #66767c;
+            font-size: 7px;
+            text-align: center;
+        }
+        .speed-line strong {
+            margin-left: 1mm;
+            color: #173640;
+            font-size: 10px;
+        }
+
+        .evidence-table {
+            height: 10mm;
+            border-top: 1px solid #d9e0e2;
+            table-layout: fixed;
+        }
+        .evidence-table td {
+            width: 20%;
+            padding: 1.2mm 2mm;
+            border-right: 1px solid #e0e6e8;
+            color: #53646b;
+            font-size: 7px;
+            text-align: center;
+            vertical-align: middle;
+        }
+        .evidence-table td:last-child { border-right: 0; }
+        .status-dot {
+            display: inline-block;
+            width: 2.2mm;
+            height: 2.2mm;
+            margin-right: 1mm;
+            border-radius: 50%;
+            vertical-align: middle;
+        }
+        .status-ok { background: #3d7a5d; }
+        .status-missing { background: #c08032; }
+
+        .pdf-footer {
+            position: absolute;
+            right: 0;
+            bottom: 0;
+            left: 0;
+            padding-top: 2mm;
+            border-top: 1px solid #b9c4c8;
+            color: #68777d;
+            font-size: 7px;
+        }
+        .footer-table td { padding: 0; }
+        .footer-page { text-align: right; }
     </style>
 </head>
 
 <body>
-    <!-- A4 height: 29.7cm  width: 21cm; -->
-    {{#data }}
-    <div class="paper-a4">
-        <img src="data:image/jpg;base64,{{logo}}" class="logo">
-        <div class="header">
-            <h1>กรมทางหลวง</h1>
-            <h2>สำนักงานควบคุมน้ำหนักยานพาหนะ</h2>
-            <p>วันเวลาเริ่ม {{startDate}} - วันเวลาสิ้นสุด {{stopDate}} จำนวนการใช้งานทั้งหมด {{allTransaction}} ครั้ง
-            </p>
-        </div>
-        <table class="minimalistBlack">
-            <thead>
-                <tr>
-                    <th class="center">ลำดับ</th>
-                    <th class="center">รูปภาพ</th>
-                    <th class="center">ข้อมูลรถ</th>
-                    <th class="center">ประเภทรถ</th>
-                    <th class="center">วันที่/เวลา</th>
-                    <th class="center">สถานี</th>
-                    <th class="center">ช่อง</th>
-                    <th class="center">กว้าง (m)</th>
-                    <th class="center">ยาว (m)</th>
-                    <th class="center">สูง (m)</th>
-                </tr>
-            </thead>
-
-            <tbody>
-                {{#table }}
-                <tr>
-                    <td class="center">
-                        <p>{{ no }}</p>
-                    </td>
-                    <td class="center">
-                        <img src="data:image/jpg;base64,{{pathImage}}" width="100px" class="logo">
-                    </td>
-                    <td class="center">
-                        <p>{{ license_plate }}</p>
-                        <p>{{province}}</p>
-                    </td>
-                    <td class="center">
-                        <p>{{typeCar}}</p>
-                    </td>
-                    <td class="center">
-                        <p>{{ date }}</p>
-                        <p>{{ time }}</p>
-                    </td>
-                    <td class="center">
-                        <p>{{station}}</p>
-                    </td>
-                    <td class="center">
-                        <p>{{ lane }}</p>
-                    </td>
-                    <td class="center">
-                        <p>{{ width }}</p>
-                    </td>
-                    <td class="center">
-                        <p>{{ long }}</p>
-                    </td>
-                    <td class="center">
-                        <p>{{ hight }}</p>
-                    </td>
-
-                </tr>
-                {{/table}}
-            </tbody>
+    {{#summary}}
+    <section class="pdf-page summary-page">
+        <table class="brand-table">
+            <tr>
+                <td class="brand-logo-cell"><img src="data:image/jpeg;base64,{{logo}}" class="brand-logo" alt="ตรากรมทางหลวง"></td>
+                <td>
+                    <p class="brand-agency">กรมทางหลวง</p>
+                    <p class="brand-unit">สำนักงานควบคุมน้ำหนักยานพาหนะ</p>
+                </td>
+                <td class="brand-context">ระบบตรวจวัดยานพาหนะ 3 มิติ<br>3D Vehicle Measurement System</td>
+            </tr>
         </table>
-    </div>
-    {{/data }}
+        <div class="brand-rule"></div>
+
+        <div class="hero">
+            <p class="hero-kicker">3D TRANSACTION REPORT</p>
+            <h1 class="hero-title">{{title}}</h1>
+            <p class="hero-description">สรุปธุรกรรมจาก Sensor 3D พร้อมความพร้อมของ Point Cloud, ภาพทะเบียน, ผล OCR และข้อมูลมิติยานพาหนะ</p>
+        </div>
+
+        <table class="scope-table">
+            <tr>
+                <td><span class="field-label">ช่วงเวลารายงาน</span><span class="field-value">{{startDate}}<br>- {{stopDate}}</span></td>
+                <td><span class="field-label">เขตเวลา</span><span class="field-value">Asia/Bangkok</span></td>
+                <td><span class="field-label">สร้างรายงานเมื่อ</span><span class="field-value">{{generatedAt}} น.</span></td>
+            </tr>
+        </table>
+
+        <h2 class="section-heading">ภาพรวมรายการ</h2>
+        <table class="kpi-table">
+            <tr>
+                <td class="kpi-total"><span class="kpi-label">ธุรกรรมทั้งหมด</span><span class="kpi-value">{{allTransaction}}<span class="kpi-unit">รายการ</span></span></td>
+                <td class="kpi-ready"><span class="kpi-label">ข้อมูลพร้อมใช้</span><span class="kpi-value">{{readyCount}}<span class="kpi-unit">รายการ</span></span></td>
+                <td class="kpi-review"><span class="kpi-label">ควรตรวจสอบ</span><span class="kpi-value">{{reviewCount}}<span class="kpi-unit">รายการ</span></span></td>
+            </tr>
+        </table>
+
+        <h2 class="section-heading">ความพร้อมของข้อมูล <small>เทียบกับธุรกรรมทั้งหมดในรายงาน</small></h2>
+        <table class="coverage-table">
+            <tr>
+                {{#coverage}}
+                <td><span class="coverage-label">{{label}}</span><span class="coverage-value">{{value}}</span><span class="coverage-rate">{{rate}}</span></td>
+                {{/coverage}}
+            </tr>
+        </table>
+
+        <table class="summary-columns">
+            <tr>
+                <td>
+                    <div class="summary-panel">
+                        <p class="panel-title">สัดส่วนประเภทรถ</p>
+                        {{#if hasRows}}
+                            {{#vehicleClasses}}
+                            <div class="class-row">
+                                <div class="class-meta"><strong>{{label}}</strong><span>{{count}} รายการ | {{rate}}</span></div>
+                                <div class="bar-track"><div class="bar-fill" style="width: {{barWidth}};"></div></div>
+                            </div>
+                            {{/vehicleClasses}}
+                        {{else}}
+                            <div class="empty-summary">ไม่มีข้อมูลสำหรับสรุปประเภทรถ</div>
+                        {{/if}}
+                    </div>
+                </td>
+                <td>
+                    <div class="summary-panel">
+                        <p class="panel-title">ขอบเขตข้อมูลในผลลัพธ์</p>
+                        <div class="scope-block"><strong>สถานี</strong><span>{{stationScope}}</span></div>
+                        <div class="scope-block"><strong>ช่องจราจร</strong><span>{{laneScope}}</span></div>
+                        <div class="scope-block"><strong>เกณฑ์ข้อมูลพร้อมใช้</strong><span>มี PCD, ภาพ LPR, เลขทะเบียน, จังหวัด และมิติรถครบทั้งกว้าง/ยาว/สูง</span></div>
+                    </div>
+                </td>
+            </tr>
+        </table>
+
+        <div class="boundary-note"><strong>ขอบเขตรายงาน:</strong> รายงานนี้ใช้ข้อมูลภายในระบบ 3D ได้แก่ Sensor transaction, PCD, LPR, OCR และมิติยานพาหนะ ไม่รวมข้อมูลน้ำหนัก WIM และไม่มีการส่งข้อมูลออกไปยังระบบธุรกิจภายนอก</div>
+
+        <footer class="pdf-footer">
+            <table class="footer-table"><tr><td>รายงานระบบตรวจวัดยานพาหนะ 3D | Asia/Bangkok</td><td class="footer-page">หน้า {{pageNumber}} / {{totalPages}}</td></tr></table>
+        </footer>
+    </section>
+    {{/summary}}
+
+    {{#detailPages}}
+    <section class="pdf-page detail-page">
+        <table class="detail-header">
+            <tr>
+                <td class="detail-logo-cell"><img src="data:image/jpeg;base64,{{logo}}" class="detail-logo" alt="ตรากรมทางหลวง"></td>
+                <td><p class="detail-title">รายการธุรกรรมยานพาหนะ 3D</p><p class="detail-subtitle">หลักฐานและข้อมูลการตรวจวัดรายรายการ</p></td>
+                <td class="detail-range">{{startDate}} - {{stopDate}}<br>ทั้งหมด {{allTransaction}} รายการ</td>
+            </tr>
+        </table>
+        <div class="detail-rule"></div>
+
+        {{#items}}
+        <article class="transaction-card">
+            <table class="card-heading">
+                <tr>
+                    <td class="card-sequence">รายการ {{no}}</td>
+                    <td class="card-id">Transaction ID: {{transactionId}}</td>
+                    <td class="card-time">{{date}} | {{time}} น.</td>
+                    <td class="quality-cell">
+                        {{#if isComplete}}<span class="quality-badge quality-ready">{{qualityLabel}}</span>{{else}}<span class="quality-badge quality-review">{{qualityLabel}}</span>{{/if}}
+                    </td>
+                </tr>
+            </table>
+
+            <table class="card-body">
+                <tr>
+                    <td class="vehicle-image-cell">
+                        {{#if hasLprImage}}<div class="lpr-frame"><img src="data:image/jpeg;base64,{{pathImage}}" class="lpr-image" alt="ภาพ LPR"></div>{{else}}<div class="lpr-frame missing-image">ไม่มีภาพ LPR</div>{{/if}}
+                    </td>
+                    <td class="vehicle-info-cell">
+                        <p class="plate-number">{{licensePlate}}</p>
+                        <p class="plate-province">{{province}}</p>
+                        <table class="facts-table">
+                            <tr><td>ประเภทรถ<strong>{{vehicleClass}}</strong></td><td>สถานี<strong>{{station}}</strong></td></tr>
+                            <tr><td>ช่องจราจร<strong>{{lane}}</strong></td><td>เวลาอ้างอิง<strong>Asia/Bangkok</strong></td></tr>
+                        </table>
+                    </td>
+                    <td class="dimension-cell">
+                        <p class="dimension-title">มิติยานพาหนะ 3D (เมตร)</p>
+                        <table class="dimension-table"><tr><td><strong>{{width}}</strong>กว้าง</td><td><strong>{{length}}</strong>ยาว</td><td><strong>{{height}}</strong>สูง</td></tr></table>
+                        <div class="speed-line">ความเร็ว <strong>{{speed}} km/h</strong></div>
+                    </td>
+                </tr>
+            </table>
+
+            <table class="evidence-table">
+                <tr>
+                    <td>{{#if hasPcd}}<span class="status-dot status-ok"></span>PCD พร้อม{{else}}<span class="status-dot status-missing"></span>ไม่มี PCD{{/if}}</td>
+                    <td>{{#if hasLprImage}}<span class="status-dot status-ok"></span>LPR พร้อม{{else}}<span class="status-dot status-missing"></span>ไม่มี LPR{{/if}}</td>
+                    <td>{{#if hasOcr}}<span class="status-dot status-ok"></span>OCR พร้อม{{else}}<span class="status-dot status-missing"></span>ไม่มี OCR{{/if}}</td>
+                    <td>{{#if hasProvince}}<span class="status-dot status-ok"></span>จังหวัดพร้อม{{else}}<span class="status-dot status-missing"></span>ไม่มีจังหวัด{{/if}}</td>
+                    <td>{{#if hasMeasurements}}<span class="status-dot status-ok"></span>มิติ 3D ครบ{{else}}<span class="status-dot status-missing"></span>มิติไม่ครบ{{/if}}</td>
+                </tr>
+            </table>
+        </article>
+        {{/items}}
+
+        <footer class="pdf-footer">
+            <table class="footer-table"><tr><td>กรมทางหลวง | รายงานหลักฐานธุรกรรมระบบ 3D</td><td class="footer-page">หน้า {{pageNumber}} / {{totalPages}}</td></tr></table>
+        </footer>
+    </section>
+    {{/detailPages}}
 </body>
 
 </html>

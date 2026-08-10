@@ -3,22 +3,41 @@ import LoginFormV2 from '../components/LoginFormV2';
 import LoginSystemPreview from '../components/LoginSystemPreview';
 import AppShell from '../components/AppShell';
 import { LanguageSwitch, useLanguage } from '../lib/i18n';
+import { clearAuthSession, getStoredToken } from '../lib/authSession';
+import ThemeControl from '../components/ThemeControl';
 import loginStyles from '../styles/LoginPage.module.css';
 
 function LoginPage({ onAuthenticated }) {
   const { t } = useLanguage();
+  const [systemStatus, setSystemStatus] = useState('checking');
+
+  useEffect(() => {
+    const controller = new AbortController();
+    const timeout = window.setTimeout(() => controller.abort(), 4500);
+    const apiUrl = process.env.NEXT_PUBLIC_API_URL || '/backend';
+    fetch(`${apiUrl}/`, { signal: controller.signal })
+      .then(async (response) => ({ ok: response.ok, payload: await response.json().catch(() => ({})) }))
+      .then(({ ok, payload }) => {
+        if (!ok) setSystemStatus('unavailable');
+        else setSystemStatus(payload?.message ? 'ready' : 'unavailable');
+      })
+      .catch(() => setSystemStatus('unavailable'))
+      .finally(() => window.clearTimeout(timeout));
+    return () => { window.clearTimeout(timeout); controller.abort(); };
+  }, []);
 
   return (
     <main className={loginStyles.page}>
       <div className={loginStyles.loginLayout}>
         <div className={loginStyles.loginColumn}>
-          <div className={loginStyles.systemStatus}><i />{t('dashboard.systemReady')}</div>
+          <div className={loginStyles.mobileLanguage}><ThemeControl compact /><LanguageSwitch /></div>
+          <div className={loginStyles.systemStatus} data-state={systemStatus} role="status" aria-live="polite"><i aria-hidden="true" />{t(`login.system_${systemStatus}`)}</div>
           <LoginFormV2 onAuthenticated={onAuthenticated} />
-          <small className={loginStyles.copyright}>{t('login.copyright')}</small>
+          <small className={loginStyles.copyright}>© {new Date().getFullYear()} {t('login.copyrightOwner')}</small>
         </div>
         <section className={loginStyles.hero}>
           <LoginSystemPreview />
-          <div className={loginStyles.language}><LanguageSwitch /></div>
+          <div className={loginStyles.language}><ThemeControl compact /><LanguageSwitch /></div>
         </section>
       </div>
     </main>
@@ -30,15 +49,12 @@ export default function Home() {
   const [session, setSession] = useState({ ready: false, token: '' });
 
   useEffect(() => {
-    const token = window.localStorage.getItem('3d-scanner-token')
-      || window.sessionStorage.getItem('3d-scanner-token')
-      || '';
+    const token = getStoredToken();
     setSession({ ready: true, token });
   }, []);
 
   const handleSignOut = () => {
-    window.localStorage.removeItem('3d-scanner-token');
-    window.sessionStorage.removeItem('3d-scanner-token');
+    clearAuthSession();
     setSession({ ready: true, token: '' });
   };
 

@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useMemo, useState } from 'react';
-import { normalizeTransaction, searchReportTransactions } from '../lib/dashboardApi';
+import { fetchOperationsOverview, fetchSensorAnalytics, normalizeTransaction, searchReportTransactions } from '../lib/dashboardApi';
 import { fetchConfiguredLanes } from '../lib/settingsApi';
 import { formatDateTime, useLanguage } from '../lib/i18n';
 import TransactionDetailDialog, { buildTransactionStages } from './TransactionDetailDialog';
@@ -24,9 +24,27 @@ export default function OperationsUtilityView({ activeKey, dashboard, socketConn
   const [notificationInfo, setNotificationInfo] = useState({ total: 0, totalPages: 0 });
   const [notificationState, setNotificationState] = useState({ loading: true, error: '', success: false });
   const [selected, setSelected] = useState(null);
+  const [operations, setOperations] = useState({ loading: false, error: '', overview: null, analytics: null });
   const notificationRows = useMemo(() => notificationItems.map((item) => normalizeTransaction(item, lang)), [lang, notificationItems]);
   const detailStages = useMemo(() => buildTransactionStages(selected, t), [selected, t]);
   const healthServices = dashboard.systemHealth?.services || {};
+
+  const loadOperations = useCallback(async () => {
+    setOperations((current) => ({ ...current, loading: true, error: '' }));
+    try {
+      const [overview, analytics] = await Promise.all([
+        fetchOperationsOverview({ token, limit: 100 }),
+        fetchSensorAnalytics({ token, hours: 24 }),
+      ]);
+      setOperations({ loading: false, error: '', overview, analytics });
+    } catch (error) {
+      setOperations((current) => ({ ...current, loading: false, error: error?.message || t('common.dataError') }));
+    }
+  }, [t, token]);
+
+  useEffect(() => {
+    if (activeKey === 'devices') loadOperations();
+  }, [activeKey, loadOperations]);
 
   const loadNotifications = useCallback(async (nextPage = 1) => {
     setNotificationState({ loading: true, error: '', success: false });
@@ -110,14 +128,19 @@ export default function OperationsUtilityView({ activeKey, dashboard, socketConn
 
   if (activeKey === 'devices') {
     const devices = [
+      { key: 'sensor', name: t('utility.deviceSensor'), icon: 'lidar' },
       { key: 'lpr', name: t('utility.deviceCamera'), icon: 'camera' },
       { key: 'pcd', name: t('utility.deviceLidar'), icon: 'lidar' },
+      { key: 'overview', name: t('utility.deviceOverview'), icon: 'camera' },
       { key: 'ocr', name: t('utility.deviceOcr'), icon: 'ocr' },
       { key: 'database', name: t('utility.deviceDatabase'), icon: 'database' },
       { key: 'socket', name: t('utility.deviceSocket'), icon: 'network' },
-      { key: 'wim', name: t('utility.deviceWim'), icon: 'cloud' },
     ];
-    return <section className={styles.page} aria-labelledby="devices-title"><PageHeader className={styles.pageHeader} eyebrow={t('utility.deviceEyebrow')} title={t('utility.deviceTitle')} subtitle={t('utility.deviceSubtitle')} actions={<DesignButton variant="primary" icon="refresh" onClick={onRefresh} disabled={dashboard.refreshing} aria-busy={dashboard.refreshing}>{dashboard.refreshing ? t('common.loading') : t('utility.refresh')}</DesignButton>} /><ActionFeedback status={dashboard.refreshing ? 'loading' : dashboard.error ? 'error' : dashboard.refreshedAt ? 'success' : ''}>{dashboard.refreshing ? t('common.updating') : dashboard.error ? t('common.updateFailed') : dashboard.refreshedAt ? `${t('common.updated')} ${formatDateTime(dashboard.refreshedAt, lang)}` : ''}</ActionFeedback><div className={styles.deviceGrid} aria-label={t('utility.deviceTitle')}>{devices.map((device) => {
+    const lanes = Array.isArray(operations.overview?.lanes) ? operations.overview.lanes : [];
+    const analytics = Array.isArray(operations.analytics?.lanes) ? operations.analytics.lanes : [];
+    const processing = operations.overview?.processing || {};
+    const refreshAll = () => { onRefresh(); loadOperations(); };
+    return <section className={styles.page} aria-labelledby="devices-title"><PageHeader className={styles.pageHeader} eyebrow={t('utility.deviceEyebrow')} title={t('utility.deviceTitle')} subtitle={t('utility.deviceSubtitle')} actions={<DesignButton variant="primary" icon="refresh" onClick={refreshAll} disabled={dashboard.refreshing || operations.loading} aria-busy={dashboard.refreshing || operations.loading}>{dashboard.refreshing || operations.loading ? t('common.loading') : t('utility.refresh')}</DesignButton>} /><ActionFeedback status={dashboard.refreshing || operations.loading ? 'loading' : dashboard.error || operations.error ? 'error' : dashboard.refreshedAt ? 'success' : ''}>{dashboard.refreshing || operations.loading ? t('common.updating') : dashboard.error || operations.error ? t('common.updateFailed') : dashboard.refreshedAt ? `${t('common.updated')} ${formatDateTime(dashboard.refreshedAt, lang)}` : ''}</ActionFeedback><div className={styles.deviceGrid} aria-label={t('utility.deviceTitle')}>{devices.map((device) => {
       const service = { ...(healthServices[device.key] || { status: 'unknown', detail: t('utility.noTelemetry') }) };
       if (device.key === 'socket' && socketConnected !== null) {
         service.status = socketConnected ? 'healthy' : 'unavailable';
@@ -126,7 +149,7 @@ export default function OperationsUtilityView({ activeKey, dashboard, socketConn
       const status = service.status || 'unknown';
       const statusLabel = status === 'healthy' ? t('utility.healthy') : status === 'degraded' ? t('utility.degraded') : status === 'unavailable' ? t('utility.unavailable') : status === 'not_configured' ? t('common.notConfigured') : t('utility.unknown');
       return <article key={device.name}><span className={styles.deviceIcon}><AppIcon name={device.icon} size={18}/></span><div><strong>{device.name}</strong><span>{service.detail || t('utility.noTelemetry')}</span></div><StatusBadge status={status === 'healthy' ? 'success' : status === 'degraded' ? 'warning' : status === 'unavailable' ? 'error' : 'unknown'} icon={status === 'healthy' ? 'circleCheck' : 'info'}>{statusLabel}</StatusBadge></article>;
-    })}</div><PanelCard as="article" className={styles.card} eyebrow={t('utility.discoveredLanes')} title={t('utility.lanesFound')}><div className={styles.chips}>{dashboard.lanes.map((lane) => <span key={lane}>{t('common.lane')} {lane}</span>)}{!dashboard.lanes.length && <StateMessage kind="empty" icon="info" title={t('utility.noLane')} />}</div></PanelCard></section>;
+    })}</div><PanelCard as="article" className={styles.card} eyebrow={t('utility.processingTitle')} title={t('utility.processing24h')}><div className={styles.chips}>{Object.entries(processing).map(([state, value]) => <span key={state}>{state}: {Number(value?.count || 0).toLocaleString()}</span>)}{!Object.keys(processing).length && <span>{t('utility.noProcessing')}</span>}</div></PanelCard><PanelCard as="article" className={styles.card} eyebrow={t('utility.laneTelemetry')} title={t('utility.laneStatus')}><div className={styles.tableWrap}><DataTable headers={[t('common.lane'), t('utility.connection'), t('utility.lastEvent'), t('utility.received'), t('utility.discards'), t('utility.parseErrors')]}>{lanes.map((lane) => <tr key={lane.key || lane.lane}><td><strong>{lane.lane}</strong></td><td><StatusBadge status={lane.connectionStatus === 'connected' ? 'success' : 'error'}>{lane.connectionStatus || 'unknown'}</StatusBadge></td><td>{lane.lastEventType || '-'}<br/><small>{lane.lastTransitAt || lane.lastHeartbeatAt ? formatDateTime(lane.lastTransitAt || lane.lastHeartbeatAt, lang) : '-'}</small></td><td>{Number(lane.receivedEvents || 0).toLocaleString()}</td><td>{Number(lane.discardedTransits || 0).toLocaleString()}</td><td>{Number(lane.parseErrors || 0).toLocaleString()}</td></tr>)}</DataTable>{!lanes.length && <StateMessage kind="empty" icon="info" title={t('utility.noLaneTelemetry')} />}</div></PanelCard><PanelCard as="article" className={styles.card} eyebrow={t('utility.sensorAnalytics')} title={t('utility.sensorAnalytics24h')}><div className={styles.tableWrap}><DataTable headers={[t('common.lane'), t('transactions.resultCount'), t('utility.avgGap'), t('utility.avgHeadway'), t('utility.avgOccupancy'), t('utility.wrongWay'), t('utility.stopAndGo'), t('utility.heightAlarm')]}>{analytics.map((lane) => <tr key={lane.lane}><td><strong>{lane.lane}</strong></td><td>{Number(lane.transactions || 0).toLocaleString()}</td><td>{lane.averageGap == null ? '-' : Number(lane.averageGap).toFixed(0)}</td><td>{lane.averageHeadway == null ? '-' : Number(lane.averageHeadway).toFixed(0)}</td><td>{lane.averageOccupancy == null ? '-' : Number(lane.averageOccupancy).toFixed(0)}</td><td>{Number(lane.wrongWayCandidates || 0) + Number(lane.sensorWrongWay || 0)}</td><td>{Number(lane.stopAndGo || 0)}</td><td>{Number(lane.heightAlarms || 0)}</td></tr>)}</DataTable>{!analytics.length && <StateMessage kind="empty" icon="info" title={t('utility.noSensorAnalytics')} />}</div></PanelCard></section>;
   }
 
   return <section className={styles.page} aria-labelledby="preferences-title"><PageHeader className={styles.pageHeader} eyebrow={t('utility.preferencesEyebrow')} title={t('utility.preferencesTitle')} subtitle={t('utility.preferencesSubtitle')} /><article className={styles.settingsCard}><div><strong>{t('utility.account')}</strong><span>{t('utility.operator')}</span></div><div><strong>{t('utility.language')}</strong><span>{t('utility.languageHint')}</span></div><div><strong>{t('utility.integration')}</strong><span>{t('utility.readOnly')}</span></div></article></section>;

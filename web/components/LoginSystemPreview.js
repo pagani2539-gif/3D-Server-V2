@@ -24,9 +24,9 @@ function CapabilityIcon({ type }) {
 export default function LoginSystemPreview() {
   const { lang, t } = useLanguage();
   const metrics = [
-    ['length', t('loginPreview.length'), demo.length, 'm.'],
-    ['width', t('loginPreview.width'), demo.width, 'm.'],
-    ['height', t('loginPreview.height'), demo.height, 'm.'],
+    ['length', t('loginPreview.length'), demo.length, 'm'],
+    ['width', t('loginPreview.width'), demo.width, 'm'],
+    ['height', t('loginPreview.height'), demo.height, 'm'],
     ['speed', t('loginPreview.speed'), demo.speed, lang === 'th' ? 'กม./ชม.' : 'km/h'],
   ];
 
@@ -34,10 +34,10 @@ export default function LoginSystemPreview() {
     <section className={styles.showcase} aria-label={t('loginPreview.metrics')}>
       <div className={styles.showcaseBackdrop} />
       <header className={styles.showcaseHeader}>
-        <span className={styles.consoleBadge}>▣ {t('loginPreview.console')}</span>
-        <h1>{t('brand.system')}</h1>
+        <div className={styles.previewBadges}><span className={styles.consoleBadge}>▣ {t('loginPreview.console')}</span><span className={styles.demoBadge}>{t('loginPreview.demo')}</span></div>
+        <h2>{t('brand.system')}</h2>
         <b />
-        <h2>{t('loginPreview.dimensionTitle')}</h2>
+        <h3>{t('loginPreview.dimensionTitle')}</h3>
         <p>{t('loginPreview.dimensionSubtitle')}</p>
       </header>
 

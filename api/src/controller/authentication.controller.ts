@@ -3,6 +3,7 @@ import { AuthenticationService } from '../service/authentication.service'
 import Joi from "joi";
 import { signUpSchema, signInSchema } from "../validator/user.validate";
 import { HandleErrorTemplate, ResponseTemplate } from "../common/server-respons";
+import { LoginRateLimitService } from "../service/login-rate-limit.service";
 
 const signUp = async (req: Request, res: Response) => {
     // console.log('param',req.params);
@@ -45,13 +46,11 @@ const signIn = async (req: Request, res: Response) => {
         return HandleErrorTemplate(res, 400, validate.message);
     }
 
-    const userData = await AuthenticationService.getUserByUsername(user.username);
-    if (userData == null) {
-        return HandleErrorTemplate(res, 409, 'Email Not SignUp');
-    }
-
     try {
+        const userData = await AuthenticationService.getUserByUsername(user.username);
         const result = await AuthenticationService.signIn(userData, user);
+        if (result.status === 200) LoginRateLimitService.clear(req);
+        else LoginRateLimitService.recordFailure(req);
         return ResponseTemplate(res, result.status, result);
     } catch (error) {
         return HandleErrorTemplate(res, 500, error);

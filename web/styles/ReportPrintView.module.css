@@ -67,3 +67,32 @@
   .tableSection :global([class*="ocrPreview"] [class*="mediaFallback"]) { width: 18mm; height: 11mm; }
   body:has(.detailDialog) .printOutput { display: none !important; }
 }
+
+/* Final prepared-report PDF layer. The table template uses the same document
+   identity and semantic status palette as every other printable workspace. */
+@media print {
+  .workspace[data-print-document] {
+    page: reportLandscape;
+    width: 100%;
+    max-width: none;
+    color: #1d2a30;
+    background: #fff;
+    font-family: 'LINE Seed Sans TH', Tahoma, Arial, sans-serif;
+    print-color-adjust: exact;
+    -webkit-print-color-adjust: exact;
+  }
+  .workspace[data-print-document] .printHeading { display: none; }
+  .workspace[data-print-document] .printOutput,
+  .workspace[data-print-document] .tableSection { page: reportLandscape; width: 100%; margin: 0; padding: 0; border: 0; background: #fff; }
+  .workspace[data-print-document] .tableSection :global([class*="tableCard"]) { overflow: visible; border: .3mm solid #cbd6d8; }
+  .workspace[data-print-document] .tableSection :global([class*="transactionTable"]) { display: table !important; width: 100%; min-width: 0; table-layout: fixed; border-collapse: collapse; }
+  .workspace[data-print-document] .tableSection :global([class*="transactionTable"]) thead { display: table-header-group !important; }
+  .workspace[data-print-document] .tableSection :global([class*="transactionTable"]) tbody { display: table-row-group !important; padding: 0 !important; }
+  .workspace[data-print-document] .tableSection :global([class*="transactionTable"]) tr { display: table-row !important; }
+  .workspace[data-print-document] .tableSection :global([class*="transactionTable"]) th { display: table-cell !important; padding: 1.8mm 1.5mm; border: .3mm solid #173640; color: #fff; background: #173640; font-size: 5.8pt; }
+  .workspace[data-print-document] .tableSection :global([class*="transactionTable"]) td { display: table-cell !important; grid-column: auto !important; padding: 1.4mm; border: .3mm solid #d7dfe1; color: #26373d; background: #fff; font-size: 5.8pt; }
+  .workspace[data-print-document] .tableSection :global([class*="transactionTable"]) tbody tr:nth-child(even) td { background: #f7f9f9; }
+  .workspace[data-print-document] .tableSection :global([class*="status-complete"]) { color: #2e6f51; background: #f0f7f3; }
+  .workspace[data-print-document] .tableSection :global([class*="status-processing"]) { color: #8d5618; background: #fff8ed; }
+  .workspace[data-print-document] .tableSection :global([class*="status-waiting"]) { color: #356f9f; background: #f0f6fb; }
+}

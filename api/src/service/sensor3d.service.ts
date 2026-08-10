@@ -13,15 +13,15 @@ import { ocrServer } from "../config/sensor-3d";
 import { DateTimeService } from "../common/datetime-service";
 import { createCanvas } from "canvas";
 import readline from "readline";
-import { ParkingStatsService } from "./parking-stats.service";
-import { StatusService } from "./status.service";
-import { SettingThirdPartyService } from "./setting-third-party.service";
 import { CameraSnapshotService } from "./camera-snapshot.service";
 import { OverviewTransactionLinkModel } from "../model/overview-transaction-link.model";
 import { resolveVehicleClassMetadata } from "../constant/vehicle-class-map";
 import { parsePCDHeader, PCDHeaderMetadata } from "../common/pcd-header";
 import { RuntimePaths } from "../config/runtime-paths";
 import { PCDHttpService } from "./pcd-http.service";
+import { StationConfigService } from "./station-config.service";
+import { TransactionProcessingService } from "./transaction-processing.service";
+import { buildSensorProcessingKey, buildTransactionEventKey } from "../common/sensor-transaction-key";
 
 const log3DStage = (id: string, lane: string, stage: string, stageStartedAt: number, processStartedAt: number, details: any = {}) => {
     const now = Date.now();
@@ -49,10 +49,22 @@ interface PendingPCDJob {
     pcdServer: string,
     queuedAt: number,
     nextRetryAt: number,
+    processingKey: string,
 }
 
 const pendingPCDJobs = new Map<string, PendingPCDJob>();
 const pendingLPRJobs = new Map<string, Promise<any>>();
+const discardedTransits = new Map<string, number>();
+
+const isDiscardedTransit = (key: string) => {
+    const expiresAt = discardedTransits.get(key);
+    if (!expiresAt) return false;
+    if (expiresAt <= Date.now()) {
+        discardedTransits.delete(key);
+        return false;
+    }
+    return true;
+};
 
 // Function S3D-02
 const addLPR = async (config: Sensor3DConfig, doc: Sensor3D) => {
@@ -81,19 +93,31 @@ const addLPR = async (config: Sensor3DConfig, doc: Sensor3D) => {
     // console.log(`downloadImage`,img);
 
     // save data LPR
-    const lprModel = new LPRModel({
+    const eventKey = buildSensorProcessingKey(config.sensorServer, lane, id, doc.transit_begin[0].$.time_iso_ms || doc.transit_begin[0].$.time_iso);
+    const lprData = {
         _id: new mongoose.Types.ObjectId(),
+        eventKey,
         id: `${id}`,
         filename: fileName,
         path: path,
         fullpath: fullpath,
         stamp: stamp,
         lane: lane,
-    });
+    };
     console.log('already add lprModel id :', id);
     // console.log('lprModel fullpath :', fullpath);
 
-    const savedLpr: any = await lprModel.save();
+    const savedLpr: any = await LPRModel.findOneAndUpdate(
+        { eventKey },
+        { $setOnInsert: lprData },
+        { upsert: true, new: true, setDefaultsOnInsert: true }
+    ).exec();
+    const key = lprJobKey(config, id, lane);
+    if (isDiscardedTransit(key)) {
+        savedLpr.status = 'discarded';
+        savedLpr.discardedAt = new Date();
+        await savedLpr.save();
+    }
     if (config.overviewEnabled && config.overviewCameraServer) {
         const overviewFullpath = await overviewPromise;
         if (overviewFullpath) {
@@ -110,6 +134,8 @@ const lprJobKey = (config: Sensor3DConfig, id: string, lane: string | number) =>
 const startLPR = (config: Sensor3DConfig, doc: Sensor3D) => {
     const begin = doc.transit_begin[0].$;
     const key = lprJobKey(config, begin.id, begin.lane);
+    const existing = pendingLPRJobs.get(key);
+    if (existing) return existing;
     const job = addLPR(config, doc);
     pendingLPRJobs.set(key, job);
     job.finally(() => {
@@ -141,7 +167,7 @@ const waitForLPR = async (config: Sensor3DConfig, id: string, lane: string | num
         }
 
         try {
-            const persisted = await LPRModel.findOne({ id: String(id), lane: String(lane) })
+            const persisted = await LPRModel.findOne({ id: String(id), lane: String(lane), status: { $ne: 'discarded' } })
                 .sort({ stamp: -1, _id: -1 })
                 .lean();
             if (persisted) return persisted;
@@ -172,6 +198,13 @@ const normalizeDirection = (value: any): string => {
     return String(value).trim().toUpperCase();
 };
 
+const optionalNumber = (value: any) => {
+    const parsed = Number(value);
+    return value === undefined || value === null || value === '' || !Number.isFinite(parsed) ? undefined : parsed;
+};
+
+const sensorBoolean = (value: any) => ['1', 'true', 'yes', 'on'].includes(String(value || '').trim().toLowerCase());
+
 const resolveDirectionMetadata = (sourceDirection: any, pcdDirection: any, expectedDirection: any) => {
     const source = normalizeDirection(sourceDirection);
     const pcd = normalizeDirection(pcdDirection);
@@ -193,7 +226,7 @@ const resolveDirectionMetadata = (sourceDirection: any, pcdDirection: any, expec
                         : 'unconfigured',
     };
 };
-const addPathPCD = async (doc: Sensor3D) => {
+const addPathPCD = async (config: Sensor3DConfig, doc: Sensor3D) => {
     const id = doc.transit_begin[0].$.id
     const lane = doc.transit_begin[0].$.lane
     const time_iso = doc.transit_begin[0].$.time_iso
@@ -207,16 +240,23 @@ const addPathPCD = async (doc: Sensor3D) => {
     )}/`
     const pcd_full_path = pcd_path + pcd_name
     // save data PCD
-    const pcdModel = new PCDModel({
+    const eventKey = buildSensorProcessingKey(config.sensorServer, lane, id, doc.transit_begin[0].$.time_iso_ms || doc.transit_begin[0].$.time_iso);
+    const pcdData = {
         _id: new mongoose.Types.ObjectId(),
+        eventKey,
         id: id,
         filename: pcd_name,
         path: pcd_path,
         fullpath: pcd_full_path,
         stamp: time_iso,
         lane: lane,
-    });
-    await pcdModel.save();
+        status: isDiscardedTransit(lprJobKey(config, id, lane)) ? 'discarded' : 'active',
+    };
+    await PCDModel.updateOne(
+        { eventKey },
+        { $setOnInsert: pcdData },
+        { upsert: true, setDefaultsOnInsert: true }
+    ).exec();
 
 }
 
@@ -235,6 +275,7 @@ const processPCDBackfill = async (key: string) => {
     const elapsedMs = Date.now() - job.queuedAt;
     if (elapsedMs >= PCD_BACKFILL_MAX_WAIT_MS) {
         pendingPCDJobs.delete(key);
+        TransactionProcessingService.failed(job.processingKey, new Error('PCD backfill expired')).catch(() => undefined);
         console.log('[3d-processing]', JSON.stringify({
             timestamp: new Date().toISOString(),
             id: job.id,
@@ -248,7 +289,7 @@ const processPCDBackfill = async (key: string) => {
 
     try {
         const transaction: any = await Transaction3DModel.findById(job.transactionId).lean();
-        const pcd: any = await PCDModel.findOne({ id: job.id, lane: job.lane })
+        const pcd: any = await PCDModel.findOne({ id: job.id, lane: job.lane, status: { $ne: 'discarded' } })
             .sort({ stamp: -1 })
             .limit(1)
             .lean();
@@ -289,7 +330,7 @@ const processPCDBackfill = async (key: string) => {
                 error: result.error,
             }));
             if (result.state === 'exact-match' && result.body) {
-                // The FTP path is normally created by the upload flow, but a
+                // The local path can be created by an earlier HTTP download, but a
                 // backfill can run before that path exists (for example after
                 // a date/lane rollover). Ensure the destination exists before
                 // writing the temporary file.
@@ -306,6 +347,9 @@ const processPCDBackfill = async (key: string) => {
         if (!transaction || transaction.pathPCDImage || !pcd || !stats || !stats.isFile() || stats.size <= 0) {
             if (!transaction || transaction.pathPCDImage) {
                 pendingPCDJobs.delete(key);
+                if (transaction && transaction.pathPCDImage) {
+                    await TransactionProcessingService.completed(job.processingKey, job.transactionId, transaction.eventKey);
+                }
                 return;
             }
             setTimeout(() => processPCDBackfill(key), PCD_BACKFILL_RETRY_MS);
@@ -367,6 +411,7 @@ const processPCDBackfill = async (key: string) => {
         const changed = Number((updated as any).modifiedCount || (updated as any).nModified || 0) > 0;
 
         pendingPCDJobs.delete(key);
+        await TransactionProcessingService.completed(job.processingKey, job.transactionId, transaction.eventKey);
         console.log('[3d-processing]', JSON.stringify({
             timestamp: new Date().toISOString(),
             id: job.id,
@@ -377,11 +422,10 @@ const processPCDBackfill = async (key: string) => {
             updated: changed,
         }));
 
-        if (changed) {
-            const refreshed = await Transaction3DModel.findById(job.transactionId).lean();
-            if (refreshed) await saveDatatoMainServer(refreshed);
-        }
+        // Transaction updates remain local to the 3D system. MongoDB change
+        // streams notify the web application after the exact PCD is attached.
     } catch (error) {
+        TransactionProcessingService.retry(job.processingKey, error).catch(() => undefined);
         console.log('[3d-processing]', JSON.stringify({
             timestamp: new Date().toISOString(),
             id: job.id,
@@ -394,7 +438,7 @@ const processPCDBackfill = async (key: string) => {
     }
 };
 
-const process3D = async (config: Sensor3DConfig, doc: Sensor3D, queuedAt: number = Date.now()) => {
+const process3D = async (config: Sensor3DConfig, doc: Sensor3D, queuedAt: number = Date.now(), processingKey = '') => {
     const time_iso = moment(doc.transit_end[0].$.time_iso)
     const id = doc.transit_end[0].$.id
     const lane = doc.transit_end[0].$.lane
@@ -402,9 +446,10 @@ const process3D = async (config: Sensor3DConfig, doc: Sensor3D, queuedAt: number
     log3DStage(id, lane, 'started', processStartedAt, processStartedAt, {
         waitMs: processStartedAt - queuedAt,
     });
+    await TransactionProcessingService.stage(processingKey, 'started', { waitMs: processStartedAt - queuedAt }, 'processing');
 
     let stageStartedAt = Date.now();
-    let pcd = await PCDModel.findOne({ id: id, lane: lane, }).sort({ stamp: -1 }).limit(1).lean()
+    let pcd = await PCDModel.findOne({ id: id, lane: lane, status: { $ne: 'discarded' } }).sort({ stamp: -1 }).limit(1).lean()
     log3DStage(id, lane, 'pcd_lookup', stageStartedAt, processStartedAt, {
         found: !!pcd,
     });
@@ -476,9 +521,9 @@ const process3D = async (config: Sensor3DConfig, doc: Sensor3D, queuedAt: number
     }
 
     stageStartedAt = Date.now();
-    let ParkingStats: any = await ParkingStatsService.getFirst();
-    log3DStage(id, lane, 'parking_lookup', stageStartedAt, processStartedAt);
-    const transitEnd = doc.transit_end[0].$;
+    let station: any = await StationConfigService.get();
+    log3DStage(id, lane, 'station_lookup', stageStartedAt, processStartedAt);
+    const transitEnd: any = doc.transit_end[0].$;
     const detailedClass = resolveVehicleClassMetadata({
         xmlClassification: transitEnd.classification,
         xmlClassName: transitEnd.class_name,
@@ -486,7 +531,10 @@ const process3D = async (config: Sensor3DConfig, doc: Sensor3D, queuedAt: number
         pcdClassName: pcdHeader.className,
     });
     const direction = resolveDirectionMetadata(transitEnd.direction, pcdHeader.direction, config.expected_direction);
+    const transactionStamp = DateTimeService.stringISOtoDate(transitEnd.time_iso_ms || transitEnd.time_iso);
+    const eventKey = buildTransactionEventKey(station.code || station.name || config.sensorServer, transitEnd.lane, transitEnd.id, transactionStamp);
     const model3D: Transaction3D = {
+        eventKey,
         id_vehicle: doc.transit_end[0].$.id,
         pathPCD: fullPathPCD,
         pathPCDImage: fullpathImagePCD,
@@ -505,20 +553,30 @@ const process3D = async (config: Sensor3DConfig, doc: Sensor3D, queuedAt: number
         expectedDirection: direction.expectedDirection,
         directionStatus: direction.directionStatus,
         wrongWayCandidate: direction.wrongWayCandidate,
-        station: ParkingStats.name,
-        stationId: ParkingStats.code,
-        stationIp: ParkingStats.ip,
+        station: station.name,
+        stationId: station.code,
+        stationIp: station.ip,
         lane: doc.transit_end[0].$.lane,
         speed: +doc.transit_end[0].$.speed,
         width: +doc.transit_end[0].$.width,
         long: +doc.transit_end[0].$.length,
         hight: +doc.transit_end[0].$.height,
-        stamp: DateTimeService.stringISOtoDate(doc.transit_end[0].$.time_iso_ms),
+        stamp: transactionStamp,
+        gap: optionalNumber(transitEnd.gap),
+        headway: optionalNumber(transitEnd.headway),
+        occupancy: optionalNumber(transitEnd.occupancy),
+        reflectivityIndex: optionalNumber(transitEnd.refl_idx),
+        reflectivityPosition: optionalNumber(transitEnd.refl_pos),
+        sensorPosition: transitEnd.position,
+        sensorWrongWay: sensorBoolean(transitEnd.wrong_way),
+        stopAndGo: sensorBoolean(transitEnd.stop_and_go),
+        heightAlarm: sensorBoolean(transitEnd.height_alarm),
+        axleCount: optionalNumber(transitEnd.axles || transitEnd.axle_count),
+        sensorAttributes: Object.keys(transitEnd).reduce((attributes: any, key: string) => {
+            attributes[key] = String(transitEnd[key]);
+            return attributes;
+        }, {}),
     };
-    // trickPacking
-    stageStartedAt = Date.now();
-    await StatusService.trickPacking(doc.transit_end[0].$.class_id, doc.transit_end[0].$.id, 'in')
-    log3DStage(id, lane, 'counter', stageStartedAt, processStartedAt);
     // OCR
     stageStartedAt = Date.now();
     const lprData = await waitForLPR(config, id, lane);
@@ -537,6 +595,7 @@ const process3D = async (config: Sensor3DConfig, doc: Sensor3D, queuedAt: number
         transactionId: transaction && transaction._id,
     });
     if (!exists && transaction && transaction._id) {
+        await TransactionProcessingService.awaitingPCD(processingKey, transaction3D.eventKey || '', transaction._id);
         schedulePCDBackfill({
             transactionId: transaction._id,
             id,
@@ -544,22 +603,40 @@ const process3D = async (config: Sensor3DConfig, doc: Sensor3D, queuedAt: number
             pcdServer: config.pcdServer,
             queuedAt,
             nextRetryAt: Date.now() + PCD_BACKFILL_RETRY_MS,
+            processingKey,
         });
+    } else if (transaction && transaction._id) {
+        await TransactionProcessingService.completed(processingKey, transaction._id, transaction3D.eventKey);
     }
     return transaction;
 }
 
 // Function S3D-03
-const addPCD = (config: Sensor3DConfig, doc: Sensor3D) => {
+const addPCD = async (config: Sensor3DConfig, doc: Sensor3D) => {
     const queuedAt = Date.now();
     const id = doc.transit_end[0].$.id;
     const lane = doc.transit_end[0].$.lane;
+    const eventTime = doc.transit_end[0].$.time_iso_ms || doc.transit_end[0].$.time_iso;
+    const processingKey = buildSensorProcessingKey(config.sensorServer, lane, id, eventTime);
     log3DStage(id, lane, 'queued', queuedAt, queuedAt, {
         pcdReadiness: 'non_blocking',
         backfillRetryMs: PCD_BACKFILL_RETRY_MS,
         backfillMaxWaitMs: PCD_BACKFILL_MAX_WAIT_MS,
     });
-    return process3D(config, doc, queuedAt);
+    await TransactionProcessingService.begin({
+        processingKey,
+        transitId: String(id),
+        lane: String(lane),
+        sensorServer: config.sensorServer,
+        pcdServer: config.pcdServer,
+        queuedAt: new Date(queuedAt),
+    });
+    try {
+        return await process3D(config, doc, queuedAt, processingKey);
+    } catch (error) {
+        await TransactionProcessingService.failed(processingKey, error);
+        throw error;
+    }
 }
 
 // Function S3D-04
@@ -624,7 +701,7 @@ const compareImage = async (model3D: any, lprData?: any) => {
     console.log('condition', condition);
 
     // let condition = { lane: model3D.lane };
-    let datas: any = lprData || await LPRModel.findOne(condition).sort({ stamp: -1, _id: -1 }).lean();
+    let datas: any = lprData || await LPRModel.findOne({ ...condition, status: { $ne: 'discarded' } }).sort({ stamp: -1, _id: -1 }).lean();
     // Read file LPR
     // const image = await Jimp.read((datas.fullpath) ? datas.fullpath.trim() : '')
     // let buf = await image.getBufferAsync(Jimp.MIME_JPEG);
@@ -718,8 +795,9 @@ function formatLicensePlate(licensePlate:any) {
 // Function S3D-05
 const savePassingStation = async (data: any) => {
     // console.log('submitData:', data)
-    const transaction3DModel = new Transaction3DModel({
+    const insertData = {
         id: new mongoose.Types.ObjectId(),
+        eventKey: data.eventKey,
         pathPCD: data.pathPCD,
         pathPCDImage: data.pathPCDImage,
         pathImage: data.pathImage,
@@ -749,10 +827,26 @@ const savePassingStation = async (data: any) => {
         width: data.width,
         long: data.long,
         hight: data.hight,
+        gap: data.gap,
+        headway: data.headway,
+        occupancy: data.occupancy,
+        reflectivityIndex: data.reflectivityIndex,
+        reflectivityPosition: data.reflectivityPosition,
+        sensorPosition: data.sensorPosition,
+        sensorWrongWay: data.sensorWrongWay,
+        stopAndGo: data.stopAndGo,
+        heightAlarm: data.heightAlarm,
+        axleCount: data.axleCount,
+        sensorAttributes: data.sensorAttributes,
         stamp: data.stamp,
         timestamp: data.stamp,
-    });
-    const result = await transaction3DModel.save();
+    };
+    const eventKey = data.eventKey || buildTransactionEventKey(data.stationId || data.station || '', data.lane, data.id_vehicle, data.stamp);
+    const result: any = await Transaction3DModel.findOneAndUpdate(
+        { eventKey },
+        { $setOnInsert: { ...insertData, eventKey } },
+        { upsert: true, new: true, setDefaultsOnInsert: true }
+    ).exec();
     if (data._overviewFullpath) {
         try {
             await OverviewTransactionLinkModel.updateOne(
@@ -969,180 +1063,6 @@ const mkChart = async (params: any) => {
     return canvas.toBuffer('image/jpeg', { quality: 0.9 });
 }
 
-// Function S3D-07
-const hasWimValue = (value: any) => value !== undefined && value !== null && String(value).trim() !== '';
-
-const isWimTransactionComplete = (data: any) => {
-    if (!data)
-        return false;
-
-    const requiredEvidence = [
-        data.id,
-        data.pathPCDImage,
-        data.pathImage,
-        data.license_plate,
-        data.province,
-        data.typeCar,
-        data.lane,
-        data.timestamp,
-    ];
-
-    return requiredEvidence.every(hasWimValue) && Number.isFinite(new Date(data.timestamp).getTime());
-};
-
-const saveDatatoMainServer = async (data: any) => {
-    // console.log('saveDatatoMainServer-data',data);
-
-    const deliveryContext = {
-        transactionId: data && data._id,
-        id: data && data.id,
-        lane: data && data.lane
-    };
-    if (!isWimTransactionComplete(data)) {
-        console.log('[wim-delivery]', JSON.stringify({
-            timestamp: new Date().toISOString(),
-            stage: 'skipped',
-            ...deliveryContext,
-            reason: 'incomplete_pcd_lpr_ocr'
-        }));
-        return null;
-    }
-
-    if (data._id) {
-        const claim = await Transaction3DModel.updateOne(
-            {
-                _id: data._id,
-                $or: [
-                    { wimDeliveryState: { $exists: false } },
-                    { wimDeliveryState: { $ne: 'sent' } },
-                ],
-            },
-            { $set: { wimDeliveryState: 'sending', wimDeliveryAt: new Date() } }
-        ).exec();
-        const claimed = Number((claim as any).modifiedCount || (claim as any).nModified || 0) > 0;
-        if (!claimed) {
-            console.log('[wim-delivery]', JSON.stringify({
-                timestamp: new Date().toISOString(),
-                stage: 'skipped',
-                ...deliveryContext,
-                reason: 'already_claimed_or_sent',
-            }));
-            return null;
-        }
-    }
-
-    // stamp: 2021-04-21T03:09:43.411Z,
-    // timestamp: 2021-04-21T03:09:43.411Z,
-    // id: 607f977a3c673a2a3cf5cd32,
-    // pathPCD: 'public/sensor/pcd/2021/4/21/1618974586387-8913.pcd',
-    // pathPCDImage: 'public/sensor/img/2021/4/21/1618974586387-8913.jpeg',
-    // pathImage: 'public/lpr/images/2021/4/21/1618974581009-8913.jpg',
-    // license_plate: '',
-    // province: '',
-    // typeCar: '6',
-    // station: '3D ระยอง',
-    // stationId: '1',
-    // stationIp: '',
-    // lane: 1,
-    // width: 770,
-    // long: 0,
-    // hight: 2770,
-    // __v: 0
-
-
-    let params = {
-        Id: data['id'],
-        pcdImg: data['pathPCDImage'],  // >path รูปภาพ 3D
-        lpr: data['pathImage'], // >path lpr
-        licensePlateNumber: data['license_plate'],
-        licensePlateProvince: data['province'],
-        lane: data['lane'],
-        vehicleType: data['typeCar'],
-        timeStamp: moment(data['timestamp']).toDate().getTime(),//UNIX time millisec
-        width: data['width'],
-        height: data['hight'],
-        length: data['long'],
-
-        stationId: data['stationId'],
-        stationIp: data['stationIp'],
-
-    }
-    const startedAt = Date.now();
-    try {
-        let centralList = await SettingThirdPartyService.getByType('central')
-        console.log('[wim-delivery]', JSON.stringify({
-            timestamp: new Date().toISOString(),
-            stage: 'started',
-            ...deliveryContext,
-            destinationCount: centralList.length
-        }));
-        for (let index = 0; index < centralList.length; index++) {
-            const element = centralList[index].toObject();
-            console.log(element.url, params);
-            await HttpService.post(`${element.url}`, params, {});
-            console.log('saveDatatoMainServer', true);
-            console.log('[wim-delivery]', JSON.stringify({
-                timestamp: new Date().toISOString(),
-                stage: 'destination_completed',
-                ...deliveryContext,
-                destinationIndex: index,
-                durationMs: Date.now() - startedAt
-            }));
-        }
-        console.log('[wim-delivery]', JSON.stringify({
-            timestamp: new Date().toISOString(),
-            stage: 'completed',
-            ...deliveryContext,
-            destinationCount: centralList.length,
-            durationMs: Date.now() - startedAt
-        }));
-        if (data._id) {
-            await Transaction3DModel.updateOne(
-                { _id: data._id },
-                { $set: { wimDeliveryState: 'sent', wimDeliveryAt: new Date() } }
-            ).exec();
-        }
-        return true
-    } catch (error) {
-        if (data._id) {
-            await Transaction3DModel.updateOne(
-                { _id: data._id },
-                { $set: { wimDeliveryState: 'failed', wimDeliveryAt: new Date() } }
-            ).exec();
-        }
-        console.log('saveDatatoMainServer', false);
-        console.log('[wim-delivery]', JSON.stringify({
-            timestamp: new Date().toISOString(),
-            stage: 'failed',
-            ...deliveryContext,
-            durationMs: Date.now() - startedAt,
-            error: error && error.message ? error.message : String(error)
-        }));
-        return null;
-    }
-}
-
-// Function S3D-08
-const trigerToParking = async (data: any) => {
-    try {
-        let params = {
-            sensorID: data['id'],
-            vehicle_type: data['typeCar'],
-            direction: 'in',
-        }
-        let centralList = await SettingThirdPartyService.getByType('parking')
-        for (let index = 0; index < centralList.length; index++) {
-            const element = centralList[index].toObject();
-            await HttpService.put(`${element.url}`, params, {});
-            console.log('trigerToParking', true);
-        }
-        return true
-    } catch (error) {
-        console.log('trigerToParking', false);
-        return null;
-    }
-}
-
 export const Sensor3DService = {
     addLPR: addLPR,
     startLPR: startLPR,
@@ -1151,7 +1071,49 @@ export const Sensor3DService = {
     compareImage: compareImage,
     savePassingStation: savePassingStation,
     removeTemp: removeTemp,
-    saveDatatoMainServer: saveDatatoMainServer,
-    trigerToParking: trigerToParking,
     addPathPCD: addPathPCD,
+    discardTransit: discardTransit,
+    recoverPendingPCDJobs: recoverPendingPCDJobs,
+}
+
+async function discardTransit(config: Sensor3DConfig, doc: any) {
+    const attributes = doc && doc.transit_discard && doc.transit_discard[0] && doc.transit_discard[0].$;
+    if (!attributes) return;
+    const id = String(attributes.id || '');
+    const lane = String(attributes.lane || config.lane || '');
+    const discardedAt = DateTimeService.stringISOtoDate(attributes.time_iso_ms || attributes.time_iso || new Date().toISOString());
+    const key = lprJobKey(config, id, lane);
+    discardedTransits.set(key, Date.now() + LPR_CONTEXT_RETENTION_MS);
+    const from = new Date(discardedAt.getTime() - (10 * 60 * 1000));
+    const to = new Date(discardedAt.getTime() + (10 * 1000));
+    const query = { id, lane, stamp: { $gte: from, $lte: to } };
+    await Promise.all([
+        LPRModel.updateMany(query, { $set: { status: 'discarded', discardedAt } }).exec(),
+        PCDModel.updateMany(query, { $set: { status: 'discarded', discardedAt } }).exec(),
+    ]);
+    console.log('[3d-processing]', JSON.stringify({
+        timestamp: new Date().toISOString(), id, lane, stage: 'transit_discarded', sensorServer: config.sensorServer,
+    }));
+}
+
+async function recoverPendingPCDJobs() {
+    const runs: any[] = await TransactionProcessingService.pendingPCD();
+    let recovered = 0;
+    runs.forEach((run: any) => {
+        if (!run.transactionId || !run.transitId || !run.processingKey) return;
+        schedulePCDBackfill({
+            transactionId: run.transactionId,
+            id: String(run.transitId),
+            lane: String(run.lane),
+            pcdServer: String(run.pcdServer || ''),
+            queuedAt: Date.now(),
+            nextRetryAt: Date.now() + PCD_BACKFILL_RETRY_MS,
+            processingKey: String(run.processingKey),
+        });
+        recovered += 1;
+    });
+    console.log('[3d-processing]', JSON.stringify({
+        timestamp: new Date().toISOString(), stage: 'pcd_backfill_recovery', recovered,
+    }));
+    return recovered;
 }

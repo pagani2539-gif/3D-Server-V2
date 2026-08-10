@@ -1,4 +1,4 @@
-import { buildTransactionStages, pipelineSummary, pipelineSummaryState } from '../components/TransactionDetailDialog';
+import { buildTransactionStages, formatMillisecondsAsSeconds, pipelineSummary, pipelineSummaryState } from '../components/TransactionDetailDialog';
 
 const t = (key) => key;
 
@@ -34,5 +34,12 @@ describe('Realtime Overview capability state', () => {
 
     expect(stages.find(([label]) => label === 'live.stageOverview')[2]).toBe('processing');
     expect(pipelineSummaryState(stages)).toBe('processing');
+  });
+
+  test('converts raw Sensor milliseconds to readable seconds without changing the value', () => {
+    expect(formatMillisecondsAsSeconds(12352, 'en')).toBe('12.352');
+    expect(formatMillisecondsAsSeconds(13298, 'th')).toBe('13.298');
+    expect(formatMillisecondsAsSeconds(1115, 'en')).toBe('1.115');
+    expect(formatMillisecondsAsSeconds(null, 'th')).toBeNull();
   });
 });

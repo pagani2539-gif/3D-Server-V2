@@ -424,7 +424,6 @@ const getStatisticsOverview = async (input: Report3DQuery) => {
         capabilities: {
             percentiles: { available: false, reason: 'Exact percentile values are not stored in daily-summary.v1' },
             thresholds: { available: false, reason: 'No owner-approved threshold table is configured' },
-            wimDelivery: { available: false, reason: 'WIM delivery result telemetry is not persisted as reporting data' },
             uptime: { available: false, reason: 'Active lanes are traffic observations, not uptime telemetry' },
             summaryDistributions: { available: sourceMode === 'raw', reason: sourceMode === 'raw' ? null : 'Histograms remain available from the detailed raw measurement endpoint' },
         },

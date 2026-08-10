@@ -5,6 +5,7 @@ import { formatNumber, useLanguage } from '../lib/i18n';
 import ActionFeedback from './ActionFeedback';
 import { DesignButton, DesignField, MetricCard, PageHeader, StateMessage } from './DesignSystemPrimitives';
 import StatisticsScope from './StatisticsScope';
+import PrintReportChrome from './PrintReportChrome';
 import styles from '../styles/WorkspaceViews.module.css';
 
 function localDate() {
@@ -60,8 +61,15 @@ export default function VehicleClassReportView({ token, transactionRevision = 0 
     load(next);
   }
 
-  return <section className={styles.page}>
+  return <section className={styles.page} data-print-document="vehicle-class" data-print-orientation="landscape">
     <PageHeader className={styles.pageHeader} eyebrow={t('statistics.classEyebrow')} title={t('statistics.classTitle')} subtitle={t('statistics.classSubtitle')} actions={<DesignButton icon="print" onClick={() => window.print()}>{t('reports.print')}</DesignButton>} />
+    <PrintReportChrome code="RPT-3D-CLASS" eyebrow={t('statistics.classEyebrow')} title={t('statistics.classTitle')} subtitle={t('statistics.classSubtitle')} agency={t('brand.department')} system={t('brand.system')}
+      meta={[
+        { label: t('reports.selectedRange'), value: `${range.startDate} ${range.startTime} - ${range.stopDate} ${range.stopTime}` },
+        { label: t('reports.lane'), value: range.lane || t('reports.allLanes') },
+        { label: t('overview.records'), value: formatNumber(summary.total || 0, lang) },
+      ]}
+      legend={[{ tone: 'success', label: t('statistics.detailedCoverage') }, { tone: 'warning', label: t('statistics.unknownClass') }, { tone: 'unknown', label: t('statistics.legacyClass') }]}/>
     <StatisticsScope asOf={state.asOf} granularity="day" source={state.statisticsSource} />
     <div className={styles.filters}>
       <DesignField label={t('reports.startDate')}><input type="date" value={range.startDate} onChange={(event) => setRange({ ...range, startDate: event.target.value })}/></DesignField>
