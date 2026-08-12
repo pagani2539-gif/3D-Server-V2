@@ -6,11 +6,11 @@ const { SensorXmlFramer } = require('../dist/common/sensor-xml-framer');
 const { parseSensorEvent } = require('../dist/common/sensor-event');
 const { buildSensorProcessingKey, buildTransactionEventKey } = require('../dist/common/sensor-transaction-key');
 
-const capturePath = path.resolve(__dirname, '..', '..', 'docs', '3d-sensor-live-2026-08-06.log');
+const capturePath = path.resolve(__dirname, 'fixtures', 'sensor-live-replay.xml');
 const rawCapture = fs.readFileSync(capturePath, 'utf8');
 const xmlStream = (rawCapture.match(/<sensor\b[^\r\n]*<\/sensor>/g) || []).join('');
 
-test('replays the real Sensor capture through irregular TCP chunk boundaries', async () => {
+test('replays the sanitized Sensor capture through irregular TCP chunk boundaries', async () => {
     const framer = new SensorXmlFramer();
     const frames = [];
     const chunkPattern = [1, 7, 64, 3, 511, 19, 2048, 2, 97];

@@ -1,6 +1,8 @@
 import { fireEvent, render, screen, waitFor } from '@testing-library/react';
 import { LanguageProvider, LanguageSwitch } from '../lib/i18n';
 import LoginFormV2 from '../components/LoginFormV2';
+import FirstLoginPasswordChange from '../components/FirstLoginPasswordChange';
+import { tokenRequiresPasswordChange } from '../lib/authSession';
 
 function renderWithLanguage(component) {
   return render(<LanguageProvider>{component}</LanguageProvider>);
@@ -81,5 +83,34 @@ describe('Phase 1 and Phase 2 foundation', () => {
     expect(username).toHaveValue('operator');
     expect(password).toHaveValue('');
     await waitFor(() => expect(password).toHaveFocus());
+  });
+
+  it('detects a temporary-password token and submits the first-login password UI', async () => {
+    const payload = window.btoa(JSON.stringify({ mustChangePassword: true }));
+    const token = `header.${payload}.signature`;
+    expect(tokenRequiresPasswordChange(token)).toBe(true);
+    global.fetch.mockResolvedValue({ ok: true, status: 200, json: async () => ({ status: 200, message: 'change password success' }) });
+    const onCompleted = jest.fn();
+    renderWithLanguage(<FirstLoginPasswordChange token={token} onCompleted={onCompleted} onSignOut={jest.fn()} />);
+
+    fireEvent.change(screen.getByLabelText('รหัสผ่านใหม่'), { target: { value: 'NewPass8' } });
+    fireEvent.change(screen.getByLabelText('ยืนยันรหัสผ่านใหม่'), { target: { value: 'NewPass8' } });
+    fireEvent.click(screen.getByRole('button', { name: 'บันทึกรหัสผ่านใหม่' }));
+
+    await waitFor(() => expect(onCompleted).toHaveBeenCalledTimes(1));
+    expect(global.fetch).toHaveBeenCalledWith('/backend/user/change-password', expect.objectContaining({
+      method: 'POST',
+      headers: expect.objectContaining({ Authorization: `Bearer ${token}` }),
+      body: JSON.stringify({ newPassword: 'NewPass8' }),
+    }));
+  });
+
+  it('requires at least eight matching characters before changing the temporary password', async () => {
+    renderWithLanguage(<FirstLoginPasswordChange token="token" onCompleted={jest.fn()} onSignOut={jest.fn()} />);
+    fireEvent.change(screen.getByLabelText('รหัสผ่านใหม่'), { target: { value: 'short' } });
+    fireEvent.change(screen.getByLabelText('ยืนยันรหัสผ่านใหม่'), { target: { value: 'short' } });
+    fireEvent.click(screen.getByRole('button', { name: 'บันทึกรหัสผ่านใหม่' }));
+    expect(await screen.findByRole('alert')).toHaveTextContent('รหัสผ่านต้องมีอย่างน้อย 8 ตัวอักษร');
+    expect(global.fetch).not.toHaveBeenCalled();
   });
 });

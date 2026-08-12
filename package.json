@@ -5,6 +5,7 @@
     "node": ">=24 <25"
   },
     "scripts": {
+        "admin:initialize": "powershell.exe -NoProfile -ExecutionPolicy Bypass -File ./scripts/install-station.ps1 -AdminOnly",
         "typecheck:api": "npm --prefix api run typecheck",
         "test:api": "npm --prefix api test",
         "build:api": "npm --prefix api run build",

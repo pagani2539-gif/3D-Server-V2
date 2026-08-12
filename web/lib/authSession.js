@@ -1,6 +1,6 @@
 export const AUTH_TOKEN_KEY = '3d-scanner-token';
 
-function decodeJwtPayload(token) {
+export function decodeJwtPayload(token) {
   try {
     const encoded = String(token || '').replace(/^Bearer\s+/i, '').split('.')[1];
     if (!encoded || typeof globalThis.atob !== 'function') return null;
@@ -9,6 +9,10 @@ function decodeJwtPayload(token) {
   } catch (_error) {
     return null;
   }
+}
+
+export function tokenRequiresPasswordChange(token) {
+  return decodeJwtPayload(token)?.mustChangePassword === true;
 }
 
 export function isTokenExpired(token, now = Date.now()) {

@@ -22,6 +22,8 @@ const signIn = async (doc: any, user: any) => {
         email: doc.email,
         username: doc.username,
         permission: doc.permission || 'user',
+        mustChangePassword: doc.mustChangePassword === true,
+        authVersion: Number(doc.authVersion || 0),
     }, environment.JWT_SECRET, { expiresIn: environment.JWT_EXPIRES_IN });
 
     return {
@@ -41,6 +43,8 @@ const signUp = async (doc: any) => {
         username: doc.username,
         permission: doc.permission,
         password: _password,
+        mustChangePassword: false,
+        authVersion: 0,
     });
 
     const resultSave = await userModel.save();
@@ -82,7 +86,23 @@ const getUserByEmail = async (_email: any) => {
 const verifyIdToken = async (token: any) => {
     const normalizedToken = String(token || '').replace(/^Bearer\s+/i, '').trim();
     if (!normalizedToken) throw new Error('Missing bearer token');
-    return jwt.verify(normalizedToken, environment.JWT_SECRET);
+    const decoded:any = jwt.verify(normalizedToken, environment.JWT_SECRET);
+    const currentUser:any = await UserModel.findById(decoded.id)
+        .select({ username: 1, email: 1, permission: 1, mustChangePassword: 1, authVersion: 1 })
+        .lean()
+        .exec();
+    if (!currentUser) throw new Error('Authenticated user no longer exists');
+    if (Number(decoded.authVersion || 0) !== Number(currentUser.authVersion || 0)) {
+        throw new Error('Authenticated session is no longer valid');
+    }
+    return {
+        ...decoded,
+        username: currentUser.username,
+        email: currentUser.email,
+        permission: currentUser.permission || 'user',
+        mustChangePassword: currentUser.mustChangePassword === true,
+        authVersion: Number(currentUser.authVersion || 0),
+    };
 }
 
 const decodeToken = async (token: any) => {

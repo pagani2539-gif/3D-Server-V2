@@ -24,11 +24,15 @@ test('authentication signs a short-lived token only after password verification'
         username: 'operator',
         permission: 'user',
         password: passwordHash,
+        mustChangePassword: true,
+        authVersion: 3,
     }, { password: 'correct-password' });
     const payload = jwt.decode(result.token);
 
     assert.strictEqual(result.status, 200);
     assert.strictEqual(payload.username, 'operator');
+    assert.strictEqual(payload.mustChangePassword, true);
+    assert.strictEqual(payload.authVersion, 3);
     assert.ok(payload.exp - startedAt >= (8 * 60 * 60) - 5);
     assert.ok(payload.exp - startedAt <= (8 * 60 * 60) + 5);
 });

@@ -1,71 +1,108 @@
-# คู่มือติดตั้งระบบ 3D
+# คู่มือติดตั้งระบบ 3D สำหรับหน้างาน
 
-ระบบนี้ใช้ Node.js 24, MongoDB, API port 3210 และ Web production port 3220 โดยขอบเขตปัจจุบันประกอบด้วย Sensor TCP/XML, PCD ผ่าน HTTP, LPR, OCR, Overview, MongoDB, Socket.IO, Dashboard, Transaction และ Report เท่านั้น
+เอกสารนี้เป็นวิธีติดตั้งมาตรฐานเพียงวิธีเดียวสำหรับเครื่องหน้างาน ระบบใช้ Node.js 24, MongoDB ในเครื่องเดียวกัน, API port 3210 และ Web port 3220
 
-## สิ่งที่ต้องเตรียม
+## สิ่งที่ต้องมีในเครื่อง
 
+- Windows
 - Node.js รุ่น `>=24 <25`
-- MongoDB ที่ API เข้าถึงได้
-- PM2 สำหรับ production
-- IP/Port ของ 3D Sensor แต่ละเลน
-- URL กล้อง LPR และ Overview ของแต่ละเลน
-- Sensor PCD HTTP URL และ credentials หากต้อง login
-- OCR endpoint ที่ตั้งค่าใน backend
+- Git สำหรับดาวน์โหลดโครงการจาก GitHub
+- MongoDB เปิดทำงานที่ `127.0.0.1:27017`
+- โฟลเดอร์โครงการที่ดาวน์โหลดจาก GitHub และไม่มีไฟล์แก้ไขค้างอยู่
 
-ไม่ต้องติดตั้ง FTP/FileZilla และไม่ต้องตั้งค่า WIM/Central, Parking หรือ Counter
+ไม่ต้องติดตั้ง FTP, FileZilla, Nginx หรือ PM2 แยกต่างหาก ตัวติดตั้งจะลง PM2 จาก lockfile ของโครงการเอง ระบบไม่ใช้ WIM/Central, Parking หรือ Counter
 
-## Environment
+## ฐานข้อมูล
 
-คัดลอก `.env.example` เป็น `.env` ได้ทันที:
+ระบบใช้ฐานข้อมูลชื่อ `3d` บน Server เครื่องเดียวกับ API:
 
-```powershell
-Copy-Item .env.example .env
+```text
+Host: 127.0.0.1
+Port: 27017
+Database: 3d
 ```
 
-ค่าเริ่มต้นรองรับ MongoDB ที่ `127.0.0.1:27017/3d` และ restricted LAN อยู่แล้ว ถ้า `JWT_SECRET` ว่าง ระบบจะสร้าง secret แบบสุ่มถาวรไว้ใน `.runtime/secrets/` ถ้า `CORS_ALLOWED_ORIGINS` ว่าง ระบบจะใช้ localhost, hostname และ LAN IPv4 ของเครื่องอัตโนมัติ
+- เครื่องใหม่: MongoDB จะเริ่มฐานข้อมูลว่างและระบบสร้างข้อมูลที่จำเป็นเมื่อใช้งาน
+- เครื่องที่มีฐานข้อมูลเดิม: ข้อมูลรถ ผู้ใช้รายอื่น และการตั้งค่าสถานีจะคงอยู่
+- ตัวติดตั้งไม่ลบฐานข้อมูลและไม่สร้างฐานข้อมูลใหม่ทับของเดิม
 
-ถ้า MongoDB ยังไม่มีผู้ใช้ ระบบจะสร้างผู้ดูแล `admin` พร้อมรหัสสุ่มให้ครั้งเดียวโดยอัตโนมัติ อ่านรหัสด้วย `Get-Content .runtime\bootstrap\initial-admin.txt` ฐานข้อมูลที่มีผู้ใช้อยู่แล้วจะไม่ถูกแก้ เข้าสู่ระบบแล้วให้เปลี่ยนรหัสทันทีและลบไฟล์ดังกล่าว ไม่ต้องตั้ง `BASIC_AUTH_*` หรือ `DEV_ADMIN_*` สำหรับการติดตั้งปกติ
+ควรสำรองฐานข้อมูลก่อนอัปเดตเครื่องที่มีข้อมูลจริง ตามขั้นตอนใน `docs/PRODUCTION_RELEASE_RUNBOOK.md`
 
-แก้ `.env` เฉพาะเมื่อ MongoDB หรือ Sensor PCD ต้อง login, ที่อยู่ service ต่างจากค่าเริ่มต้น หรือเข้า Web ผ่าน DNS/VIP อื่น โดย username/password แต่ละชุดต้องตั้งทั้งคู่
+## วิธีติดตั้ง
 
-ห้าม commit `.env` หรือ secret จริงเข้า Git
+ดับเบิลคลิกไฟล์เดียวจากโฟลเดอร์หลักของโครงการ:
 
-## Build
-
-จาก repository root:
-
-```powershell
-npm.cmd run typecheck:api
-npm.cmd run test:web
-npm.cmd run build
-npm.cmd run test:migration-contract
+```text
+ติดตั้งระบบ.bat
 ```
 
-การติดตั้งหรืออัปเดต dependency ต้องทำเป็นงานแยกและตรวจสอบ Node.js 24 compatibility
+ตัวติดตั้งจะทำงานต่อไปนี้ให้อัตโนมัติ:
 
-ก่อนขึ้น Production ต้องใช้ clean Git checkout จากนั้นรัน `npm.cmd run release:verify` ค่า production, restricted LAN และการปิด dev seed อยู่ใน `.env.example` แล้ว
+1. ตรวจ Node.js 24 และ MongoDB ในเครื่อง
+2. สร้าง `.env` จาก `.env.example` เมื่อยังไม่มี
+3. ตรวจว่าโค้ดจาก Git ไม่มีไฟล์แก้ไขค้างอยู่
+4. หยุด API/Web เดิมชั่วคราว
+5. ติดตั้ง dependencies จาก lockfile และ build API/Web
+6. ตรวจ production configuration
+7. สร้างหรือรีเซ็ตบัญชี `admin`
+8. เปิด `3d-api` และ `3d-web` ผ่าน PM2 แล้วบันทึกรายการ process
+9. ตรวจหน้าเว็บและเปิด `http://localhost:3220`
 
-ขั้นตอน backup, start, smoke test, เก็บข้อมูลจริง 100–200 รายการ และ rollback อยู่ที่
-`docs/PRODUCTION_RELEASE_RUNBOOK.md`
+หากขั้นตอนสำคัญไม่ผ่าน ตัวติดตั้งจะหยุดและแสดงสาเหตุ ไม่เปิดระบบต่อแบบเงียบ ๆ
 
-## ตั้งค่าระบบ
+## บัญชีเข้าเว็บครั้งแรก
 
-1. เปิด Web และเข้าสู่ระบบด้วยบัญชีผู้ดูแล
-2. เปิดหน้า “ตั้งค่าระบบ 3D”
-3. กำหนด station code/name/IP
-4. เพิ่มทุกเลนที่ใช้งานจริง พร้อม Sensor IP/Port, LPR URL, Overview URL, PCD HTTP URL และ class filters
+ทุกครั้งที่รันตัวติดตั้ง ระบบจะเตรียมบัญชีดังนี้:
+
+```text
+Username: admin
+Temporary password: 123456789
+```
+
+หากมีบัญชี `admin` เดิม รหัสเดิมจะถูกรีเซ็ตและ Session เดิมจะหมดอายุ แต่ข้อมูลรถ ผู้ใช้รายอื่น และการตั้งค่าระบบจะไม่ถูกลบ
+
+หลัง Login หน้าเว็บจะบังคับให้ตั้งรหัสใหม่:
+
+- อย่างน้อย 8 ตัวอักษร
+- ต้องกรอก “รหัสผ่านใหม่” และ “ยืนยันรหัสผ่านใหม่” ให้ตรงกัน
+- ห้ามใช้รหัสชั่วคราวเดิม
+- เมื่อบันทึกสำเร็จ ให้ Login ใหม่ด้วยรหัสใหม่
+
+การ restart PM2 ตามปกติไม่รีเซ็ตรหัส การรัน `ติดตั้งระบบ.bat` หรือคำสั่งผู้ดูแล `npm run admin:initialize` จะรีเซ็ตบัญชี `admin` กลับเป็นรหัสชั่วคราว
+
+## การตั้งค่า `.env`
+
+โดยปกติช่างไม่ต้องแก้ `.env` และห้ามใส่รหัสเข้าเว็บในไฟล์นี้
+
+กรอกเฉพาะกรณี 3D Sensor ขอ username/password สำหรับดาวน์โหลด PCD:
+
+```text
+PCD_HTTP_USER=
+PCD_HTTP_PASSWORD=
+```
+
+ถ้า Sensor ไม่ถามรหัส ให้เว้นว่างทั้งสองช่อง ห้ามนำ `.env`, รหัสจริง, log หรือข้อมูลรถขึ้น GitHub
+
+## ตั้งค่าหลัง Login
+
+1. เปิดหน้า “ตั้งค่าระบบ 3D”
+2. กำหนดรหัสสถานี ชื่อสถานี และ IP ของ Server
+3. เพิ่มทุกเลนที่ใช้งานจริง
+4. กำหนด Sensor IP/Port, LPR URL, Overview URL, PCD HTTP URL และ class filters
 5. บันทึกและ restart API เฉพาะช่วงที่ไม่มีรถกำลังประมวลผล
 
-เมื่อเริ่มระบบครั้งแรกและยังไม่มี `station_config` ระบบจะย้าย code/name/IP จาก station record เดิมหนึ่งครั้งเพื่อรักษาข้อมูลสถานี จากนั้น runtime ใช้ `station_config`
+เมื่อยังไม่มี `station_config` ระบบจะย้าย code/name/IP จาก station record เดิมหนึ่งครั้ง จากนั้น runtime ใช้ `station_config` เป็นแหล่งข้อมูลสถานี
 
 ## ตรวจหลังติดตั้ง
 
-- `GET /` ตอบกลับจาก API
-- `GET /system/health` แสดง database, PCD, LPR, OCR และ Socket.IO
-- Sensor เชื่อมต่อ TCP/XML ครบทุกเลน
-- log PCD แสดง `state:"exact-match"` และ `trs_id` ตรงกับ transit ID
+- เปิด `http://localhost:3220` ได้
+- Login ด้วยบัญชีชั่วคราวและเปลี่ยนรหัสได้
+- API `http://localhost:3210/` ตอบกลับ
+- หลัง Login หน้า System Health แสดงสถานะ MongoDB, PCD, LPR, OCR และ Socket.IO
+- Sensor TCP/XML เชื่อมต่อครบทุกเลน
+- PCD ที่ยอมรับมี `trs_id` ตรงกับ transit ID
 - Transaction ใหม่มี PCD/LPR/OCR และ Overview ตาม capability ของเลน
-- Dashboard และ Reports แสดงทุกเลน
-- ไม่มี HTTP request ส่ง transaction ไป WIM/Central, Parking, Counter หรือ third-party อื่น
+- Dashboard, Transactions และ Reports แสดงข้อมูลทุกเลน
+- ไม่มีการส่ง transaction ไป WIM/Central, Parking, Counter หรือระบบธุรกิจอื่น
 
-รายละเอียด PCD ดูที่ `docs/PCD_HTTP_INSTALLATION_CHECKLIST.md` และ checklist ก่อน release ดูที่ `docs/PERFORMANCE_TEST_CHECKLIST.md`
+รายละเอียด PCD ดูที่ `docs/PCD_HTTP_INSTALLATION_CHECKLIST.md` และรายการตรวจ release ดูที่ `docs/PERFORMANCE_TEST_CHECKLIST.md`

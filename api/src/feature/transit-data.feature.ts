@@ -25,6 +25,9 @@ const attachSocket = (server: any) => {
         const headerToken = socket.handshake && socket.handshake.headers && socket.handshake.headers.authorization;
         AuthenticationService.verifyIdToken(queryToken || headerToken)
             .then((userData: any) => {
+                if (userData && userData.mustChangePassword === true) {
+                    return next(new Error('Password change required'));
+                }
                 socket.userData = userData;
                 next();
             })

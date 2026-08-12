@@ -13,6 +13,7 @@ export const database = mongoose.connect(`${PATH_DB}`, {
     useNewUrlParser: true,
     useUnifiedTopology: true,
     useCreateIndex: true,
+    useFindAndModify: false,
     authSource: mongoAuthSource,
     serverSelectionTimeoutMS: Number(process.env.MONGO_SERVER_SELECTION_TIMEOUT_MS || 10000),
 } as any);

@@ -1,0 +1,12 @@
+<sensor id="1" type="LaserTransversal"><sensor_status state="ready" time_iso_ms="2026-08-06T12:22:00.000+07:00"/></sensor>
+<sensor id="1" type="LaserTransversal"><transit_begin id="1578" lane="1" lane_id="1578" time_iso_ms="2026-08-06T12:22:06.514+07:00" speed="0"/></sensor>
+<sensor id="1" type="LaserTransversal"><transit_begin id="1579" lane="1" lane_id="1579" time_iso_ms="2026-08-06T12:22:07.450+07:00" speed="0"/></sensor>
+<sensor id="1" type="LaserTransversal"><transit_discard id="1579" lane="1" lane_id="1579" time_iso_ms="2026-08-06T12:22:07.950+07:00"/></sensor>
+<sensor id="1" type="LaserTransversal"><heartbeat time_iso_ms="2026-08-06T12:22:08.000+07:00"/></sensor>
+<sensor id="1" type="LaserTransversal"><traffic_status lane="1" state="free" time_iso_ms="2026-08-06T12:22:09.000+07:00"/></sensor>
+<sensor id="1" type="LaserTransversal"><transit_begin id="1580" lane="1" lane_id="1580" time_iso_ms="2026-08-06T12:22:10.000+07:00" speed="0"/></sensor>
+<sensor id="1" type="LaserTransversal"><transit_end id="1578" lane="1" lane_id="1578" time_iso_ms="2026-08-06T12:22:11.323+07:00" speed="0" height="3670" width="2590" length="0" classification="401" class_id="5" class_name="Coach" direction="N"/></sensor>
+<sensor id="1" type="LaserTransversal"><transit_begin id="1581" lane="1" lane_id="1581" time_iso_ms="2026-08-06T12:22:12.000+07:00" speed="0"/></sensor>
+<sensor id="1" type="LaserTransversal"><transit_end id="1580" lane="1" lane_id="1580" time_iso_ms="2026-08-06T12:22:13.000+07:00" speed="0" height="3200" width="2400" length="8000" classification="301" class_id="3" class_name="Truck" direction="N"/></sensor>
+<sensor id="1" type="LaserTransversal"><transit_begin id="1582" lane="1" lane_id="1582" time_iso_ms="2026-08-06T12:22:14.000+07:00" speed="0"/></sensor>
+<sensor id="1" type="LaserTransversal"><transit_end id="1581" lane="1" lane_id="1581" time_iso_ms="2026-08-06T12:22:15.000+07:00" speed="0" height="2800" width="2100" length="6500" classification="201" class_id="2" class_name="Van" direction="N"/></sensor>

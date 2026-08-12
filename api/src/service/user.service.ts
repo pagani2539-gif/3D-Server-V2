@@ -41,6 +41,8 @@ const add = async (doc: any) => {
         username: doc.username,
         permission: doc.permission,
         password: _password,
+        mustChangePassword: false,
+        authVersion: 0,
     });
 
     const resultSave = await userModel.save();
@@ -76,12 +78,26 @@ const update = async (doc: any) => {
 
 const changePassword = async (doc:any) => {
     const user:any = await UserModel.findOne({_id:doc.id});
-    
-    const compare = await bcryptjs.compare(doc.password,user.password);
-    
-    if(compare){
+    if (!user) {
+        return { status: 404, message: 'user not found' };
+    }
+
+    const forcedChange = doc.mustChangePassword === true && user.mustChangePassword === true;
+    const currentPasswordMatches = forcedChange
+        ? true
+        : await bcryptjs.compare(doc.password, user.password);
+    const newPasswordMatchesCurrent = await bcryptjs.compare(doc.newPassword, user.password);
+
+    if (forcedChange && newPasswordMatchesCurrent) {
+        return { status: 400, message: 'new password must be different from temporary password' };
+    }
+
+    if(currentPasswordMatches){
         const _password = await bcryptjs.hash(doc.newPassword, 8);
-        await UserModel.update({_id:user._id},{password: _password});
+        await UserModel.updateOne({_id:user._id},{
+            $set: { password: _password, mustChangePassword: false },
+            $inc: { authVersion: 1 }
+        }).exec();
         return {
             status: 200,
             message: 'change password success',

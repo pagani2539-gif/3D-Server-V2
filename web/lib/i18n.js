@@ -30,6 +30,12 @@ const translations = {
       showPassword: 'แสดงรหัสผ่าน', hidePassword: 'ซ่อนรหัสผ่าน', logoAlt: 'ตราสำนักงานควบคุมน้ำหนักยานพาหนะ กรมทางหลวง', copyrightOwner: 'กรมทางหลวง สงวนลิขสิทธิ์',
       system_checking: 'กำลังตรวจสอบระบบ', system_ready: 'เชื่อมต่อระบบแล้ว', system_degraded: 'ระบบทำงานได้บางส่วน', system_unavailable: 'ไม่สามารถเชื่อมต่อระบบ',
     },
+    firstPassword: {
+      eyebrow: 'ตั้งค่าความปลอดภัยครั้งแรก', title: 'กรุณาเปลี่ยนรหัสผ่าน', description: 'บัญชีนี้กำลังใช้รหัสชั่วคราว คุณต้องตั้งรหัสใหม่ก่อนเข้าใช้งานระบบ',
+      newPassword: 'รหัสผ่านใหม่', confirmPassword: 'ยืนยันรหัสผ่านใหม่', hint: 'ใช้รหัสอย่างน้อย 8 ตัวอักษร', minimum: 'รหัสผ่านต้องมีอย่างน้อย 8 ตัวอักษร',
+      mismatch: 'รหัสผ่านทั้งสองช่องไม่ตรงกัน', sameAsTemporary: 'รหัสใหม่ต้องไม่เหมือนรหัสชั่วคราว', failed: 'เปลี่ยนรหัสผ่านไม่สำเร็จ กรุณาลองใหม่',
+      submit: 'บันทึกรหัสผ่านใหม่', saving: 'กำลังบันทึก…', signOut: 'กลับไปหน้าเข้าสู่ระบบ',
+    },
     dashboard: {
       eyebrow: 'ภาพรวมการปฏิบัติงาน', title: 'ระบบตรวจวัดขนาดยานพาหนะแบบ 3 มิติ',
       subtitle: 'ติดตามสถานีตรวจวัดและข้อมูลยานพาหนะในภาพรวม', activeStations: 'สถานีที่ใช้งาน',
@@ -168,6 +174,12 @@ const translations = {
       rateLimit: 'Too many sign-in attempts. Wait a moment and try again.', unavailable: 'The system is unavailable. Please try again.', timeout: 'The system took too long to respond. Please try again.', retry: 'Try again', secure: 'For authorized operations staff only',
       showPassword: 'Show password', hidePassword: 'Hide password', logoAlt: 'Department of Highways Weight Control Office emblem', copyrightOwner: 'Department of Highways. All rights reserved.',
       system_checking: 'Checking system connection', system_ready: 'System connected', system_degraded: 'System partially available', system_unavailable: 'Unable to connect to system',
+    },
+    firstPassword: {
+      eyebrow: 'First-time security setup', title: 'Change your password', description: 'This account is using a temporary password. Set a new password before accessing the system.',
+      newPassword: 'New password', confirmPassword: 'Confirm new password', hint: 'Use at least 8 characters', minimum: 'Password must contain at least 8 characters',
+      mismatch: 'The passwords do not match', sameAsTemporary: 'The new password must differ from the temporary password', failed: 'Unable to change the password. Please try again.',
+      submit: 'Save new password', saving: 'Saving…', signOut: 'Return to sign in',
     },
     dashboard: {
       eyebrow: 'Operations overview', title: '3D Vehicle Measurement System', subtitle: 'Monitor measurement stations and vehicle data at a glance', activeStations: 'Active stations', vehiclesToday: 'Vehicles today', lanesOnline: 'Lanes online', alerts: 'Alerts',

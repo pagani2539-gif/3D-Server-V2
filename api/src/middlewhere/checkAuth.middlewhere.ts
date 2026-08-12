@@ -39,6 +39,13 @@ const checkToken = async (req: any, res: any, next: any) => {
     try {
         const decoded = await AuthenticationService.verifyIdToken(token);
         req.userData = decoded;
+        const isPasswordChangeRoute = req.baseUrl === '/user' && req.path === '/change-password';
+        if (decoded && (decoded as any).mustChangePassword === true && !isPasswordChangeRoute) {
+            return res.status(403).json({
+                message: 'Password change required',
+                code: 'PASSWORD_CHANGE_REQUIRED',
+            });
+        }
         next();
     } catch (error) {
         return res.status(401).json({ message: 'Authentication failed' });
