@@ -28,6 +28,22 @@ function Invoke-Checked([string]$FilePath, [string[]]$ArgumentList) {
     }
 }
 
+function Test-Pm2ProcessExists([string]$Pm2Path, [string]$ProcessName) {
+    # A missing process is expected on a fresh installation. PM2 reports that
+    # state on stderr, which becomes a terminating PowerShell error while the
+    # installer uses ErrorActionPreference=Stop, so suppress it for this probe
+    # and decide from PM2's exit code instead.
+    $previousErrorActionPreference = $ErrorActionPreference
+    try {
+        $ErrorActionPreference = 'SilentlyContinue'
+        & $Pm2Path describe $ProcessName *> $null
+        $exitCode = $LASTEXITCODE
+    } finally {
+        $ErrorActionPreference = $previousErrorActionPreference
+    }
+    return $exitCode -eq 0
+}
+
 function Invoke-AdminTool(
     [string]$Mode,
     [string]$Username = 'admin',
@@ -130,8 +146,7 @@ try {
         }
         if ($pm2ForStop) {
             foreach ($processName in @('3d-api', '3d-web')) {
-                & $pm2ForStop describe $processName *> $null
-                if ($LASTEXITCODE -eq 0) {
+                if (Test-Pm2ProcessExists $pm2ForStop $processName) {
                     Invoke-Checked $pm2ForStop @('stop', $processName)
                 }
             }
