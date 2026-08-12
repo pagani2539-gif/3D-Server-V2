@@ -1,10 +1,7 @@
 import bcryptjs from "bcryptjs";
-import crypto from "crypto";
-import fs from "fs-extra";
 import mongoose from "mongoose";
-import path from "path";
-import { RuntimePaths } from "../config/runtime-paths";
 import { UserModel } from "../model/user.model";
+import { AdminInstallationService } from "./admin-installation.service";
 
 type InitialAdminStore = {
     countUsers: () => Promise<number>;
@@ -13,48 +10,9 @@ type InitialAdminStore = {
         username: string;
         password: string;
         permission: string;
+        mustChangePassword: boolean;
+        authVersion: number;
     }) => Promise<void>;
-};
-
-const defaultCredentialPath = path.join(
-    RuntimePaths.serviceRoot,
-    ".runtime",
-    "bootstrap",
-    "initial-admin.txt"
-);
-
-const parseCredentials = (value: string) => {
-    const entries: { [key: string]: string } = {};
-    value.split(/\r?\n/).forEach(line => {
-        const separator = line.indexOf("=");
-        if (separator > 0) entries[line.slice(0, separator)] = line.slice(separator + 1);
-    });
-    if (entries.username !== "admin" || !entries.password || entries.password.length < 32) {
-        throw new Error("Initial administrator credential file is invalid");
-    }
-    return { username: entries.username, password: entries.password };
-};
-
-const readOrCreateCredentials = (credentialPath: string) => {
-    if (fs.existsSync(credentialPath)) {
-        return parseCredentials(fs.readFileSync(credentialPath, "utf8"));
-    }
-
-    const credentials = {
-        username: "admin",
-        password: crypto.randomBytes(20).toString("hex"),
-    };
-    fs.ensureDirSync(path.dirname(credentialPath));
-    const temporaryPath = `${credentialPath}.tmp-${process.pid}`;
-    fs.writeFileSync(temporaryPath, [
-        `username=${credentials.username}`,
-        `password=${credentials.password}`,
-        `created_at=${new Date().toISOString()}`,
-        "change_password_after_first_login=true",
-        "",
-    ].join("\n"), { encoding: "utf8", mode: 0o600, flag: "wx" });
-    fs.renameSync(temporaryPath, credentialPath);
-    return credentials;
 };
 
 const mongooseStore: InitialAdminStore = {
@@ -69,33 +27,33 @@ const mongooseStore: InitialAdminStore = {
 
 const ensureInitialAdministrator = async (
     store: InitialAdminStore,
-    credentialPath: string = defaultCredentialPath
+    _credentialPath?: string
 ) => {
     if (await store.countUsers() > 0) {
         return { created: false, credentialPath: null, username: null };
     }
 
-    const credentials = readOrCreateCredentials(credentialPath);
     await store.createUser({
         email: "admin@localhost",
-        username: credentials.username,
-        password: await bcryptjs.hash(credentials.password, 10),
+        username: "admin",
+        password: await bcryptjs.hash(AdminInstallationService.defaultInitialPassword, 10),
         permission: "administrator",
+        mustChangePassword: true,
+        authVersion: 1,
     });
-    return { created: true, credentialPath, username: credentials.username };
+    return { created: true, credentialPath: null, username: "admin" };
 };
 
 const run = async () => {
     if (process.env.NODE_ENV !== "production") return;
     const result = await ensureInitialAdministrator(mongooseStore);
     if (result.created) {
-        console.log(`[initial-admin] Created ${result.username}; credentials file: ${result.credentialPath}`);
-        console.warn("[initial-admin] Change the password after first login, then delete the credentials file");
+        console.log(`[initial-admin] Created ${result.username} with the documented temporary password`);
+        console.warn("[initial-admin] The administrator must change the password at first login");
     }
 };
 
 export const InitialAdminBootstrapService = {
     run,
     ensureInitialAdministrator,
-    defaultCredentialPath,
 };

@@ -6,6 +6,7 @@ const os = require('os');
 const path = require('path');
 
 const repositoryRoot = path.resolve(__dirname, '..', '..');
+const allowDirtyWorktree = process.argv.includes('--allow-dirty-worktree');
 require('dotenv').config({ path: path.join(repositoryRoot, '.env'), override: true });
 
 const persistentSecret = (name) => {
@@ -49,7 +50,6 @@ if (jwt.value.length < 32) {
 if (String(process.env.DEV_SEED_ADMIN || 'false').toLowerCase() === 'true') {
     issues.push('DEV_SEED_ADMIN must be false');
 }
-
 const configuredOrigins = String(process.env.CORS_ALLOWED_ORIGINS || '').split(',').map(value => value.trim()).filter(Boolean);
 const origins = configuredOrigins.length ? configuredOrigins : automaticOrigins();
 for (const origin of origins) {
@@ -85,7 +85,9 @@ let commit = 'unavailable';
 try {
     commit = execFileSync('git', ['rev-parse', '--short', 'HEAD'], { cwd: repositoryRoot, encoding: 'utf8' }).trim();
     const status = execFileSync('git', ['status', '--porcelain'], { cwd: repositoryRoot, encoding: 'utf8' }).trim();
-    if (status) issues.push('Git working tree must be clean before production deployment');
+    if (status && !allowDirtyWorktree) {
+        issues.push('Git working tree must be clean before production deployment');
+    }
 } catch (_error) {
     issues.push('A Git checkout with a resolvable release commit is required');
 }

@@ -73,16 +73,20 @@ const changePassword = async (req:Request,res:Response)=>{
 
     
     let user:any = req.body;
+    const mustChangePassword = userData.mustChangePassword === true;
     user = {
         ...user,
-        id:userData.id
+        id:userData.id,
+        mustChangePassword,
     }
-    
-    const validate = await Joi.validate(user,{
+
+    const changePasswordSchema:any = {
         id: Joi.string().required(),
-        password: Joi.string().min(8).required(),
+        mustChangePassword: Joi.boolean().required(),
+        password: mustChangePassword ? Joi.string().allow('').optional() : Joi.string().min(8).required(),
         newPassword: Joi.string().min(8).required(),
-    }).error;
+    };
+    const validate = await Joi.validate(user,changePasswordSchema).error;
     if(validate){
         return res.status(400).json({"message":validate.message});
     }

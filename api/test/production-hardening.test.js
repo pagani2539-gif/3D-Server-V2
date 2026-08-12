@@ -5,6 +5,7 @@ const jwt = require('jsonwebtoken');
 const { HttpSecurity } = require('../dist/config/http-security');
 const { DeploymentPreflightService } = require('../dist/service/deployment-preflight.service');
 const { MiddleWhere } = require('../dist/middlewhere/checkAuth.middlewhere');
+const { AuthenticationService } = require('../dist/service/authentication.service');
 const { App } = require('../dist/index');
 const { environment } = require('../dist/constant/environment');
 
@@ -91,18 +92,45 @@ test('production CORS rejects unlisted browser origins', async () => {
 });
 
 test('legacy checkAuth name now verifies a Bearer token', async () => {
-    const secret = environment.JWT_SECRET;
-    const token = jwt.sign({ id: 'user-1', permission: 'user' }, secret, { expiresIn: '1h' });
+    const token = 'verified-token';
     const req = { headers: { authorization: `Bearer ${token}` } };
     const res = responseDouble();
     let nextCalls = 0;
-    await MiddleWhere.checkAuth(req, res, () => { nextCalls += 1; });
-    assert.strictEqual(nextCalls, 1);
-    assert.strictEqual(req.userData.id, 'user-1');
+    const originalVerify = AuthenticationService.verifyIdToken;
+    AuthenticationService.verifyIdToken = async value => {
+        if (!value) throw new Error('missing');
+        return { id: 'user-1', permission: 'user', mustChangePassword: false };
+    };
+    try {
+        await MiddleWhere.checkAuth(req, res, () => { nextCalls += 1; });
+        assert.strictEqual(nextCalls, 1);
+        assert.strictEqual(req.userData.id, 'user-1');
 
-    const missingRes = responseDouble();
-    await MiddleWhere.checkAuth({ headers: {} }, missingRes, () => {});
-    assert.strictEqual(missingRes.statusCode, 401);
+        const missingRes = responseDouble();
+        await MiddleWhere.checkAuth({ headers: {} }, missingRes, () => {});
+        assert.strictEqual(missingRes.statusCode, 401);
+    } finally {
+        AuthenticationService.verifyIdToken = originalVerify;
+    }
+});
+
+test('temporary administrator token can only access password change', async () => {
+    const originalVerify = AuthenticationService.verifyIdToken;
+    AuthenticationService.verifyIdToken = async () => ({
+        id: 'admin-1', permission: 'administrator', mustChangePassword: true,
+    });
+    try {
+        const blocked = responseDouble();
+        await MiddleWhere.checkAuth({ headers: { authorization: 'Bearer temporary' }, baseUrl: '/system', path: '/health' }, blocked, () => {});
+        assert.strictEqual(blocked.statusCode, 403);
+        assert.strictEqual(blocked.body.code, 'PASSWORD_CHANGE_REQUIRED');
+
+        let nextCalls = 0;
+        await MiddleWhere.checkAuth({ headers: { authorization: 'Bearer temporary' }, baseUrl: '/user', path: '/change-password' }, responseDouble(), () => { nextCalls += 1; });
+        assert.strictEqual(nextCalls, 1);
+    } finally {
+        AuthenticationService.verifyIdToken = originalVerify;
+    }
 });
 
 test('administrator middleware relies on permission rather than a privileged username', () => {
@@ -121,6 +149,12 @@ test('HTTP routes enforce authentication without changing their paths', async ()
         server.once('error', reject);
         server.listen(0, '127.0.0.1', resolve);
     });
+    const originalVerify = AuthenticationService.verifyIdToken;
+    AuthenticationService.verifyIdToken = async token => {
+        const normalized = String(token || '').replace(/^Bearer\s+/i, '');
+        if (!normalized) throw new Error('missing');
+        return jwt.verify(normalized, environment.JWT_SECRET);
+    };
     try {
         const address = server.address();
         const root = await requestApp(address.port, 'GET', '/');
@@ -143,6 +177,7 @@ test('HTTP routes enforce authentication without changing their paths', async ()
         const stationUpdate = await requestApp(address.port, 'PUT', '/station-config', userToken);
         assert.strictEqual(stationUpdate.status, 403);
     } finally {
+        AuthenticationService.verifyIdToken = originalVerify;
         await new Promise(resolve => server.close(resolve));
     }
 });

@@ -32,7 +32,6 @@ const validateProductionConfiguration = () => {
         if (String(process.env.DEV_SEED_ADMIN || 'false').toLowerCase() === 'true') {
             issues.push('DEV_SEED_ADMIN must be false in production');
         }
-
         const origins = configuredOrigins();
         origins.forEach(origin => {
             try {

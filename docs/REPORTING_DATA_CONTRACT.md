@@ -1,126 +1,137 @@
 # Reporting Data Contract
 
-เอกสารนี้กำหนดขอบเขตและนิยามของรายงานสองประเภทในระบบ 3D โดยไม่เปลี่ยน
-Sensor TCP/XML, FTP, Socket.IO หรือ WIM compatibility contract
+เอกสารนี้เป็นแหล่งอ้างอิงเดียวสำหรับหน้า Overview, Transactions และ Reports ของระบบ 3D ปัจจุบัน โดยไม่เปลี่ยน Sensor TCP/XML, PCD HTTP, Socket.IO หรือข้อมูล Transaction ต้นฉบับ
 
-## ขอบเขตหน้ารายงาน
+## ขอบเขต
 
-### รายงานธุรกรรมรถ 3D
+รายงานอ่านข้อมูลรถใน MongoDB เพื่อแสดง:
 
-ใช้ตรวจสอบรถแต่ละ Transaction และหลักฐานของรายการนั้น ได้แก่ เวลา, Lane,
-ทะเบียน, จังหวัด, ประเภทรถ, ความเร็ว, ขนาดรถ, ภาพ LPR, ภาพ Overview และ PCD
+- ภาพรวมจำนวนรถ คุณภาพข้อมูล เลน และประเภทรถ
+- รายการ Transaction พร้อม PCD, LPR, OCR และ Overview
+- สถิติความยาว ความกว้าง ความสูง และความเร็ว
+- สรุปรายชั่วโมง/วัน/เดือนและ derived daily summaries
 
-### สรุปคุณภาพการอ่านทะเบียน
+ระบบรายงานไม่ส่งข้อมูลไป WIM/Central, Parking, Counter หรือระบบธุรกิจอื่น
 
-ใช้สรุปผลการอ่านทะเบียนในช่วงเวลาที่เลือก โดยแยกข้อมูลจากระบบออกจากผลที่
-เจ้าหน้าที่ตรวจนับและบันทึกเอง ข้อมูล Manual ที่ยืนยันแล้วถูกเก็บเป็น LPR summary
-แยกจาก Transaction ต้นฉบับ
+## เวลาและตัวกรองร่วม
 
-## ฟิลด์เวลา
+- ใช้ timezone `Asia/Bangkok`
+- `timestamp` เป็นเวลาหลัก และ `stamp` เป็น fallback สำหรับข้อมูล legacy ที่ไม่มี `timestamp`
+- ช่วงเวลาของ API เป็น inclusive: `startDate <= time <= stopDate`
+- stop time ระดับนาทีรวมข้อมูลถึงวินาทีสุดท้ายของนาทีนั้น
+- `asOf` เป็นตัวเลือกสำหรับตรึง snapshot เดียวกันระหว่าง KPI, graph, table และ export
+- `stationId` ใช้ stable station ID ไม่ใช้ชื่อสถานีเป็น key
+- Lane, เวลา และ vehicle type ต้องใช้ filter เดียวกันทุกส่วนของหน้ารายงาน
+- การอ่านรายงานห้ามแก้ ลบ หรือ normalize `transaction_3ds`
 
-- รายงานต้องตีความเวลาเป็น `Asia/Bangkok`
-- `timestamp` เป็นฟิลด์เวลาหลักของรายงานเมื่อมีค่า
-- `stamp` เป็นฟิลด์สำรองสำหรับข้อมูล Legacy ที่ไม่มี `timestamp`
-- การเปลี่ยนแปลงหรือย้ายค่าระหว่างสองฟิลด์ต้องทำเป็นงานแยกและห้ามทำเป็นส่วนหนึ่ง
-  ของการปรับหน้ารายงานโดยอัตโนมัติ
-- ช่วงเวลาต้องเป็นแบบ inclusive ตาม contract เดิมของ API: `startDate <= time <= stopDate`
+## หลักฐานของ Transaction
 
-## นิยามสถานะ
+| ชื่อ | เงื่อนไขปัจจุบัน |
+| --- | --- |
+| `hasPcd` | มี `pathPCD` หรือ `pathPCDImage` |
+| `hasLpr` | มี `pathImage` |
+| `hasOcr` | มี `license_plate` |
+| `hasProvince` | มี `province` |
+| `hasOverview` | มี Overview evidence ตาม model/link ที่ระบบรองรับ |
+| Transaction `complete` | มี PCD, LPR image และ OCR plate |
+| `needs_review` | ขาด PCD, LPR, OCR, province หรือขาด Overview ในเลนที่กำหนดให้ Overview เป็นหลักฐานบังคับ |
 
-### สถานะ LPR
+`needs_review` เป็นจำนวน Transaction แบบ distinct ขณะที่ issue breakdown แต่ละชนิดอาจซ้ำกันใน Transaction เดียว
+
+## สถานะ LPR
 
 | สถานะ | เงื่อนไข |
 | --- | --- |
-| `complete` | มี `pathImage`, `license_plate` และ `province` |
-| `incomplete` | มีเลขทะเบียนหรือจังหวัดบางส่วน แต่ไม่ครบเงื่อนไข `complete` |
-| `notRead` | ไม่มีเลขทะเบียนและไม่มีจังหวัด |
+| `complete` | มี LPR image, OCR plate และ province |
+| `incomplete` | มี OCR plate หรือ province บางส่วน แต่ยังไม่ครบ |
+| `notRead` | ไม่มี OCR plate และไม่มี province |
 
-### สถานะข้อมูล Transaction
+สถานะ LPR และสถานะ Transaction เป็นคนละมิติ ต้องมี label กำกับเมื่อแสดงคำว่า `complete`
 
-| สถานะ | เงื่อนไข |
+## สถิติ Measurement
+
+| Metric | ฟิลด์เดิม | หน่วยที่เก็บ | หน่วยที่แสดง |
+| --- | --- | --- | --- |
+| Length | `long` | mm | m |
+| Width | `width` | mm | m |
+| Height | `hight` | mm | m |
+| Speed | `speed` | km/h | km/h |
+
+Dimensions แปลงจาก mm เป็น m ด้วยการหาร `1000`; speed ไม่แปลงหน่วย
+
+สถานะ Measurement ใช้ทั้ง 4 ค่า:
+
+- `complete`: length, width, height และ speed เป็นตัวเลขมากกว่า 0 ทั้งหมด
+- `invalid`: มีอย่างน้อยหนึ่งค่าติดลบ
+- `zero`: ไม่มีค่าติดลบ แต่มีอย่างน้อยหนึ่งค่าเท่ากับ 0
+- `missing`: กรณีอื่นที่ค่าไม่มีหรือแปลงเป็นตัวเลขไม่ได้
+
+เฉพาะรายการ `complete` เท่านั้นที่ใช้คำนวณ average, minimum, maximum, histogram และ correlation ส่วนยอดคุณภาพข้อมูลต้องนับทุก Transaction
+
+Threshold เป็นการตัดสินใจแยกจากหน่วยวัด ระบบห้ามตีความ out-of-range จนกว่าเจ้าของระบบอนุมัติค่า metric, lane/class, หน่วย, ขอบเขต และวันที่มีผล
+
+## นิยาม Overview
+
+| Metric | ความหมาย |
 | --- | --- |
-| `complete` | มี PCD หรือภาพ PCD, มีภาพ LPR และมีเลขทะเบียน |
-| `needs_review` | ขาด PCD, LPR, Overview, OCR หรือจังหวัดอย่างน้อยหนึ่งรายการ |
+| Total records | จำนวน Transaction ที่ผ่านช่วงเวลาและ filter |
+| Transaction complete | มี PCD, LPR image และ OCR plate |
+| LPR read complete | มี LPR image, OCR plate และ province |
+| Needs review | จำนวน Transaction distinct ที่ขาดหลักฐาน/field ตามกติกาด้านบน |
+| Active lane | Lane ที่มี Transaction ในช่วงเวลาที่เลือก ไม่ใช่สถานะ Online/Offline |
+| Configured lane | Lane ที่กำหนดใน Setting Device |
+| Recent traffic | จำนวน Transaction ใน 60 นาทีก่อนปลายช่วงอ้างอิง |
+| Average speed | ค่าเฉลี่ยจาก Transaction ที่ speed เป็นตัวเลขและไม่น้อยกว่า 0 |
+| Latest data | เวลาของ Transaction ล่าสุดที่อยู่ในผลลัพธ์ |
 
-สถานะ LPR และสถานะ Transaction เป็นคนละมิติ ห้ามนำชื่อ `complete` ของสองมิติ
-มาแสดงรวมกันโดยไม่มี label กำกับ
+ห้ามอ้างว่า Lane Online/Offline จากจำนวนรถอย่างเดียว และห้ามรวม issue counts เป็นจำนวนรถที่ต้องตรวจ เพราะรถหนึ่งคันอาจมีหลาย issue
 
-## สูตรสรุป
+## Vehicle classification
 
-- `total`: จำนวน Transaction ในช่วงเวลาที่เลือก
-- `lprSuccessRate`: `lprComplete / total * 100`
-- `transactionCompleteness`: `transactionComplete / total * 100`
-- `manualDifferenceRate`: `manualDifference / systemCount * 100` เมื่อ `systemCount > 0`
-- `averageSpeed`: ค่าเฉลี่ยเฉพาะรายการที่มี speed เป็นตัวเลขและไม่น้อยกว่า 0
+- `detailed`: ใช้ detailed class/code ที่ระบบรู้จัก
+- `legacy`: ใช้ `typeCar`/`class_id` เมื่อไม่มี detailed metadata
+- `unknown`: ไม่มีข้อมูลที่เชื่อถือได้หรือ code ไม่อยู่ใน catalog
+- ห้ามเดา detailed class จากชื่อ legacy
+- ผลรวมทุกกลุ่มรวม `unknown` ต้องเท่ากับ total ของ query เดียวกัน
 
-ผลลัพธ์ที่ไม่มีฐานสำหรับหารต้องแสดงเป็น `0` หรือ `null` ตามความหมายของฟิลด์
-และต้องไม่สร้างเปอร์เซ็นต์ปลอมจากข้อมูลที่ไม่มี
+## Active report APIs
 
-## แหล่งข้อมูล
+ทุก route ด้านล่างต้องผ่าน authentication:
 
-| ข้อมูล | แหล่งหลัก | หมายเหตุ |
-| --- | --- | --- |
-| Transaction detail | `transaction_3ds` | ใช้ตรวจสอบรถรายรายการ |
-| LPR status | Transaction fields | คำนวณจากภาพ/ทะเบียน/จังหวัด |
-| Manual LPR summary | `lpr_summary` | เป็นข้อมูลที่ผู้ใช้บันทึก ไม่แก้ Transaction เดิม |
-| Overview evidence | `overview_transaction_links` และ/หรือ path เดิม | ต้องรวมให้ไม่เกิดรายการซ้ำ |
+| Route | หน้าที่ |
+| --- | --- |
+| `POST /report-3d/summary` | KPI, LPR/Transaction quality, timeline และ lane summary |
+| `POST /report-3d/transactions/search` | ค้นหา Transaction แบบ pagination |
+| `POST /report-3d/vehicle-class-summary` | สรุป detailed/legacy/unknown vehicle classes |
+| `POST /report-3d/measurement-statistics` | KPI, distribution, trend และ comparison ของ measurements |
+| `POST /report-3d/measurement-transactions/search` | รายการตรวจคุณภาพ measurement แบบ pagination |
+| `POST /report-3d/statistics-overview` | contract `statistics-overview.v1` สำหรับหน้า Overview |
 
-## Contract ของหน้าจอ
+Legacy report routes ที่ยัง mount อยู่ต้องคงชื่อและ response shape จนกว่าจะมีงาน migration แยกและยืนยันผู้ใช้งานทั้งหมด
 
-### รายงานธุรกรรมรถ 3D
+## Daily summaries
 
-ต้องรองรับการค้นหาและเปิดรายละเอียดรายรายการ โดยไม่จำกัดผลลัพธ์ถาวรไว้ที่
-200 รายการ ฝั่ง UI ใช้ pagination จาก Backend
+- Derived data อยู่ใน `report_daily_summaries` และ `report_daily_summary_runs`
+- ใช้ derived summary เฉพาะวันที่ปิดแล้ว เมื่อ manifest coverage และ source-count parity ผ่าน
+- หาก coverage/parity ไม่ผ่าน `/report-3d/statistics-overview` ต้อง fallback ไปอ่าน raw transactions
+- การ rebuild summary ห้ามแก้หรือลบ `transaction_3ds`
+- Daily trend ต้องคืน bucket ว่างด้วย count 0 เพื่อรักษาปฏิทินต่อเนื่อง
+- current-period comparison ใช้ระยะเวลาที่ผ่านไปเท่ากันเมื่อ `asOf` ตัดวันปัจจุบัน
 
-### สรุปคุณภาพการอ่านทะเบียน
+## Retired reporting behavior
 
-ต้องแสดงอย่างน้อย:
+Manual LPR summary form, history UI, client call, backend route, service และ model ถูกนำออกจาก runtime แล้ว ข้อมูล `lpr_summary` เดิมใน MongoDB ไม่ถูกลบ แต่ไม่ถูกใช้โดยหน้า Reports ปัจจุบัน
 
-- ช่วงเวลาและ Lane ที่ใช้คำนวณ
-- System total
-- LPR complete/incomplete/not-read
-- LPR success rate
-- Manual total และ pending เมื่อมี target
-- แนวโน้มตามเวลา
-- เปรียบเทียบราย Lane
+WIM delivery status, destination, payload และ exactly-once send ไม่ใช่ส่วนหนึ่งของรายงาน 3D ปัจจุบัน
 
-ทุกตัวเลขที่มาจาก Manual ต้องมี label ว่าเป็น `Manual` และไม่ปะปนกับยอด
-Transaction จากระบบ
+## Acceptance invariants
 
-## Compatibility boundary
-
-งานรายงานนี้ห้ามเปลี่ยน:
-
-- route และ response shape เดิมที่มีผู้ใช้งานอยู่
-- Socket.IO event หรือ payload
-- WIM destination, method, field, type, unit, count และ ordering
-- เงื่อนไขว่าต้องมี PCD, LPR และ OCR ครบก่อนส่ง WIM
-
-API ใหม่สำหรับ summary, pagination หรือ export สามารถเพิ่มได้เมื่อทดสอบ
-golden response และยืนยันว่าไม่กระทบ API เดิม
-## Current implementation note
-
-The manual LPR summary form, history UI, client calls, backend route, service, and model have been retired. Existing historical `lpr_summary` MongoDB documents are preserved and are not used by the current report UI.
-
-## Statistics snapshot and calendar buckets
-
-- Reporting query endpoints accept optional `asOf` as an ISO date-time. When present, records after `asOf` are excluded from every KPI, chart, table, and export request that shares that value.
-- `asOf` is additive. A caller that omits it receives the previous inclusive `startDate <= time <= stopDate` behavior.
-- Reporting query endpoints accept optional `stationId`. Station grouping and filtering use the stable station ID, not the display name.
-- Calendar grouping uses `Asia/Bangkok`.
-- Daily responses include one bucket for every local calendar day in the effective range. A day with no transactions is returned with zero counts; no MongoDB transaction is created or modified.
-- For an in-progress current day, previous-period comparison uses the same elapsed duration as the effective range capped by `asOf`.
-- UI granularity defaults to hourly for one day, daily for 2–31 days, and monthly for longer ranges. An explicit supported granularity still overrides this default.
-
-These rules affect reporting reads only. They do not update, backfill, delete, or normalize historical transaction documents.
-
-## Daily Summary implementation
-
-- Derived data is stored only in `report_daily_summaries` and
-  `report_daily_summary_runs`.
-- Closed dates are read from the derived source only when manifest coverage and
-  source-count parity pass. Otherwise `/report-3d/statistics-overview` falls
-  back to raw transactions.
-- Stop times have minute precision and are inclusive through the end of the
-  selected minute. A `23:59` stop includes the complete Bangkok day.
-- Rebuilding a summary never updates or deletes `transaction_3ds`.
+- `total = sum(time buckets)` เมื่อ buckets ครอบคลุมช่วงเดียวกัน
+- `total = sum(lanes.count)` รวม lane `unknown`
+- vehicle class summary total เท่ากับ total ของ query เดียวกัน
+- rate ทุกค่าต้องอยู่ระหว่าง 0–100 และใช้ denominator เดียวกับ count ที่แสดง
+- `complete + zero + missing + invalid = total` สำหรับ measurement quality
+- distribution totals เท่ากับ complete sample count ของ metric นั้น
+- Dimension ที่แสดงใช้ `m`; speed ใช้ `km/h`
+- Pagination แต่ละหน้าห้ามซ้ำกันและ export total ต้องเท่ากับ search total ของ filter เดียวกัน
+- ไม่มี report query ใดสร้าง Transaction รถใหม่หรือแก้ข้อมูลรถเดิม

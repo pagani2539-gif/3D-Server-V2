@@ -1,11 +1,23 @@
 # Documentation map
 
-Current authoritative documents:
+เอกสารปัจจุบันของระบบแบ่งตามหน้าที่ดังนี้:
 
-- `3D_ONLY_ARCHITECTURE.md` — 3D-only boundary, runtime flow, and raw Sensor data analysis
-- `PCD_HTTP_INSTALLATION_CHECKLIST.md` — active authenticated HTTP PCD flow
-- `INSTALLATION_TH.md` — current installation guide
-- `3D_PERFORMANCE_OPTIMIZATION_PLAN.md` and `PERFORMANCE_TEST_CHECKLIST.md` — active performance/release rules
-- `WIM_COMPATIBILITY_CONTRACT.md` — retirement record and outbound egress boundary
+## สำหรับช่างและผู้ดูแลระบบ
 
-Files named `*_BASELINE`, `*_RESULTS`, `*_STATUS`, `*_SUMMARY`, `*_SIGNOFF`, or `*_HANDOFF` are historical evidence from earlier phases. References in those files to FTP, WIM/Central, Parking, or Counter describe the system at that time and are not current runtime requirements.
+- `INSTALLATION_TH.md` — วิธีติดตั้งทางเดียว, MongoDB ในเครื่อง และบัญชีเข้าเว็บครั้งแรก
+- `PRODUCTION_RELEASE_RUNBOOK.md` — release gate, backup, ติดตั้ง, smoke test และ rollback
+- `PCD_HTTP_INSTALLATION_CHECKLIST.md` — การเชื่อม Sensor PCD ผ่าน authenticated HTTP
+- `NODE24_RUNTIME.md` — Node.js 24, PM2 และ legacy warning boundary
+
+## สถาปัตยกรรมและข้อมูล
+
+- `3D_ONLY_ARCHITECTURE.md` — ขอบเขต 3D-only และ runtime flow
+- `REPORTING_DATA_CONTRACT.md` — นิยาม Overview, Transactions, Measurements และ report APIs
+- `WIM_COMPATIBILITY_CONTRACT.md` — ขอบเขตห้ามส่งข้อมูลไป WIM/Central และระบบธุรกิจที่เลิกใช้แล้ว
+
+## การพัฒนาและตรวจประสิทธิภาพ
+
+- `3D_PERFORMANCE_OPTIMIZATION_PLAN.md` — ขั้นตอนและขอบเขตการปรับประสิทธิภาพ
+- `PERFORMANCE_TEST_CHECKLIST.md` — compatibility, correctness และ performance release checks
+
+เอกสารในโฟลเดอร์นี้อธิบายระบบปัจจุบัน ไม่เก็บ phase report, baseline report, investigation log หรือคู่มือติดตั้งหลายเส้นทาง หากพฤติกรรม production เปลี่ยน ต้องแก้เอกสารหลักที่เกี่ยวข้องในงานเดียวกัน

@@ -11,5 +11,9 @@ console.log(JSON.stringify({
     configured: true,
     envPath,
     createdFromExample,
-    note: 'Blank JWT_SECRET and CORS_ALLOWED_ORIGINS are resolved automatically at preflight/startup',
+    notes: [
+        'Blank JWT_SECRET and CORS_ALLOWED_ORIGINS are resolved automatically at preflight/startup',
+        'Field installation and administrator setup are handled by ติดตั้งระบบ.bat',
+        'Administrator passwords are not stored in .env',
+    ],
 }, null, 2));

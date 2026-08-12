@@ -1,6 +1,7 @@
 apps:
   - script: ./api/dist/server.js
     name: '3d-api'
+    node_args: '--no-warnings --require=./api/scripts/runtime-warning-filter.js'
     instances: 1
     exec_mode: fork
     watch: false

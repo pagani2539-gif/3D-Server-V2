@@ -1,67 +1,91 @@
 # Production release runbook
 
-เอกสารนี้เป็น gate สำหรับระบบ 3D บน Windows/PM2 เท่านั้น ไม่รองรับ Docker deployment
+เอกสารนี้เป็นขั้นตอนส่งมอบระบบ 3D บน Windows/PM2 ระบบไม่รองรับ Docker deployment และเครื่องหน้างานใช้ `ติดตั้งระบบ.bat` เป็นทางติดตั้งหรืออัปเดตเพียงทางเดียว
 
-## 1. Freeze release
+## 1. เตรียม Release
 
-1. ตรวจ `git status --short` และยืนยันไฟล์ที่จะอยู่ใน release
-2. ห้ามรวม `.env`, log, `output/`, dump หรือข้อมูลภาพจริงใน Git
+1. ตรวจ `git status --short` และยืนยันไฟล์ทั้งหมดที่จะอยู่ใน release
+2. ห้ามนำ `.env`, `.runtime`, log, output, database dump, ภาพจริง หรือ PCD จริงเข้า Git
 3. commit และ tag release แล้วตรวจจาก clean checkout
-4. ติดตั้งจาก lockfileด้วย `npm.cmd --prefix api ci` และ `npm.cmd --prefix web ci`
-
-## 2. Production environment
-
-คัดลอกไฟล์ตัวอย่างหนึ่งครั้ง ค่าเริ่มต้นพร้อมใช้กับ MongoDB ในเครื่องและ restricted LAN:
+4. รัน release gate จากเครื่องพัฒนาหรือ CI:
 
 ```powershell
-Copy-Item .env.example .env
+npm.cmd run release:verify
 ```
 
-เมื่อ `JWT_SECRET` ว่าง ระบบจะสร้าง secret แบบสุ่มถาวรไว้ใน `.runtime/secrets/` ซึ่งถูก ignore จาก Git เมื่อ `CORS_ALLOWED_ORIGINS` ว่าง ระบบจะอนุญาต localhost, hostname และ LAN IPv4 ของเครื่องโดยอัตโนมัติ แก้ `.env` เฉพาะเมื่อ MongoDB/PCD ต้องใช้ credentials, ค่าติดตั้งต่างจากค่าเริ่มต้น หรือผู้ใช้เข้า Web ผ่าน DNS/VIP อื่น
+คำสั่งต้องผ่าน API/Web tests, build, migration contract และ production preflight ด้วย Node.js 24
 
-PM2 ไม่กำหนด MongoDB ซ้ำ ค่าของ API ทุกตัวจึงอ่านจาก `.env` ที่ repository root โดยตรง
+## 2. เตรียมเครื่องหน้างาน
 
-สำหรับ MongoDB ใหม่ที่ยังไม่มีผู้ใช้ API จะสร้าง `admin` พร้อมรหัสสุ่มครั้งเดียวใน `.runtime/bootstrap/initial-admin.txt` ให้เปลี่ยนรหัสทันทีหลัง login ครั้งแรกแล้วลบไฟล์ดังกล่าว หากฐานข้อมูลมีผู้ใช้อยู่แล้วระบบจะไม่สร้างหรือแก้บัญชีใด
+- Node.js `>=24 <25`
+- MongoDB เปิดที่ `127.0.0.1:27017`
+- โค้ดจาก release/branch ที่อนุมัติและ Git working tree สะอาด
+- restricted LAN, private VPN หรือ firewall allowlist; ห้ามเปิด API, WebSocket, MongoDB หรือ OCR ตรงสู่อินเทอร์เน็ต
+- ตรวจว่าไม่มีรถกำลังประมวลผลก่อนหยุดหรืออัปเดตระบบ
 
-ตั้ง `PCD_HTTP_USER`/`PCD_HTTP_PASSWORD`, `BASIC_AUTH_USER`/`BASIC_AUTH_PASSWORD` และ `MONGO_USER`/`MONGO_PASSWORD` เป็นคู่เสมอ ห้ามใส่ secret ในคำสั่งหรือ Git
+`.env.example` เป็นค่าพื้นฐานสำหรับเครื่องหน้างาน ตัวติดตั้งจะสร้าง `.env` ให้อัตโนมัติเมื่อยังไม่มี PM2 ไม่กำหนด MongoDB ซ้ำและ API อ่านค่าจาก `.env` ที่ repository root
 
-เนื่องจาก dependency stack ยังเป็น legacy ห้าม expose API, WebSocket, MongoDB หรือ OCR ตรงสู่อินเทอร์เน็ต ใช้ restricted LAN หรือ private VPN และ firewall allowlist เท่านั้น
+## 3. สำรองข้อมูลก่อนอัปเดต
 
-## 3. Backup and rollback evidence
-
-ก่อน cutover ให้บันทึก release commit, เวลา, ผู้ปฏิบัติงาน และตำแหน่ง backup ที่ตรวจอ่านได้:
+บันทึก release commit, เวลา, ผู้ปฏิบัติงาน และตำแหน่ง backup:
 
 ```powershell
 git rev-parse HEAD
 mongodump --host 127.0.0.1 --port 27017 --db 3d --archive=<approved-backup-path> --gzip
 ```
 
-Rollback artifact ต้องประกอบด้วย source tag เดิม, API `dist`, Web `.next`, PM2 config และ `.env` ที่เก็บใน secret storage ห้ามเก็บ secret backup ใน repository
+ทดสอบว่า backup อ่านได้และเก็บไว้นอก repository ห้ามเก็บ dump หรือ secret backup ใน GitHub
 
-## 4. Automated release gate
+Rollback artifact ควรมี source tag เดิม, API `dist`, Web `.next`, PM2 config และสำเนา `.env` ใน secret storage ที่อนุมัติ
 
-จาก clean checkout และ production environment:
+## 4. ติดตั้งหรืออัปเดต
 
-```powershell
-npm.cmd run release:verify
+ดับเบิลคลิกไฟล์:
+
+```text
+ติดตั้งระบบ.bat
 ```
 
-คำสั่งจะหยุดทันทีเมื่อ Git dirty, runtime ไม่ใช่ Node 24, secret ที่กำหนดเองอ่อน, dev seed เปิด, origin ที่กำหนดเองผิดรูปแบบ หรือ network scope ไม่ใช่ LAN/VPN
+ตัวติดตั้งจะตรวจ Node/MongoDB/Git, ติดตั้งจาก lockfiles, build, run preflight, เตรียมบัญชี `admin`, start/reload PM2, `pm2 save`, ตรวจ Web และเปิดหน้า Login
 
-## 5. Controlled start
+ห้ามใช้สคริปต์ติดตั้งชื่ออื่นหรือข้าม preflight บนเครื่องหน้างาน
 
-เลือกช่วงที่ไม่มีรถกำลังประมวลผล แล้วเริ่มด้วย:
+## 5. บัญชีและข้อมูลเดิม
 
-```powershell
-npm.cmd run prod
-pm2 status
+ทุกการติดตั้งจะสร้างหรือรีเซ็ตบัญชีเป็น:
+
+```text
+admin / 123456789
 ```
 
-ใช้ `npm.cmd run prod` เป็นคำสั่ง start ที่รองรับเพียงทางเดียว หลังยืนยัน process และ smoke test แล้วจึง `pm2 save`
+Session เดิมของ `admin` จะหมดอายุและหน้าเว็บบังคับตั้งรหัสใหม่อย่างน้อย 8 ตัวอักษร ข้อมูลรถ ผู้ใช้รายอื่น และการตั้งค่าสถานีเดิมไม่ถูกลบ
 
-## 6. Post-deploy smoke
+การเปิด API โดยไม่ผ่านตัวติดตั้งจะสร้างบัญชีชั่วคราวนี้เฉพาะเมื่อฐานข้อมูลว่าง การ restart PM2 ปกติไม่เปลี่ยนรหัส
 
-กำหนดบัญชี smoke ผ่าน environment ของ shell โดยไม่บันทึกลง Git:
+## 6. Secrets และ Network
+
+- ห้ามเก็บรหัสเข้าเว็บใน `.env`
+- หาก `JWT_SECRET` ไม่ได้กำหนด ระบบสร้างค่าถาวรแบบสุ่มใน `.runtime/secrets/` ซึ่ง Git ignore
+- `JWT_KEY` เป็น compatibility fallback เดิมเท่านั้น ไม่ควรใช้กับการติดตั้งใหม่
+- Basic Auth ใช้เฉพาะ protected account-creation endpoint ไม่จำเป็นสำหรับตัวติดตั้งมาตรฐาน
+- หาก Sensor PCD ขอ authentication ให้กำหนด `PCD_HTTP_USER` และ `PCD_HTTP_PASSWORD` เป็นคู่
+- ห้ามใส่ secret ใน command line, Git, chat, `pm2.yaml` หรือเอกสาร
+
+Production PM2 กรองเฉพาะ Warning ที่ยืนยันแล้วจาก MongoDB driver/Mongoose รุ่นเดิมผ่าน `api/scripts/runtime-warning-filter.js` Unknown warnings และ Error จริงยังแสดงตามปกติ
+
+## 7. Smoke test หลังติดตั้ง
+
+ตรวจอย่างน้อย:
+
+- `3d-api` และ `3d-web` อยู่สถานะ online
+- `http://localhost:3210/` และ `http://localhost:3220/` ตอบกลับ
+- Login ด้วยรหัสชั่วคราวและเปลี่ยนรหัสสำเร็จ
+- System Health หลัง Login แสดง MongoDB, PCD, LPR, OCR และ Socket.IO
+- Station configuration ถูกต้อง
+- Sensor ทุกเลนเชื่อม TCP/XML ได้
+- ไม่มี Error ใหม่ใน PM2 log
+
+Automated smoke สำหรับผู้ดูแล release ใช้บัญชีทดสอบผ่าน environment ของ shell โดยไม่บันทึกลง Git:
 
 ```powershell
 $env:SMOKE_USERNAME='<operator>'
@@ -69,29 +93,31 @@ $env:SMOKE_PASSWORD='<password>'
 npm.cmd run smoke:production
 ```
 
-ต้องผ่าน API, Web, login, MongoDB, Sensor, OCR, station configuration และ operations endpoint
-
-## 7. Live transaction gate
+## 8. Live transaction gate
 
 เก็บอย่างน้อย 100–200 intended transactions หรือ 30–60 นาที แล้วตรวจ:
 
 - completed transactions เท่ากับ MongoDB inserts
 - duplicate documents เท่ากับ 0
-- exact PCD เท่ากับ 100% และ mismatch/missing เท่ากับ 0
+- PCD `trs_id` ตรงกับ requested transit ID
 - LPR/Overview/PCD อยู่กับ transaction และ lane ที่ถูกต้อง
 - pending/failed processing ไม่มีงานค้างโดยไม่ทราบสาเหตุ
 - Socket.IO ส่ง `data`, `graph`, `station`, `summary-type`
+- Dashboard, Transactions และ Reports ให้ยอดสอดคล้องกัน
+- ไม่มี outbound transaction ไป WIM/Central, Parking, Counter หรือ third party
 - บันทึก median/p95 ของ completed, OCR, MongoDB, PCD HTTP และ PCD backfill
 
-ตัวอย่างเก็บหลักฐาน:
+## 9. Rollback
 
-```powershell
-npm.cmd --prefix api run logs:analyze -- --since <cutover-ISO-time> --output docs/runtime-analysis/<release>-runtime.json
-npm.cmd --prefix api run data:analyze -- --since <cutover-ISO-time> --output docs/runtime-analysis/<release>-data.json
-```
+Rollback เมื่อพบ transaction หาย/ซ้ำ, PCD identity mismatch, Sensor reconnect ไม่ได้, MongoDB inserts ไม่ตรง completed, ภาพผิดคัน/เลน, API/Web ล่มต่อเนื่อง หรือ error rate เพิ่มผิดปกติ
 
-## 8. Rollback triggers
+ขั้นตอน:
 
-Rollback ทันทีเมื่อพบ transaction หาย/ซ้ำ, PCD identity mismatch, Sensor reconnect ไม่ได้, MongoDB inserts ไม่ตรง completed, ภาพผิดคัน/เลน, API/Web ล่มต่อเนื่อง หรือ error rate เพิ่มผิดปกติ
+1. หยุดรับข้อมูลในช่วงที่ปลอดภัย
+2. เก็บ log และเวลาที่เริ่มผิดปกติ
+3. คืน source/artifact และ `.env` จาก release ก่อนหน้า
+4. start/reload PM2 ด้วย configuration ก่อนหน้า
+5. ตรวจ API/Web/MongoDB/Sensor และรายการรถหลัง rollback
+6. ห้ามลบหรือรวมข้อมูลที่เกิดระหว่าง cutover อัตโนมัติ ให้ตรวจทีละรายการ
 
-หลัง rollback ห้ามลบหรือรวมข้อมูลที่เกิดระหว่าง cutover อัตโนมัติ ให้เก็บหลักฐานและตรวจทีละรายการ
+การ restore database dump ต้องได้รับการอนุมัติแยก เพราะอาจเขียนทับข้อมูลรถที่เกิดหลัง backup

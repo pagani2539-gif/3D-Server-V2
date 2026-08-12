@@ -6,6 +6,8 @@ export interface User {
     username: string,
     password: string,
     permission: string,
+    mustChangePassword?: boolean,
+    authVersion?: number,
     tokens: any[],
 }
 
@@ -32,6 +34,16 @@ export const UserSchema = new mongoose.Schema({
         type: String,
         required: true,
         minLength: 7
+    },
+    mustChangePassword: {
+        type: Boolean,
+        required: true,
+        default: false,
+    },
+    authVersion: {
+        type: Number,
+        required: true,
+        default: 0,
     },
     tokens: [{
         token: {
