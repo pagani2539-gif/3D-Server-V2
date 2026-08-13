@@ -5,6 +5,8 @@ const configuredOrigins = () => String(process.env.CORS_ALLOWED_ORIGINS || '')
     .map(value => value.trim())
     .filter(Boolean);
 
+const allowsAnyOrigin = (origins = configuredOrigins()) => origins.indexOf('*') >= 0;
+
 const automaticOrigins = () => {
     const origins = ['http://127.0.0.1:3220', 'http://localhost:3220'];
     const hostname = String(os.hostname() || '').trim();
@@ -25,7 +27,9 @@ const allowedOrigins = () => {
 
 const isOriginAllowed = (origin?: string) => {
     if (!origin) return true;
-    if (process.env.NODE_ENV !== 'production' && configuredOrigins().length === 0) return true;
+    const configured = configuredOrigins();
+    if (allowsAnyOrigin(configured)) return true;
+    if (process.env.NODE_ENV !== 'production' && configured.length === 0) return true;
     return allowedOrigins().indexOf(origin) >= 0;
 };
 

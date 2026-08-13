@@ -32,8 +32,9 @@ const responseDouble = () => ({
     json(body) { this.body = body; return this; },
 });
 
-const requestApp = (port, method, requestPath, token = '') => new Promise((resolve, reject) => {
-    const headers = token ? { Authorization: `Bearer ${token}` } : {};
+const requestApp = (port, method, requestPath, token = '', extraHeaders = {}) => new Promise((resolve, reject) => {
+    const headers = { ...extraHeaders };
+    if (token) headers.Authorization = `Bearer ${token}`;
     const req = http.request({ hostname: '127.0.0.1', port, path: requestPath, method, headers }, (res) => {
         let body = '';
         res.setEncoding('utf8');
@@ -83,11 +84,52 @@ test('production configuration accepts a complete restricted-LAN configuration',
     });
 });
 
+test('production configuration accepts the explicit wildcard CORS mode', async () => {
+    await withEnvironment({
+        NODE_ENV: 'production', JWT_SECRET: '0123456789abcdef0123456789abcdef', JWT_KEY: undefined,
+        DEV_SEED_ADMIN: 'false', CORS_ALLOWED_ORIGINS: '*', DEPLOYMENT_NETWORK_SCOPE: 'restricted-lan',
+        PCD_HTTP_USER: '', PCD_HTTP_PASSWORD: '', BASIC_AUTH_USER: '', BASIC_AUTH_PASSWORD: '',
+        MONGO_USER: '', MONGO_PASSWORD: '',
+    }, () => {
+        const result = DeploymentPreflightService.validateProductionConfiguration();
+        assert.strictEqual(result.valid, true, result.issues.join('; '));
+        assert.strictEqual(result.allowedOriginCount, 1);
+    });
+});
+
 test('production CORS rejects unlisted browser origins', async () => {
     await withEnvironment({ NODE_ENV: 'production', CORS_ALLOWED_ORIGINS: 'http://station.local:3220' }, () => {
         assert.strictEqual(HttpSecurity.isOriginAllowed('http://station.local:3220'), true);
         assert.strictEqual(HttpSecurity.isOriginAllowed('https://untrusted.example'), false);
         assert.strictEqual(HttpSecurity.isOriginAllowed(undefined), true);
+    });
+});
+
+test('explicit wildcard CORS accepts every browser origin in production', async () => {
+    await withEnvironment({ NODE_ENV: 'production', CORS_ALLOWED_ORIGINS: '*' }, () => {
+        assert.strictEqual(HttpSecurity.isOriginAllowed('http://192.168.1.20:3220'), true);
+        assert.strictEqual(HttpSecurity.isOriginAllowed('http://203.0.113.20:3220'), true);
+        assert.strictEqual(HttpSecurity.isOriginAllowed('https://station.example.test'), true);
+        assert.strictEqual(HttpSecurity.isOriginAllowed('null'), true);
+    });
+});
+
+test('wildcard CORS reflects the requesting origin for the HTTP API', async () => {
+    await withEnvironment({ NODE_ENV: 'production', CORS_ALLOWED_ORIGINS: '*' }, async () => {
+        const server = http.createServer(App);
+        await new Promise((resolve, reject) => {
+            server.once('error', reject);
+            server.listen(0, '127.0.0.1', resolve);
+        });
+        try {
+            const origin = 'https://station.example.test';
+            const address = server.address();
+            const response = await requestApp(address.port, 'GET', '/', '', { Origin: origin });
+            assert.strictEqual(response.status, 200);
+            assert.strictEqual(response.headers['access-control-allow-origin'], origin);
+        } finally {
+            await new Promise(resolve => server.close(resolve));
+        }
     });
 });
 

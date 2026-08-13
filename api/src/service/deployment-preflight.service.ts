@@ -34,6 +34,7 @@ const validateProductionConfiguration = () => {
         }
         const origins = configuredOrigins();
         origins.forEach(origin => {
+            if (origin === '*') return;
             try {
                 const url = new URL(origin);
                 if (url.protocol !== 'http:' && url.protocol !== 'https:') throw new Error('unsupported protocol');

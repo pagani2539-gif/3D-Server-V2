@@ -53,6 +53,7 @@ if (String(process.env.DEV_SEED_ADMIN || 'false').toLowerCase() === 'true') {
 const configuredOrigins = String(process.env.CORS_ALLOWED_ORIGINS || '').split(',').map(value => value.trim()).filter(Boolean);
 const origins = configuredOrigins.length ? configuredOrigins : automaticOrigins();
 for (const origin of origins) {
+    if (origin === '*') continue;
     try {
         const url = new URL(origin);
         assert.ok(['http:', 'https:'].includes(url.protocol));
